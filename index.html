@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#14532d" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>मुंगेली उपार्जन केंद्र पोर्टल — खरीफ 2026-27 (113 केंद्र)</title>
@@ -136,13 +139,14 @@
       <form id="ceoLoginForm" onsubmit="handleCeoLogin(event)" class="p-5 space-y-3.5 hidden">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">🏛️ अनुभाग चुनें (सहकारिता CEO ID)</label>
-          <select id="ceoSelectInput" required
+          <select id="ceoSelectInput" onchange="updateLoginLockPreviews()" required
             class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold focus:ring-2 focus:ring-indigo-600">
             <option value="">-- अनुभाग चुनें --</option>
             <option value="मुंगेली">मुंगेली (ID: CEO_MUNGELI)</option>
             <option value="पथरिया">पथरिया (ID: CEO_PATHARIYA)</option>
             <option value="लोरमी">लोरमी (ID: CEO_LORMI)</option>
           </select>
+          <p id="ceoLockPreview" class="text-[11px] font-bold mt-1 min-h-[16px]"></p>
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">CEO पासवर्ड (प्रारंभिक: ceo123)</label>
@@ -161,10 +165,11 @@
       <form id="shakhaLoginForm" onsubmit="handleShakhaLogin(event)" class="p-5 space-y-3.5 hidden">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">🏦 बैंक शाखा चुनें (10 शाखाएँ)</label>
-          <select id="shakhaSelectInput" required
+          <select id="shakhaSelectInput" onchange="updateLoginLockPreviews()" required
             class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold focus:ring-2 focus:ring-teal-600">
             <option value="">-- बैंक शाखा चुनें --</option>
           </select>
+          <p id="shakhaLockPreview" class="text-[11px] font-bold mt-1 min-h-[16px]"></p>
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">शाखा पासवर्ड (प्रारंभिक: shakha123)</label>
@@ -198,6 +203,22 @@
           Admin नियंत्रण पैनल खोलें
         </button>
       </form>
+    </div>
+
+    <!-- PWA INSTALL BANNER CARD -->
+    <div id="pwaInstallCard" class="mt-4 bg-gradient-to-r from-emerald-900 to-green-800 text-white rounded-2xl p-4 shadow-lg border border-emerald-700">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-extrabold">📲 मोबाइल में ऐप इंस्टॉल करें (PWA)</h3>
+          <p class="text-[11px] text-emerald-100 mt-0.5">होम स्क्रीन पर आइकन बनाएँ — बिना APK के सीधे ऐप की तरह चलाएँ</p>
+        </div>
+        <button type="button" onclick="installPWA()" class="shrink-0 bg-amber-400 hover:bg-amber-300 text-green-950 font-extrabold text-xs px-3.5 py-2 rounded-xl shadow">
+          इंस्टॉल करें
+        </button>
+      </div>
+      <p id="pwaManualHint" class="hidden text-[11px] text-amber-200 mt-2 pt-2 border-t border-emerald-700/70">
+        👉 यदि पॉपअप न खुले, तो Chrome के ऊपर दाईं ओर <b>⋮ (3 डॉट्स)</b> दबाएँ → <b>"Install app"</b> या <b>"Add to Home screen"</b> चुनें।
+      </p>
     </div>
   </main>
 
@@ -601,6 +622,33 @@
         </div>
       </div>
 
+      <!-- CEO & SHAKHA ID LOCK / UNLOCK CONTROLS (DEFAULT LOCKED) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 border-t pt-4">
+        <!-- CEO Lock/Unlock -->
+        <div class="border border-indigo-200 bg-indigo-50/40 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-extrabold text-xs text-indigo-950">🔒 अनुभाग CEO ID लॉक / अनलॉक (3)</h4>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="toggleAllCeoLocks(true)" class="bg-red-100 hover:bg-red-200 text-red-800 text-[10px] font-extrabold px-2 py-1 rounded-lg">🔒 सभी लॉक</button>
+              <button type="button" onclick="toggleAllCeoLocks(false)" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[10px] font-extrabold px-2 py-1 rounded-lg">🔓 सभी अनलॉक</button>
+            </div>
+          </div>
+          <div id="ceoLockList" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Shakha Lock/Unlock -->
+        <div class="border border-teal-200 bg-teal-50/40 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-extrabold text-xs text-teal-950">🔒 बैंक शाखा ID लॉक / अनलॉक (10)</h4>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="toggleAllShakhaLocks(true)" class="bg-red-100 hover:bg-red-200 text-red-800 text-[10px] font-extrabold px-2 py-1 rounded-lg">🔒 सभी लॉक</button>
+              <button type="button" onclick="toggleAllShakhaLocks(false)" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[10px] font-extrabold px-2 py-1 rounded-lg">🔓 सभी अनलॉक</button>
+            </div>
+          </div>
+          <div id="shakhaLockList" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+        </div>
+      </div>
+
       <!-- Bulk Center Password & Reset Directory -->
       <div class="border-t pt-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -704,11 +752,49 @@
       adminPassword: "admin123",
       ceoPasswords: {},
       shakhaPasswords: {},
+      ceoLocks: {},
+      shakhaLocks: {},
       passwords: {},
       locks: {},
       resetUsed: {},
       records: {}
     };
+
+    const ANUBHAG_LIST = ["मुंगेली", "पथरिया", "लोरमी"];
+    function isCeoLocked(anubhag) {
+      // Default LOCKED (true) until Admin explicitly unlocks (false)
+      return !appState.ceoLocks || appState.ceoLocks[anubhag] !== false;
+    }
+    function isShakhaLocked(shakha) {
+      // Default LOCKED (true) until Admin explicitly unlocks (false)
+      return !appState.shakhaLocks || appState.shakhaLocks[shakha] !== false;
+    }
+    function updateLoginLockPreviews() {
+      const ceoSel = document.getElementById("ceoSelectInput")?.value;
+      const ceoPv = document.getElementById("ceoLockPreview");
+      if (ceoPv) {
+        if (!ceoSel) ceoPv.textContent = "";
+        else if (isCeoLocked(ceoSel)) {
+          ceoPv.textContent = "🔒 यह अनुभाग CEO ID अभी Admin द्वारा लॉक है।";
+          ceoPv.className = "text-[11px] font-bold mt-1 text-red-600";
+        } else {
+          ceoPv.textContent = "🔓 यह अनुभाग CEO ID सक्रिय (अनलॉक) है।";
+          ceoPv.className = "text-[11px] font-bold mt-1 text-emerald-700";
+        }
+      }
+      const shSel = document.getElementById("shakhaSelectInput")?.value;
+      const shPv = document.getElementById("shakhaLockPreview");
+      if (shPv) {
+        if (!shSel) shPv.textContent = "";
+        else if (isShakhaLocked(shSel)) {
+          shPv.textContent = "🔒 यह बैंक शाखा ID अभी Admin द्वारा लॉक है।";
+          shPv.className = "text-[11px] font-bold mt-1 text-red-600";
+        } else {
+          shPv.textContent = "🔓 यह बैंक शाखा ID सक्रिय (अनलॉक) है।";
+          shPv.className = "text-[11px] font-bold mt-1 text-emerald-700";
+        }
+      }
+    }
 
     let currentSession = null; // { role: 'center'|'ceo'|'shakha'|'admin', id: ... }
     let activePhotos = [null, null, null, null, null, null];
@@ -721,9 +807,20 @@
     let camSlotIndex = 0;
     let camFacing = "environment";
 
-    // Register Service Worker for Android PWA / APK
+    // Register Service Worker with Auto-Update for Android PWA / URL-based APK
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      let swRefreshing = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (swRefreshing) return;
+        swRefreshing = true;
+        window.location.reload();
+      });
+      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((reg) => {
+        reg.update();
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible") reg.update();
+        });
+      }).catch(() => {});
     }
 
     window.addEventListener("beforeinstallprompt", (e) => {
@@ -733,11 +830,27 @@
     });
 
     function installPWA() {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      deferredPrompt.userChoice.then(() => {
-        deferredPrompt = null;
-        document.getElementById("installPwaBtn").classList.add("hidden");
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then((choice) => {
+          if (choice.outcome === "accepted") {
+            showToast("✅ ऐप आपके मोबाइल में इंस्टॉल हो रहा है!");
+            document.getElementById("pwaInstallCard")?.classList.add("hidden");
+          }
+          deferredPrompt = null;
+          document.getElementById("installPwaBtn").classList.add("hidden");
+        });
+      } else {
+        const hint = document.getElementById("pwaManualHint");
+        if (hint) hint.classList.remove("hidden");
+        showToast("Chrome के ⋮ मेन्यू → 'Install app' पर क्लिक करें");
+      }
+    }
+
+    // Hide install card if already running as installed standalone PWA
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+      window.addEventListener('DOMContentLoaded', () => {
+        document.getElementById("pwaInstallCard")?.classList.add("hidden");
       });
     }
 
@@ -848,6 +961,8 @@
           appState.adminPassword = data.adminPassword || "admin123";
           appState.ceoPasswords = data.ceoPasswords || {};
           appState.shakhaPasswords = data.shakhaPasswords || {};
+          appState.ceoLocks = data.ceoLocks || {};
+          appState.shakhaLocks = data.shakhaLocks || {};
           appState.passwords = data.passwords || {};
           appState.locks = data.locks || {};
           appState.resetUsed = data.resetUsed || {};
@@ -886,9 +1001,21 @@
     }
 
     function refreshActiveScreen() {
-      if (!currentSession) return;
+      if (!currentSession) {
+        updateLoginLockPreviews();
+        return;
+      }
+      if (currentSession.role === "ceo" && isCeoLocked(currentSession.id)) {
+        logout();
+        alert("🔒 Admin द्वारा यह अनुभाग CEO ID लॉक कर दी गई है।");
+        return;
+      }
+      if (currentSession.role === "shakha" && isShakhaLocked(currentSession.id)) {
+        logout();
+        alert("🔒 Admin द्वारा यह बैंक शाखा ID लॉक कर दी गई है।");
+        return;
+      }
       if (currentSession.role === "center") {
-        // only update lock status without wiping unsaved edits
         const isLocked = !!appState.locks[currentSession.id];
         document.getElementById("cdLockNotice").classList.toggle("hidden", !isLocked);
       } else {
@@ -922,11 +1049,16 @@
       fetchAllFromFirebase(false);
     }
 
-    function handleCeoLogin(e) {
+    async function handleCeoLogin(e) {
       e.preventDefault();
       const anubhag = document.getElementById("ceoSelectInput").value;
       const pass = document.getElementById("ceoPasswordInput").value.trim();
       if (!anubhag) return alert("कृपया अनुभाग चुनें।");
+      await fetchAllFromFirebase(false);
+      if (isCeoLocked(anubhag)) {
+        updateLoginLockPreviews();
+        return alert("🔒 यह अनुभाग CEO ID अभी Admin द्वारा लॉक की गई है। कृपया अनलॉक होने के बाद प्रयास करें।");
+      }
       const expected = appState.ceoPasswords[anubhag] || "ceo123";
       if (pass !== expected) return alert("गलत CEO पासवर्ड!");
 
@@ -936,11 +1068,16 @@
       startRealtimeListeners();
     }
 
-    function handleShakhaLogin(e) {
+    async function handleShakhaLogin(e) {
       e.preventDefault();
       const shakha = document.getElementById("shakhaSelectInput").value;
       const pass = document.getElementById("shakhaPasswordInput").value.trim();
       if (!shakha) return alert("कृपया बैंक शाखा चुनें।");
+      await fetchAllFromFirebase(false);
+      if (isShakhaLocked(shakha)) {
+        updateLoginLockPreviews();
+        return alert("🔒 यह बैंक शाखा ID अभी Admin द्वारा लॉक की गई है। कृपया अनलॉक होने के बाद प्रयास करें।");
+      }
       const expected = appState.shakhaPasswords[shakha] || "shakha123";
       if (pass !== expected) return alert("गलत शाखा पासवर्ड!");
 
@@ -1327,7 +1464,7 @@
       });
       if (tab === "anubhag") renderAnubhagSummary();
       if (tab === "shakha") renderShakhaSummary();
-      if (tab === "control") renderControlTable();
+      if (tab === "control") { renderRoleLockControls(); renderControlTable(); }
     }
 
     function openKpiView(mode) {
@@ -1381,6 +1518,7 @@
       if (currentSession.role === "admin") {
         renderAnubhagSummary();
         renderShakhaSummary();
+        renderRoleLockControls();
       }
     }
 
@@ -1415,7 +1553,8 @@
       tbody.innerHTML = "";
       const isAdmin = currentSession.role === "admin";
 
-      rows.forEach(c => {
+      rows.forEach((c, idx) => {
+        const srNo = idx + 1;
         const r = appState.records[c.code] || {};
         const pCnt = Array.isArray(r.photos) ? r.photos.filter(Boolean).length : 0;
         const filled = isRecordFilled(r);
@@ -1428,7 +1567,7 @@
         const tr = document.createElement("tr");
         tr.className = filled ? "bg-emerald-50/40 hover:bg-emerald-50" : "hover:bg-slate-50";
         tr.innerHTML = `
-          <td class="p-2 font-bold">${c.sr}</td>
+          <td class="p-2 font-bold">${srNo}</td>
           <td class="p-2">
             <div class="font-extrabold text-slate-900">${c.kendra}</div>
             <div class="text-[10px] text-slate-500">${c.samiti}</div>
@@ -1459,7 +1598,7 @@
             <span class="px-2 py-0.5 rounded-full font-bold ${pCnt >= 5 ? 'bg-green-100 text-green-800' : pCnt > 0 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-400'}">${pCnt}/6</span>
           </td>
           <td class="p-2 text-center whitespace-nowrap space-x-1">
-            <button onclick="openDetailModal('${c.code}')" class="bg-blue-600 text-white px-2 py-1 rounded font-bold">देखें</button>
+            <button onclick="openDetailModal('${c.code}', ${srNo})" class="bg-blue-600 text-white px-2 py-1 rounded font-bold">देखें</button>
             ${isAdmin ? `<button onclick="toggleSingleLock('${c.code}')" class="px-1.5 py-1 rounded font-bold ${locked ? 'bg-red-600 text-white' : 'bg-slate-200'}">${locked ? '🔒' : '🔓'}</button>` : ''}
           </td>
         `;
@@ -1546,11 +1685,12 @@
     }
 
     // DETAIL / PHOTO VIEWER MODAL
-    function openDetailModal(code) {
+    function openDetailModal(code, displaySr) {
       const c = MASTER_CENTERS.find(x => x.code === code);
       const r = appState.records[code] || {};
       const photos = Array.isArray(r.photos) ? r.photos : [];
-      document.getElementById("dmTitle").textContent = `${c.kendra} (क्र. ${c.sr})`;
+      const srNo = displaySr || c.sr;
+      document.getElementById("dmTitle").textContent = `${c.kendra} (क्र. ${srNo})`;
       document.getElementById("dmSub").textContent = `समिति: ${c.samiti} | अनुभाग: ${c.anubhag} | तहसील: ${c.tehsil} | शाखा: ${c.shakha}`;
 
       let pHtml = "";
@@ -1610,6 +1750,76 @@
     }
 
     // ADMIN CONTROLS
+    function renderRoleLockControls() {
+      const ceoBox = document.getElementById("ceoLockList");
+      if (ceoBox) {
+        ceoBox.innerHTML = "";
+        ANUBHAG_LIST.forEach(anu => {
+          const locked = isCeoLocked(anu);
+          const row = document.createElement("div");
+          row.className = "flex items-center justify-between bg-white border border-indigo-100 rounded-lg px-2.5 py-1.5 text-xs";
+          row.innerHTML = `
+            <span class="font-extrabold text-indigo-950">${anu} <span class="text-[10px] font-semibold ${locked ? 'text-red-600' : 'text-emerald-700'}">(${locked ? 'लॉक' : 'सक्रिय'})</span></span>
+            <button type="button" onclick="toggleCeoLock('${anu}')" class="px-2.5 py-1 rounded-md text-[11px] font-bold ${locked ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-red-600 hover:bg-red-700 text-white'}">
+              ${locked ? '🔓 अनलॉक करें' : '🔒 लॉक करें'}
+            </button>
+          `;
+          ceoBox.appendChild(row);
+        });
+      }
+
+      const shBox = document.getElementById("shakhaLockList");
+      if (shBox) {
+        shBox.innerHTML = "";
+        SHAKHA_LIST.forEach(sh => {
+          const locked = isShakhaLocked(sh);
+          const row = document.createElement("div");
+          row.className = "flex items-center justify-between bg-white border border-teal-100 rounded-lg px-2 py-1.5 text-[11px]";
+          row.innerHTML = `
+            <span class="font-bold text-teal-950 truncate mr-1">${sh}</span>
+            <button type="button" onclick="toggleShakhaLock('${sh}')" class="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold ${locked ? 'bg-red-600 text-white' : 'bg-emerald-600 text-white'}">
+              ${locked ? '🔒 लॉक' : '🔓 सक्रिय'}
+            </button>
+          `;
+          shBox.appendChild(row);
+        });
+      }
+    }
+
+    function toggleCeoLock(anu) {
+      if (!appState.ceoLocks) appState.ceoLocks = {};
+      const next = !isCeoLocked(anu);
+      appState.ceoLocks[anu] = next;
+      writeNode(`ceoLocks/${encodeURIComponent(anu)}`, next);
+      renderRoleLockControls();
+      showToast(next ? `🔒 CEO ${anu} लॉक किया गया` : `🔓 CEO ${anu} अनलॉक किया गया`);
+    }
+
+    function toggleAllCeoLocks(state) {
+      if (!appState.ceoLocks) appState.ceoLocks = {};
+      ANUBHAG_LIST.forEach(anu => appState.ceoLocks[anu] = state);
+      writeNode("ceoLocks", appState.ceoLocks);
+      renderRoleLockControls();
+      showToast(state ? "🔒 सभी 3 CEO ID लॉक किए गए" : "🔓 सभी 3 CEO ID अनलॉक किए गए");
+    }
+
+    function toggleShakhaLock(sh) {
+      if (!appState.shakhaLocks) appState.shakhaLocks = {};
+      const next = !isShakhaLocked(sh);
+      appState.shakhaLocks[sh] = next;
+      writeNode(`shakhaLocks/${encodeURIComponent(sh)}`, next);
+      renderRoleLockControls();
+      showToast(next ? `🔒 शाखा ${sh} लॉक की गई` : `🔓 शाखा ${sh} अनलॉक की गई`);
+    }
+
+    function toggleAllShakhaLocks(state) {
+      if (!appState.shakhaLocks) appState.shakhaLocks = {};
+      SHAKHA_LIST.forEach(sh => appState.shakhaLocks[sh] = state);
+      writeNode("shakhaLocks", appState.shakhaLocks);
+      renderRoleLockControls();
+      showToast(state ? "🔒 सभी 10 शाखा ID लॉक की गईं" : "🔓 सभी 10 शाखा ID अनलॉक की गईं");
+    }
+
     function toggleSingleLock(code) {
       appState.locks[code] = !appState.locks[code];
       writeNode(`locks/${code}`, appState.locks[code]);
@@ -1739,13 +1949,14 @@
         ]
       ];
       let sBuf=0, sLast=0, sExp=0, sCur=0, sCap=0, sTp=0, sTb=0, sTn=0, sTt=0;
-      centerList.forEach(c => {
+      centerList.forEach((c, idx) => {
+        const srNo = (centerList.length === 1 && currentSession && currentSession.role === "center") ? c.sr : (idx + 1);
         const r = appState.records[c.code] || {};
         const buf = parseFloat(r.bufferLimit)||0, last = parseFloat(r.lastYearPurchase)||0, exp = parseFloat(r.expectedPurchase)||0, cur = parseFloat(r.currentPurchase)||0, cap = parseFloat(r.availableCapacity)||0;
         const tp = parseInt(r.tripalPrev)||0, tb = parseInt(r.tripalBought)||0, tn = parseInt(r.tripalNeed)||0, tt = getTripalTotal(r);
         sBuf+=buf; sLast+=last; sExp+=exp; sCur+=cur; sCap+=cap; sTp+=tp; sTb+=tb; sTn+=tn; sTt+=tt;
         rows.push([
-          c.sr, c.samiti, c.kendra, c.anubhag, c.tehsil, c.shakha,
+          srNo, c.samiti, c.kendra, c.anubhag, c.tehsil, c.shakha,
           r.bufferLimit ? buf : "", r.lastYearPurchase ? last : "", r.expectedPurchase ? exp : "", r.currentPurchase ? cur : "", r.availableCapacity ? cap : "",
           r.siteAvailable || "", r.altStatus || "", r.altArrangement || "",
           tp || "", tb || "", tn || "", tt || "", r.remark || ""
@@ -1807,12 +2018,12 @@
       const list = getFilteredRows();
       const title = document.getElementById("activeViewHeading").textContent;
       let trs = "", sCap = 0, sTt = 0;
-      list.forEach(c => {
+      list.forEach((c, idx) => {
         const r = appState.records[c.code] || {};
         const cap = parseFloat(r.availableCapacity)||0, tt = getTripalTotal(r);
         sCap += cap; sTt += tt;
         trs += `<tr>
-          <td style="border:1px solid #475569;padding:3px;text-align:center;">${c.sr}</td>
+          <td style="border:1px solid #475569;padding:3px;text-align:center;">${idx + 1}</td>
           <td style="border:1px solid #475569;padding:3px;">${c.kendra}</td>
           <td style="border:1px solid #475569;padding:3px;">${c.anubhag} / ${c.tehsil}</td>
           <td style="border:1px solid #475569;padding:3px;">${c.shakha}</td>
