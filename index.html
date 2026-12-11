@@ -33,20 +33,48 @@
     .kpi-btn:active {
       transform: scale(0.97);
     }
+    body.printing-mode {
+      background: #ffffff !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    body.printing-mode > *:not(#printArea) {
+      display: none !important;
+    }
+    body.printing-mode #printArea {
+      display: block !important;
+      position: static !important;
+      width: 100% !important;
+      min-height: 100vh;
+      background: #ffffff !important;
+      color: #000000 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
     @media print {
-      body * { visibility: hidden; }
-      #printArea, #printArea * { visibility: visible; }
-      #printArea {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        background: #fff !important;
-        color: #000 !important;
+      .no-print {
+        display: none !important;
       }
-      @page {
-        size: A4 portrait;
-        margin: 8mm;
+      html, body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body > *:not(#printArea) {
+        display: none !important;
+      }
+      #printArea {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 0 !important;
+        margin: 0 !important;
       }
     }
   </style>
@@ -62,7 +90,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v9)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v10)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -84,7 +112,7 @@
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
         <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v9)</p>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v10)</p>
       </div>
 
       <!-- 4 Role Tabs -->
@@ -1162,6 +1190,7 @@
       document.getElementById("centerPwdModal")?.classList.add("hidden");
       document.getElementById("monitorPwdModal")?.classList.add("hidden");
       document.getElementById("detailModal")?.classList.add("hidden");
+      if (typeof exitPrintPreview === "function") exitPrintPreview();
       document.getElementById("loginScreen").classList.remove("hidden");
       ["centerPasswordInput", "ceoPasswordInput", "shakhaPasswordInput", "adminPasswordInput"].forEach(id => {
         document.getElementById(id).value = "";
@@ -2091,6 +2120,7 @@
     let lastExportMime = "";
     let lastExportObjectUrl = null;
     let lastPrintHtml = "";
+    let lastPrintOrientation = "portrait";
 
     function openExportLoading(title, subtitle) {
       document.getElementById("expSpinner").textContent = "⏳";
@@ -2195,13 +2225,47 @@
       }
     }
 
+    function setDynamicPrintPage(orientation) {
+      let st = document.getElementById("dynamicPageStyle");
+      if (!st) {
+        st = document.createElement("style");
+        st.id = "dynamicPageStyle";
+        document.head.appendChild(st);
+      }
+      st.textContent = `@page { size: A4 ${orientation || "portrait"}; margin: 6mm; }`;
+    }
+
     function printLastReport() {
       if (!lastPrintHtml) return;
       closeExportModal();
+      setDynamicPrintPage(lastPrintOrientation);
       const pa = document.getElementById("printArea");
+      pa.innerHTML = `
+        <div class="no-print sticky top-0 z-50 bg-emerald-950 text-white px-3 py-2.5 flex items-center justify-between gap-2 shadow-lg">
+          <span class="text-xs font-extrabold">📄 प्रिंट प्रीव्यू (${lastPrintOrientation === "landscape" ? "A4 आड़ा" : "A4 सीधा"})</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="window.print()" class="bg-amber-400 hover:bg-amber-300 text-green-950 text-xs font-extrabold px-3 py-1.5 rounded-lg shadow">🖨️ प्रिंट / PDF सेव</button>
+            <button type="button" onclick="exitPrintPreview()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold px-3 py-1.5 rounded-lg shadow">← वापस</button>
+          </div>
+        </div>
+        <div style="padding: 8px; background: #ffffff; color: #0f172a;">
+          ${lastPrintHtml}
+        </div>
+      `;
       pa.classList.remove("hidden");
-      pa.innerHTML = lastPrintHtml;
-      setTimeout(() => { window.print(); pa.classList.add("hidden"); }, 300);
+      document.body.classList.add("printing-mode");
+      window.scrollTo(0, 0);
+      // Do NOT hide #printArea immediately after window.print() — Android print spooler runs asynchronously
+      setTimeout(() => {
+        try { window.print(); } catch (e) {}
+      }, 450);
+    }
+
+    function exitPrintPreview() {
+      document.body.classList.remove("printing-mode");
+      const pa = document.getElementById("printArea");
+      pa.classList.add("hidden");
+      pa.innerHTML = "";
     }
 
     function exportWorkbookSmart(wb, filename) {
@@ -2261,6 +2325,7 @@
 
     async function generatePdfFromHtml(reportHtml, filename, orientation = "portrait") {
       lastPrintHtml = reportHtml;
+      lastPrintOrientation = orientation || "portrait";
       openExportLoading("पीडीएफ रिपोर्ट तैयार हो रही है...", "फ़ोटो व विवरण के अनुसार 3–8 सेकंड लग सकते हैं");
 
       if (typeof html2pdf === "undefined") {
