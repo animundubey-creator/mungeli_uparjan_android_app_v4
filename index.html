@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#14532d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>मुंगेली उपार्जन केंद्र पोर्टल — खरीफ 2026-27 (113 केंद्र)</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      background-color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+    }
+    .kpi-btn {
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .kpi-btn:active {
+      transform: scale(0.97);
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #fff !important;
+        color: #000 !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 pb-20">
+
+  <!-- TOP HEADER -->
+  <header class="bg-gradient-to-r from-green-950 via-emerald-900 to-green-950 text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-amber-400 text-green-950 flex items-center justify-center font-extrabold text-base shadow shrink-0">
+          धान
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा)</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="installPwaBtn" onclick="installPWA()" class="hidden bg-amber-400 hover:bg-amber-300 text-green-950 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg shadow">
+          📲 ऐप इंस्टॉल
+        </button>
+        <span id="liveDot" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] bg-emerald-950/70 border border-emerald-500/40 px-2.5 py-1 rounded-full text-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> रियल-टाइम सिंक
+        </span>
+        <button id="logoutBtn" onclick="logout()" class="hidden bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow">
+          लॉगआउट
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- LOGIN SCREEN -->
+  <main id="loginScreen" class="max-w-md mx-auto px-4 pt-6 pb-12">
+    <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
+      <div class="bg-emerald-900 text-white p-4 text-center">
+        <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin</p>
+      </div>
+
+      <!-- 4 Role Tabs -->
+      <div class="grid grid-cols-4 border-b border-slate-200 bg-slate-50 text-[11px]">
+        <button type="button" id="tabCenter" onclick="switchLoginTab('center')" class="py-2.5 px-1 font-extrabold text-emerald-900 border-b-2 border-emerald-700 bg-white">
+          🌾 केंद्र (113)
+        </button>
+        <button type="button" id="tabCeo" onclick="switchLoginTab('ceo')" class="py-2.5 px-1 font-bold text-slate-500 hover:text-slate-700">
+          🏛️ CEO (3)
+        </button>
+        <button type="button" id="tabShakha" onclick="switchLoginTab('shakha')" class="py-2.5 px-1 font-bold text-slate-500 hover:text-slate-700">
+          🏦 शाखा (10)
+        </button>
+        <button type="button" id="tabAdmin" onclick="switchLoginTab('admin')" class="py-2.5 px-1 font-bold text-slate-500 hover:text-slate-700">
+          🛡️ Admin
+        </button>
+      </div>
+
+      <!-- 1. CENTER LOGIN -->
+      <form id="centerLoginForm" onsubmit="handleCenterLogin(event)" class="p-5 space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">📋 सभी 113 उपार्जन केंद्रों की सूची से चुनें</label>
+          <select id="centerSelectDropdown" onchange="onCenterDropdownChange(this.value)"
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold focus:ring-2 focus:ring-emerald-600">
+            <option value="">-- उपार्जन केंद्र चुनें (113 केंद्र) --</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">अथवा 8-अंक उपार्जन केंद्र ID / नाम लिखें</label>
+          <input list="centersDatalist" id="centerCodeInput" maxlength="8" inputmode="numeric" required
+            placeholder="उदा. 40000401"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-600 font-bold text-base tracking-wider" />
+          <datalist id="centersDatalist"></datalist>
+          <p id="selectedCenterPreview" class="text-xs text-emerald-700 font-bold mt-1 min-h-[16px]"></p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">पासवर्ड (डिफ़ॉल्ट: 8-अंक ID)</label>
+          <div class="relative">
+            <input type="password" id="centerPasswordInput" required placeholder="पासवर्ड दर्ज करें"
+              class="w-full px-3.5 py-2.5 pr-11 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-600 text-base" />
+            <button type="button" onclick="togglePassVis('centerPasswordInput')" class="absolute right-3 top-2.5 text-slate-500 text-base">👁️</button>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold py-3 rounded-xl shadow">
+          उपार्जन केंद्र डैशबोर्ड खोलें
+        </button>
+      </form>
+
+      <!-- 2. ANUBHAG CEO LOGIN (ONLY 3 SUB-DIVISIONS: मुंगेली, पथरिया, लोरमी) -->
+      <form id="ceoLoginForm" onsubmit="handleCeoLogin(event)" class="p-5 space-y-3.5 hidden">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">🏛️ अनुभाग चुनें (सहकारिता CEO ID)</label>
+          <select id="ceoSelectInput" required
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold focus:ring-2 focus:ring-indigo-600">
+            <option value="">-- अनुभाग चुनें --</option>
+            <option value="मुंगेली">मुंगेली (ID: CEO_MUNGELI)</option>
+            <option value="पथरिया">पथरिया (ID: CEO_PATHARIYA)</option>
+            <option value="लोरमी">लोरमी (ID: CEO_LORMI)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">CEO पासवर्ड (प्रारंभिक: ceo123)</label>
+          <div class="relative">
+            <input type="password" id="ceoPasswordInput" required placeholder="CEO पासवर्ड दर्ज करें"
+              class="w-full px-3.5 py-2.5 pr-11 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-600 text-base" />
+            <button type="button" onclick="togglePassVis('ceoPasswordInput')" class="absolute right-3 top-2.5 text-slate-500 text-base">👁️</button>
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-extrabold py-3 rounded-xl shadow">
+          अनुभाग CEO डैशबोर्ड खोलें
+        </button>
+      </form>
+
+      <!-- 3. BANK SHAKHA LOGIN (10 BRANCHES) -->
+      <form id="shakhaLoginForm" onsubmit="handleShakhaLogin(event)" class="p-5 space-y-3.5 hidden">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">🏦 बैंक शाखा चुनें (10 शाखाएँ)</label>
+          <select id="shakhaSelectInput" required
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold focus:ring-2 focus:ring-teal-600">
+            <option value="">-- बैंक शाखा चुनें --</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">शाखा पासवर्ड (प्रारंभिक: shakha123)</label>
+          <div class="relative">
+            <input type="password" id="shakhaPasswordInput" required placeholder="शाखा पासवर्ड दर्ज करें"
+              class="w-full px-3.5 py-2.5 pr-11 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-600 text-base" />
+            <button type="button" onclick="togglePassVis('shakhaPasswordInput')" class="absolute right-3 top-2.5 text-slate-500 text-base">👁️</button>
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-extrabold py-3 rounded-xl shadow">
+          बैंक शाखा डैशबोर्ड खोलें
+        </button>
+      </form>
+
+      <!-- 4. ADMIN LOGIN -->
+      <form id="adminLoginForm" onsubmit="handleAdminLogin(event)" class="p-5 space-y-3.5 hidden">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Admin ID</label>
+          <input type="text" id="adminIdInput" required value="ADMIN"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-600 font-bold uppercase" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Admin पासवर्ड (प्रारंभिक: admin123)</label>
+          <div class="relative">
+            <input type="password" id="adminPasswordInput" required placeholder="Admin पासवर्ड दर्ज करें"
+              class="w-full px-3.5 py-2.5 pr-11 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-600 text-base" />
+            <button type="button" onclick="togglePassVis('adminPasswordInput')" class="absolute right-3 top-2.5 text-slate-500 text-base">👁️</button>
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-extrabold py-3 rounded-xl shadow">
+          Admin नियंत्रण पैनल खोलें
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- ==================== 1. CENTER USER DASHBOARD ==================== -->
+  <section id="centerDashboard" class="hidden max-w-3xl mx-auto px-3 sm:px-4 pt-5 space-y-4">
+    <!-- Center Header Card -->
+    <div class="glass-card rounded-2xl p-4 shadow border-l-4 border-emerald-700 space-y-3">
+      <div class="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="bg-emerald-100 text-emerald-900 text-xs font-extrabold px-2 py-0.5 rounded" id="cdCodeBadge"></span>
+            <span class="bg-indigo-100 text-indigo-900 text-[11px] font-bold px-2 py-0.5 rounded" id="cdAnubhagBadge"></span>
+            <span class="bg-teal-100 text-teal-900 text-[11px] font-bold px-2 py-0.5 rounded" id="cdShakhaBadge"></span>
+          </div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1" id="cdKendraTitle"></h2>
+          <p class="text-xs text-slate-600 font-semibold" id="cdSamitiTitle"></p>
+        </div>
+        <div id="cdLockNotice" class="hidden bg-red-50 border border-red-200 text-red-700 px-3 py-1.5 rounded-xl text-xs font-bold">
+          🔒 Admin द्वारा डेटा लॉक है
+        </div>
+      </div>
+
+      <!-- Center Tools: Excel, PDF, Password Reset, 1-Time Data Reset -->
+      <div class="pt-2.5 border-t border-slate-200 flex flex-wrap gap-2">
+        <button type="button" onclick="exportSingleCenterExcel()" class="bg-green-700 hover:bg-green-800 text-white text-xs font-bold px-3 py-2 rounded-xl">
+          📊 Excel (.xlsx)
+        </button>
+        <button type="button" onclick="exportSingleCenterPDF()" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold px-3 py-2 rounded-xl">
+          📄 PDF (A4)
+        </button>
+        <button type="button" onclick="openCenterPasswordModal()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-xl">
+          🔑 पासवर्ड बदलें/रिसेट
+        </button>
+        <button type="button" id="centerOneTimeResetBtn" onclick="oneTimeResetCenterData()" class="ml-auto bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-2 rounded-xl">
+          🔄 1-बार डेटा रीसेट (1 शेष)
+        </button>
+      </div>
+    </div>
+
+    <!-- Center Checklist Form -->
+    <form id="centerDataForm" onsubmit="saveCenterForm(event)" class="glass-card rounded-2xl p-4 sm:p-5 shadow space-y-4">
+      <div class="border-b border-slate-200 pb-2 flex items-center justify-between">
+        <h3 class="font-extrabold text-sm sm:text-base text-emerald-900">📋 उपार्जन केंद्र चेकलिस्ट एवं भंडारण जानकारी</h3>
+        <span id="lastSavedTime" class="text-[11px] text-slate-500 font-medium"></span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">1. समिति का नाम एवं कोड</label>
+          <input type="text" id="f_samiti" readonly class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">2. उपार्जन केंद्र एवं 8-अंक ID</label>
+          <input type="text" id="f_kendra" readonly class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">3. वर्तमान बफर लिमिट (क्विंटल में) *</label>
+          <input type="number" step="0.01" id="f_buffer_limit" required placeholder="0.00"
+            class="editable-field w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">4. पिछले वर्ष की ख़रीदी (क्विंटल में) *</label>
+          <input type="number" step="0.01" id="f_last_year" required placeholder="0.00"
+            class="editable-field w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">5. इस वर्ष की संभावित खरीदी (क्विंटल में) *</label>
+          <input type="number" step="0.01" id="f_expected_purchase" required placeholder="0.00"
+            class="editable-field w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">6. अब तक की गई खरीदी (क्विंटल में) *</label>
+          <input type="number" step="0.01" id="f_current_purchase" required placeholder="0.00"
+            class="editable-field w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-bold text-slate-700 mb-1">7. वर्तमान में उपलब्ध जगह में भंडारण क्षमता (क्विंटल में) *</label>
+          <input type="number" step="0.01" id="f_available_cap" required placeholder="0.00"
+            class="editable-field w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+        </div>
+
+        <!-- Point 8: Site Availability -->
+        <div class="sm:col-span-2 bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-3">
+          <label class="block text-xs font-extrabold text-emerald-950">8. संभावित खरीदी अनुसार स्थल की उपलब्धता *</label>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="flex items-center gap-2 bg-white border border-slate-300 rounded-xl px-3 py-2.5 cursor-pointer font-bold text-sm">
+              <input type="radio" name="siteAvail" value="हाँ" onchange="toggleAltSiteBox()" class="editable-field w-4 h-4 accent-emerald-700" required />
+              ✅ हाँ (उपलब्ध है)
+            </label>
+            <label class="flex items-center gap-2 bg-white border border-slate-300 rounded-xl px-3 py-2.5 cursor-pointer font-bold text-sm">
+              <input type="radio" name="siteAvail" value="नहीं" onchange="toggleAltSiteBox()" class="editable-field w-4 h-4 accent-red-600" required />
+              ❌ नहीं (अतिरिक्त स्थल चाहिए)
+            </label>
+          </div>
+
+          <!-- Sub-options if "नहीं" -->
+          <div id="altSiteBox" class="hidden pt-2 border-t border-emerald-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-red-800 mb-1">8(a). अन्य स्थल चयन की स्थिति *</label>
+              <select id="f_alt_status" class="editable-field w-full px-3 py-2.5 rounded-xl border border-red-300 bg-white text-sm font-bold">
+                <option value="">-- चुनें --</option>
+                <option value="पूर्ण">पूर्ण</option>
+                <option value="अपूर्ण">अपूर्ण</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-red-800 mb-1">8(b). शेष संभावित खरीदी हेतु वैकल्पिक स्थल विवरण</label>
+              <input type="text" id="f_alt_arrangement" placeholder="अतिरिक्त स्थल / चबूतरा / गोदाम का विवरण"
+                class="editable-field w-full px-3 py-2.5 rounded-xl border border-red-300 bg-white text-sm" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Point 9: Site Selection & Remark -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">9(a). स्थल चयन श्रेणी</label>
+          <select id="f_site_selection" class="editable-field w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold">
+            <option value="">-- चुनें --</option>
+            <option value="चयनित / उपयुक्त">चयनित / उपयुक्त</option>
+            <option value="वैकल्पिक स्थल चयनित">वैकल्पिक स्थल चयनित</option>
+            <option value="प्रस्तावित">प्रस्तावित</option>
+            <option value="लंबित">लंबित</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">9(b). रिमार्क (Remark)</label>
+          <input type="text" id="f_remark" placeholder="विशेष टिप्पणी यदि कोई हो"
+            class="editable-field w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+
+        <!-- Point 10: TARPAULIN (TRIPAl) SECTION AFTER POINT 9 -->
+        <div class="sm:col-span-2 bg-amber-50/80 border border-amber-300 rounded-xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs sm:text-sm font-extrabold text-amber-950">10. त्रिपाल (Tarpaulin) की संपूर्ण जानकारी</h4>
+            <span class="bg-amber-200 text-amber-950 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
+              कुल योग: <span id="tripalTotalBadge">0</span>
+            </span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">पूर्व वर्ष के त्रिपाल</label>
+              <input type="number" min="0" id="f_tripal_prev" oninput="calcTripalTotal()" placeholder="0"
+                class="editable-field w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">वर्तमान में खरीदी गई</label>
+              <input type="number" min="0" id="f_tripal_bought" oninput="calcTripalTotal()" placeholder="0"
+                class="editable-field w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">अतिरिक्त आवश्यकता</label>
+              <input type="number" min="0" id="f_tripal_need" oninput="calcTripalTotal()" placeholder="0"
+                class="editable-field w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-amber-900 mb-1">कुल योग त्रिपाल (स्वतः)</label>
+              <input type="number" id="f_tripal_total" readonly value="0"
+                class="w-full px-3 py-2 rounded-xl bg-amber-100 border border-amber-400 text-sm font-extrabold text-amber-950" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIVE MOBILE CAMERA ONLY (6 SLOTS — NO GALLERY) -->
+      <div class="pt-3 border-t border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div>
+            <h4 class="font-extrabold text-sm text-slate-900">📸 लाइव मोबाइल कैमरा फ़ोटो (5 से 6 फ़ोटो)</h4>
+            <p class="text-[11px] text-slate-500">केवल लाइव कैमरा से फ़ोटो खींचकर तुरंत अपलोड करें (गैलरी बंद है)</p>
+          </div>
+          <span id="photoCounterBadge" class="bg-emerald-100 text-emerald-900 text-xs font-extrabold px-2.5 py-1 rounded-full">0 / 6 अपलोड</span>
+        </div>
+
+        <div id="photoGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+        <!-- Hidden Android WebView fallback camera-only input -->
+        <input type="file" id="fallbackCameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleFallbackCameraFile(event)" />
+      </div>
+
+      <button type="submit" id="saveCenterBtn" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold py-3.5 rounded-xl shadow-lg text-sm">
+        💾 संपूर्ण जानकारी सुरक्षित एवं रियल-टाइम सिंक करें
+      </button>
+    </form>
+  </section>
+
+  <!-- ==================== 2. MONITOR / ADMIN / CEO / SHAKHA DASHBOARD ==================== -->
+  <section id="monitorDashboard" class="hidden max-w-6xl mx-auto px-3 sm:px-4 pt-5 space-y-4">
+    <!-- Role Banner -->
+    <div id="monitorRoleBanner" class="glass-card rounded-2xl p-4 shadow border-l-4 border-emerald-700 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900" id="monTitle">Admin नियंत्रण डैशबोर्ड</h2>
+        <p class="text-xs text-slate-600 font-semibold" id="monSubtitle"></p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="lastAutoSyncTxt" class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg font-bold">सिंक हो रहा है...</span>
+        <button onclick="manualRefresh()" class="bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-extrabold px-3 py-1.5 rounded-lg">🔄 रिफ्रेश</button>
+      </div>
+    </div>
+
+    <!-- 6 CLICKABLE KPI CARDS -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+      <button type="button" onclick="openKpiView('all')" class="kpi-btn glass-card p-3.5 rounded-2xl border-b-4 border-slate-700 text-left shadow-sm hover:bg-slate-50">
+        <p class="text-[11px] text-slate-500 font-bold">कुल उपार्जन केंद्र 🔗</p>
+        <p class="text-2xl font-extrabold text-slate-900 mt-1" id="kpiTotal">0</p>
+      </button>
+      <button type="button" onclick="openKpiView('filled')" class="kpi-btn glass-card p-3.5 rounded-2xl border-b-4 border-blue-600 text-left shadow-sm hover:bg-blue-50/40">
+        <p class="text-[11px] text-blue-700 font-bold">प्रविष्टि पूर्ण केंद्र 🔗</p>
+        <p class="text-2xl font-extrabold text-blue-700 mt-1" id="kpiFilled">0</p>
+      </button>
+      <button type="button" onclick="openKpiView('yes')" class="kpi-btn glass-card p-3.5 rounded-2xl border-b-4 border-emerald-600 text-left shadow-sm hover:bg-emerald-50/40">
+        <p class="text-[11px] text-emerald-700 font-bold">✅ स्थल उपलब्ध (हाँ) 🔗</p>
+        <p class="text-2xl font-extrabold text-emerald-700 mt-1" id="kpiYes">0</p>
+      </button>
+      <button type="button" onclick="openKpiView('no')" class="kpi-btn glass-card p-3.5 rounded-2xl border-b-4 border-red-600 text-left shadow-sm hover:bg-red-50/40">
+        <p class="text-[11px] text-red-700 font-bold">❌ स्थल अनुपलब्ध (नहीं) 🔗</p>
+        <p class="text-2xl font-extrabold text-red-700 mt-1" id="kpiNo">0</p>
+      </button>
+      <button type="button" onclick="openKpiView('tripal')" class="kpi-btn glass-card p-3.5 rounded-2xl border-b-4 border-amber-500 text-left shadow-sm hover:bg-amber-50/40">
+        <p class="text-[11px] text-amber-800 font-bold">कुल योग त्रिपाल 🔗</p>
+        <p class="text-2xl font-extrabold text-amber-700 mt-1" id="kpiTripal">0</p>
+      </button>
+      <button type="button" onclick="openKpiView('photos')" class="kpi-btn glass-card p-3.5 rounded-2xl border-b-4 border-purple-600 text-left shadow-sm hover:bg-purple-50/40">
+        <p class="text-[11px] text-purple-800 font-bold">कुल अपलोड फ़ोटो 🔗</p>
+        <p class="text-2xl font-extrabold text-purple-700 mt-1" id="kpiPhotos">0</p>
+      </button>
+    </div>
+
+    <!-- QUICK MONITORING LINKS & NAVIGATION TABS -->
+    <div class="glass-card rounded-2xl p-2.5 flex flex-wrap items-center gap-2 shadow-sm">
+      <button onclick="switchMonitorTab('list')" id="mTabList" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-700 text-white shadow">
+        📊 केंद्रवार डेटा एवं फ़िल्टर
+      </button>
+      <button onclick="switchMonitorTab('anubhag')" id="mTabAnubhag" class="hidden px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200">
+        🏛️ अनुभाग वार सारांश (3)
+      </button>
+      <button onclick="switchMonitorTab('shakha')" id="mTabShakha" class="hidden px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200">
+        🏦 शाखा वार सारांश (10)
+      </button>
+      <button onclick="switchMonitorTab('control')" id="mTabControl" class="hidden px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200">
+        🔑 पासवर्ड / डेटा रीसेट नियंत्रण
+      </button>
+
+      <div class="ml-auto flex flex-wrap gap-2">
+        <button onclick="exportCurrentFilteredExcel()" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-green-800 hover:bg-green-900 text-white shadow">
+          📥 Excel डाउनलोड
+        </button>
+        <button onclick="exportCurrentFilteredPDF()" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-blue-800 hover:bg-blue-900 text-white shadow">
+          📄 PDF रिपोर्ट (A4)
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB A: MASTER / FILTERED TABLE -->
+    <div id="monSectionList" class="glass-card rounded-2xl p-4 shadow space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+        <h3 class="text-sm font-extrabold text-emerald-950" id="activeViewHeading">सभी उपार्जन केंद्रों की सूची</h3>
+        <div id="adminLockAllBtns" class="hidden flex gap-1.5">
+          <button onclick="toggleLockAll(true)" class="px-2.5 py-1.5 rounded-lg bg-red-100 text-red-800 text-[11px] font-bold">🔒 सभी लॉक</button>
+          <button onclick="toggleLockAll(false)" class="px-2.5 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold">🔓 सभी अनलॉक</button>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+        <input type="text" id="fltSearch" oninput="renderMonitorTable()" placeholder="नाम, ID, तहसील, शाखा खोजें..."
+          class="col-span-2 sm:col-span-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+        <select id="fltAvail" onchange="renderMonitorTable()" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+          <option value="all">स्थल उपलब्धता: सभी</option>
+          <option value="हाँ">✅ उपलब्ध (हाँ)</option>
+          <option value="नहीं">❌ अनुपलब्ध (नहीं)</option>
+          <option value="filled">प्रविष्टि पूर्ण</option>
+          <option value="pending">शेष (खाली)</option>
+        </select>
+        <select id="fltAltStatus" onchange="renderMonitorTable()" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+          <option value="all">अन्य स्थल: सभी</option>
+          <option value="पूर्ण">पूर्ण</option>
+          <option value="अपूर्ण">अपूर्ण</option>
+        </select>
+        <select id="fltAnubhag" onchange="renderMonitorTable()" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+          <option value="all">अनुभाग: सभी</option>
+          <option value="मुंगेली">मुंगेली</option>
+          <option value="पथरिया">पथरिया</option>
+          <option value="लोरमी">लोरमी</option>
+        </select>
+        <select id="fltShakha" onchange="renderMonitorTable()" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+          <option value="all">शाखा: सभी</option>
+        </select>
+      </div>
+
+      <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-left border-collapse text-[11px]">
+          <thead>
+            <tr class="bg-emerald-950 text-white whitespace-nowrap">
+              <th class="p-2 border-r border-emerald-800">क्र.</th>
+              <th class="p-2 border-r border-emerald-800">समिति / केंद्र (8-अंक ID)</th>
+              <th class="p-2 border-r border-emerald-800">अनुभाग / तहसील</th>
+              <th class="p-2 border-r border-emerald-800">बैंक शाखा</th>
+              <th class="p-2 border-r border-emerald-800 text-right">संभावित / अब तक</th>
+              <th class="p-2 border-r border-emerald-800 text-right">भंडारण क्षमता</th>
+              <th class="p-2 border-r border-emerald-800 text-center">स्थल उपलब्धता</th>
+              <th class="p-2 border-r border-emerald-800 text-center">त्रिपाल (पूर्व+खरीदी+आव.=योग)</th>
+              <th class="p-2 border-r border-emerald-800 text-center">फ़ोटो</th>
+              <th class="p-2 text-center">विवरण</th>
+            </tr>
+          </thead>
+          <tbody id="monitorTableBody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB B: ANUBHAG SUMMARY (ADMIN ONLY) -->
+    <div id="monSectionAnubhag" class="hidden glass-card rounded-2xl p-4 shadow space-y-3">
+      <h3 class="text-sm font-extrabold text-indigo-950">🏛️ अनुभाग वार लाइव प्रगति सारांश (मुंगेली, पथरिया, लोरमी)</h3>
+      <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead class="bg-indigo-900 text-white">
+            <tr>
+              <th class="p-2.5">अनुभाग</th>
+              <th class="p-2.5 text-center">कुल केंद्र</th>
+              <th class="p-2.5 text-center">प्रविष्टि पूर्ण</th>
+              <th class="p-2.5 text-center">स्थल हाँ</th>
+              <th class="p-2.5 text-center">स्थल नहीं</th>
+              <th class="p-2.5 text-right">कुल भंडारण क्षमता</th>
+              <th class="p-2.5 text-right">कुल योग त्रिपाल</th>
+              <th class="p-2.5 text-center">कार्रवाई</th>
+            </tr>
+          </thead>
+          <tbody id="anubhagSummaryBody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB C: SHAKHA SUMMARY (ADMIN ONLY) -->
+    <div id="monSectionShakha" class="hidden glass-card rounded-2xl p-4 shadow space-y-3">
+      <h3 class="text-sm font-extrabold text-teal-950">🏦 बैंक शाखा वार लाइव प्रगति सारांश (10 शाखाएँ)</h3>
+      <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead class="bg-teal-900 text-white">
+            <tr>
+              <th class="p-2.5">बैंक शाखा का नाम</th>
+              <th class="p-2.5 text-center">कुल केंद्र</th>
+              <th class="p-2.5 text-center">प्रविष्टि पूर्ण</th>
+              <th class="p-2.5 text-center">स्थल हाँ</th>
+              <th class="p-2.5 text-center">स्थल नहीं</th>
+              <th class="p-2.5 text-right">कुल भंडारण क्षमता</th>
+              <th class="p-2.5 text-right">कुल योग त्रिपाल</th>
+              <th class="p-2.5 text-center">कार्रवाई</th>
+            </tr>
+          </thead>
+          <tbody id="shakhaSummaryBody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB D: ADMIN PASSWORD & DATA RESET CONTROL -->
+    <div id="monSectionControl" class="hidden glass-card rounded-2xl p-4 sm:p-5 shadow space-y-5">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Admin Pass -->
+        <div class="border border-amber-200 bg-amber-50/70 rounded-xl p-3.5 space-y-2.5">
+          <h4 class="font-extrabold text-xs text-amber-950">🛡️ Admin मुख्य पासवर्ड</h4>
+          <input type="text" id="admNewPass" placeholder="नया Admin पासवर्ड" class="w-full px-3 py-2 rounded-lg border text-xs bg-white" />
+          <div class="flex gap-2">
+            <button onclick="updateAdminPass()" class="bg-amber-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">अपडेट</button>
+            <button onclick="resetAdminPass()" class="bg-slate-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Reset (admin123)</button>
+          </div>
+        </div>
+
+        <!-- CEO Pass -->
+        <div class="border border-indigo-200 bg-indigo-50/70 rounded-xl p-3.5 space-y-2.5">
+          <h4 class="font-extrabold text-xs text-indigo-950">🏛️ अनुभाग CEO पासवर्ड नियंत्रण</h4>
+          <div class="grid grid-cols-2 gap-1.5">
+            <select id="ctrlCeoSelect" class="px-2 py-2 rounded-lg border text-xs bg-white font-bold">
+              <option value="मुंगेली">मुंगेली</option>
+              <option value="पथरिया">पथरिया</option>
+              <option value="लोरमी">लोरमी</option>
+            </select>
+            <input type="text" id="ctrlCeoPass" placeholder="नया पासवर्ड" class="px-2 py-2 rounded-lg border text-xs bg-white" />
+          </div>
+          <div class="flex gap-2">
+            <button onclick="setCeoPass()" class="bg-indigo-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">सेव</button>
+            <button onclick="resetCeoPass()" class="bg-slate-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Reset (ceo123)</button>
+          </div>
+        </div>
+
+        <!-- Shakha Pass -->
+        <div class="border border-teal-200 bg-teal-50/70 rounded-xl p-3.5 space-y-2.5">
+          <h4 class="font-extrabold text-xs text-teal-950">🏦 बैंक शाखा पासवर्ड नियंत्रण</h4>
+          <div class="grid grid-cols-2 gap-1.5">
+            <select id="ctrlShakhaSelect" class="px-2 py-2 rounded-lg border text-xs bg-white font-bold"></select>
+            <input type="text" id="ctrlShakhaPass" placeholder="नया पासवर्ड" class="px-2 py-2 rounded-lg border text-xs bg-white" />
+          </div>
+          <div class="flex gap-2">
+            <button onclick="setShakhaPass()" class="bg-teal-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">सेव</button>
+            <button onclick="resetShakhaPass()" class="bg-slate-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Reset (shakha123)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bulk Center Password & Reset Directory -->
+      <div class="border-t pt-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h4 class="font-extrabold text-sm text-slate-800">सभी 113 उपार्जन केंद्रों के पासवर्ड, लॉक एवं डेटा रीसेट नियंत्रण</h4>
+          <div class="flex flex-wrap gap-2">
+            <input type="text" id="ctrlCenterSearch" oninput="renderControlTable()" placeholder="केंद्र या ID खोजें..." class="px-3 py-1.5 rounded-lg border text-xs" />
+            <button onclick="resetAllCenterPasswords()" class="bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">🔄 सभी 113 पासवर्ड Reset</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto max-h-96 border rounded-xl">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-800 text-white sticky top-0">
+              <tr>
+                <th class="p-2">क्र.</th>
+                <th class="p-2">केंद्र / अनुभाग / शाखा</th>
+                <th class="p-2">8-अंक ID</th>
+                <th class="p-2">पासवर्ड</th>
+                <th class="p-2">1-बार रीसेट</th>
+                <th class="p-2">नियंत्रण</th>
+              </tr>
+            </thead>
+            <tbody id="controlTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE IN-APP CAMERA MODAL (DIRECT CAMERA — NO GALLERY) -->
+  <div id="liveCameraModal" class="hidden fixed inset-0 z-50 bg-black flex flex-col justify-between">
+    <div class="p-3 bg-black/70 text-white flex items-center justify-between">
+      <div>
+        <p class="text-xs font-extrabold text-amber-400" id="camSlotLabel">लाइव कैमरा</p>
+        <p class="text-[11px] text-slate-300">सीधे मोबाइल कैमरा से फ़ोटो खींचें</p>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="switchCameraFacing()" class="bg-white/20 text-white text-xs font-bold px-3 py-1.5 rounded-lg">🔄 कैमरा बदलें</button>
+        <button type="button" onclick="closeLiveCamera()" class="bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">✕ बंद करें</button>
+      </div>
+    </div>
+    <div class="flex-1 flex items-center justify-center overflow-hidden bg-black">
+      <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+    </div>
+    <div class="p-5 bg-black/80 flex items-center justify-center">
+      <button type="button" onclick="snapLivePhoto()" class="bg-emerald-500 hover:bg-emerald-400 text-green-950 font-extrabold text-sm px-8 py-3.5 rounded-full shadow-xl border-4 border-white">
+        📸 फ़ोटो खींचें एवं तुरंत अपलोड करें
+      </button>
+    </div>
+  </div>
+
+  <!-- CENTER DETAIL / PHOTO / ADMIN EDIT MODAL -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-4 sm:p-5 shadow-2xl space-y-3">
+      <div class="flex items-start justify-between border-b pb-2.5">
+        <div>
+          <h3 class="font-extrabold text-base text-slate-900" id="dmTitle">केंद्र विवरण</h3>
+          <p class="text-xs text-slate-600" id="dmSub"></p>
+        </div>
+        <button onclick="closeDetailModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
+      </div>
+      <div id="dmContent" class="space-y-3 text-xs"></div>
+      <div id="dmFooter" class="flex flex-wrap justify-between gap-2 pt-3 border-t"></div>
+    </div>
+  </div>
+
+  <!-- CENTER PASSWORD CHANGE MODAL -->
+  <div id="centerPwdModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-3">
+      <h3 class="font-extrabold text-base text-slate-900">🔑 केंद्र पासवर्ड बदलें / रिसेट करें</h3>
+      <input type="text" id="cpNewPass" placeholder="नया पासवर्ड लिखें (कम से कम 4 अक्षर)" class="w-full px-3 py-2.5 rounded-xl border text-sm" />
+      <div class="flex flex-wrap gap-2 pt-1">
+        <button onclick="saveCenterOwnPassword()" class="flex-1 bg-emerald-700 text-white text-xs font-bold py-2.5 rounded-xl">नया पासवर्ड सेव करें</button>
+        <button onclick="resetCenterOwnPassword()" class="bg-amber-600 text-white text-xs font-bold px-3 py-2.5 rounded-xl">8-अंक ID पर Reset</button>
+      </div>
+      <button onclick="document.getElementById('centerPwdModal').classList.add('hidden')" class="w-full bg-slate-100 text-slate-700 text-xs font-bold py-2 rounded-xl">बंद करें</button>
+    </div>
+  </div>
+
+  <!-- HIDDEN PRINT AREA -->
+  <div id="printArea" class="hidden"></div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl whitespace-nowrap"></div>
+
+  <script>
+    const MASTER_CENTERS = [{"sr": 1, "code": "40000401", "samiti": "अखरार/400004", "samitiName": "अखरार", "kendra": "अखरार/40000401", "kendraName": "अखरार", "anubhag": "लोरमी", "tehsil": "लोरमी", "shakha": "डिण्डौरी"}, {"sr": 2, "code": "40004104", "samiti": "कुकुसदा/630024", "samitiName": "कुकुसदा", "kendra": "कुकुसदा/40004104", "kendraName": "कुकुसदा", "anubhag": "पथरिया", "tehsil": "पथरिया", "shakha": "पथरिया"}, {"sr": 3, "code": "40004105", "samiti": "कुकुसदा/630024", "samitiName": "कुकुसदा", "kendra": "पुछेली/40004105", "kendraName": "पुछेली", "anubhag": "पथरिया", "tehsil": "पथरिया", "shakha": "पथरिया"}, {"sr": 4, "code": "40009401", "samiti": "केतेली/400094", "samitiName": "केतेली", "kendra": "केतेली/40009401", "kendraName": "केतेली", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "केतेली"}, {"sr": 5, "code": "40009402", "samiti": "केतेली/400094", "samitiName": "केतेली", "kendra": "देवरी/40009402", "kendraName": "देवरी", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "केतेली"}, {"sr": 6, "code": "63001701", "samiti": "किरना/630017", "samitiName": "किरना", "kendra": "किरना/63001701", "kendraName": "किरना", "anubhag": "पथरिया", "tehsil": "सरगांव", "shakha": "सरगॉंव"}, {"sr": 7, "code": "40009501", "samiti": "कोदवा/400095", "samitiName": "कोदवा", "kendra": "कोदवा/40009501", "kendraName": "कोदवा", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "मुंगेली"}, {"sr": 8, "code": "63002301", "samiti": "खुटेरा/630023", "samitiName": "खुटेरा", "kendra": "खुटेरा/63002301", "kendraName": "खुटेरा", "anubhag": "पथरिया", "tehsil": "पथरिया", "shakha": "सरगॉंव"}, {"sr": 9, "code": "63001201", "samiti": "खुड़िया/630012", "samitiName": "खुड़िया", "kendra": "खुड़िया/63001201", "kendraName": "खुड़िया", "anubhag": "लोरमी", "tehsil": "लोरमी", "shakha": "डिण्डौरी"}, {"sr": 10, "code": "63001202", "samiti": "खुड़िया/630012", "samitiName": "खुड़िया", "kendra": "छपरवा/63001202", "kendraName": "छपरवा", "anubhag": "लोरमी", "tehsil": "लोरमी", "shakha": "डिण्डौरी"}, {"sr": 11, "code": "63001203", "samiti": "खुड़िया/630012", "samitiName": "खुड़िया", "kendra": "जाकड़बांधा/63001203", "kendraName": "जाकड़बांधा", "anubhag": "लोरमी", "tehsil": "लोरमी", "shakha": "डिण्डौरी"}, {"sr": 12, "code": "40000301", "samiti": "खपरी कला/400003", "samitiName": "खपरी कला", "kendra": "खपरी कला/40000301", "kendraName": "खपरी कला", "anubhag": "लोरमी", "tehsil": "लोरमी", "shakha": "बोडतरा"}, {"sr": 13, "code": "40000201", "samiti": "खाम्‍ही /400002", "samitiName": "खाम्‍ही", "kendra": "खाम्‍ही/40000201", "kendraName": "खाम्‍ही", "anubhag": "लोरमी", "tehsil": "लोरमी", "shakha": "बोडतरा"}, {"sr": 14, "code": "40000202", "samiti": "खाम्‍ही /400002", "samitiName": "खाम्‍ही", "kendra": "साल्हेघोरी/40000202", "kendraName": "साल्हेघोरी", "anubhag": "लोरमी", "tehsil": "लोरमी", "shakha": "बोडतरा"}, {"sr": 15, "code": "40000501", "samiti": "गुरवाइन डबरी/400005", "samitiName": "गुरवाइन डबरी", "kendra": "गुरवाइन डबरी/40000501", "kendraName": "गुरवाइन डबरी", "anubhag": "लोरमी", "tehsil": "लालपुर", "shakha": "केतेली"}, {"sr": 16, "code": "40000502", "samiti": "गुरवाइन डबरी/400005", "samitiName": "गुरवाइन डबरी", "kendra": "झोंका /40000502", "kendraName": "झोंका", "anubhag": "लोरमी", "tehsil": "लालपुर", "shakha": "केतेली"}, {"sr": 17, "code": "63000101", "samiti": "गीधा/630001", "samitiName": "गीधा", "kendra": "गीधा/63000101", "kendraName": "गीधा", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "मुंगेली"}, {"sr": 18, "code": "63000102", "samiti": "गीधा/630001", "samitiName": "गीधा", "kendra": "धरमपुरा/63000102", "kendraName": "धरमपुरा", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "मुंगेली"}, {"sr": 19, "code": "40004203", "samiti": "गोइंद्री/630025", "samitiName": "गोइंद्री", "kendra": "गोइंद्री/40004203", "kendraName": "गोइंद्री", "anubhag": "पथरिया", "tehsil": "पथरिया", "shakha": "पथरिया"}, {"sr": 20, "code": "40004701", "samiti": "घरदेयी/400047", "samitiName": "घरदेयी", "kendra": "धरदेयी/40004701", "kendraName": "धरदेयी", "anubhag": "पथरिया", "tehsil": "सरगांव", "shakha": "सरगॉंव"}, {"sr": 21, "code": "40010302", "samiti": "चकरभाठा/400103", "samitiName": "चकरभाठा", "kendra": "करूपान/40010302", "kendraName": "करूपान", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "मुंगेली"}, {"sr": 22, "code": "40010301", "samiti": "चकरभाठा/400103", "samitiName": "चकरभाठा", "kendra": "चकरभाठा/40010301", "kendraName": "चकरभाठा", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "मुंगेली"}, {"sr": 23, "code": "40004401", "samiti": "चंद्रखुरी/400044", "samitiName": "चंद्रखुरी", "kendra": "चंद्रखुरी/40004401", "kendraName": "चंद्रखुरी", "anubhag": "पथरिया", "tehsil": "सरगांव", "shakha": "सरगॉंव"}, {"sr": 24, "code": "40000901", "samiti": "चंदली/400009", "samitiName": "चंदली", "kendra": "चंदली/40000901", "kendraName": "चंदली", "anubhag": "लोरमी", "tehsil": "लालपुर", "shakha": "लोरमी"}, {"sr": 25, "code": "40000902", "samiti": "चंदली/400009", "samitiName": "चंदली", "kendra": "झाफल/40000902", "kendraName": "झाफल", "anubhag": "लोरमी", "tehsil": "लालपुर", "shakha": "लोरमी"}, {"sr": 26, "code": "40008901", "samiti": "छटन/400089", "samitiName": "छटन", "kendra": "छटन/40008901", "kendraName": "छटन", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "सेतगंगा"}, {"sr": 27, "code": "40003802", "samiti": "जूनवानी/630026", "samitiName": "जूनवानी", "kendra": "जूनवानी/40003802", "kendraName": "जूनवानी", "anubhag": "पथरिया", "tehsil": "पथरिया", "shakha": "पथरिया"}, {"sr": 28, "code": "40010802", "samiti": "जरहागॉंव/400108", "samitiName": "जरहागॉंव", "kendra": "कोना/40010802", "kendraName": "कोना", "anubhag": "मुंगेली", "tehsil": "जरहागाँव", "shakha": "जरहागांव"}, {"sr": 29, "code": "40010801", "samiti": "जरहागॉंव/400108", "samitiName": "जरहागॉंव", "kendra": "जरहागॉंव/40010801", "kendraName": "जरहागॉंव", "anubhag": "मुंगेली", "tehsil": "जरहागाँव", "shakha": "जरहागांव"}, {"sr": 30, "code": "40004102", "samiti": "जेवरा/400041", "samitiName": "जेवरा", "kendra": "अमलीकापा/40004102", "kendraName": "अमलीकापा", "anubhag": "पथरिया", "tehsil": "पथरिया", "shakha": "पथरिया"}, {"sr": 31, "code": "40004103", "samiti": "जेवरा/400041", "samitiName": "जेवरा", "kendra": "अमोरा/40004103", "kendraName": "अमोरा", "anubhag": "पथरिया", "tehsil": "पथरिया", "shakha": "पथरिया"}, {"sr": 32, "code": "40004101", "samiti": "जेवरा/400041", "samitiName": "जेवरा", "kendra": "जेवरा/40004101", "kendraName": "जेवरा", "anubhag": "पथरिया", "tehsil": "पथरिया", "shakha": "पथरिया"}, {"sr": 33, "code": "40010201", "samiti": "टेढ़ाधौरा/400102", "samitiName": "टेढ़ाधौरा", "kendra": "टेढ़ाधौरा/40010201", "kendraName": "टेढ़ाधौरा", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "मुंगेली"}, {"sr": 34, "code": "40010202", "samiti": "टेढ़ाधौरा/400102", "samitiName": "टेढ़ाधौरा", "kendra": "दुल्लापुर/40010202", "kendraName": "दुल्लापुर", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "मुंगेली"}, {"sr": 35, "code": "40010203", "samiti": "टेढ़ाधौरा/400102", "samitiName": "टेढ़ाधौरा", "kendra": "पौनी/40010203", "kendraName": "पौनी", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "मुंगेली"}, {"sr": 36, "code": "40010204", "samiti": "टेढ़ाधौरा/400102", "samitiName": "टेढ़ाधौरा", "kendra": "भालापुर/40010204", "kendraName": "भालापुर", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "मुंगेली"}, {"sr": 37, "code": "63001001", "samiti": "डिण्डौरी/630010", "samitiName": "डिण्डौरी", "kendra": "डिण्डौरी/63001001", "kendraName": "डिण्डौरी", "anubhag": "लोरमी", "tehsil": "लोरमी", "shakha": "डिण्डौरी"}, {"sr": 38, "code": "63001002", "samiti": "डिण्डौरी/630010", "samitiName": "डिण्डौरी", "kendra": "डोंगरीगढ़/63001002", "kendraName": "डोंगरीगढ़", "anubhag": "लोरमी", "tehsil": "लोरमी", "shakha": "डिण्डौरी"}, {"sr": 39, "code": "40001103", "samiti": "डोगरिया/400011", "samitiName": "डोगरिया", "kendra": "कोदवामहंत/40001103", "kendraName": "कोदवामहंत", "anubhag": "लोरमी", "tehsil": "लोरमी", "shakha": "लोरमी"}, {"sr": 40, "code": "40001102", "samiti": "डोगरिया/400011", "samitiName": "डोगरिया", "kendra": "डोगरिया/40001102", "kendraName": "डोगरिया", "anubhag": "लोरमी", "tehsil": "लोरमी", "shakha": "लोरमी"}, {"sr": 41, "code": "40010101", "samiti": "तरवरपुर/400101", "samitiName": "तरवरपुर", "kendra": "तरवरपुर/40010101", "kendraName": "तरवरपुर", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "सेतगंगा"}, {"sr": 42, "code": "40010102", "samiti": "तरवरपुर/400101", "samitiName": "तरवरपुर", "kendra": "मदनपुर/40010102", "kendraName": "मदनपुर", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "सेतगंगा"}, {"sr": 43, "code": "40010103", "samiti": "तरवरपुर/400101", "samitiName": "तरवरपुर", "kendra": "शीतलदह/40010103", "kendraName": "शीतलदह", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "सेतगंगा"}, {"sr": 44, "code": "40001601", "samiti": "तेलीयापुरान/400016", "samitiName": "तेलीयापुरान", "kendra": "तेलीयापुर /40001601", "kendraName": "तेलीयापुर", "anubhag": "लोरमी", "tehsil": "लालपुर", "shakha": "जरहागांव"}, {"sr": 45, "code": "63000401", "samiti": "दशरंगपुर/630004", "samitiName": "दशरंगपुर", "kendra": "दशरंगपुर/63000401", "kendraName": "दशरंगपुर", "anubhag": "मुंगेली", "tehsil": "जरहागाँव", "shakha": "जरहागांव"}, {"sr": 46, "code": "40000101", "samiti": "दाउकापा /400001", "samitiName": "दाउकापा", "kendra": "दाउकापा/40000101", "kendraName": "दाउकापा", "anubhag": "लोरमी", "tehsil": "लोरमी", "shakha": "बोडतरा"}, {"sr": 47, "code": "63000201", "samiti": "धनगांव/630002", "samitiName": "धनगांव", "kendra": "धनगांव/63000201", "kendraName": "धनगांव", "anubhag": "मुंगेली", "tehsil": "जरहागाँव", "shakha": "जरहागांव"}, {"sr": 48, "code": "63002101", "samiti": "धूमा/630021", "samitiName": "धूमा", "kendra": "धूमा/63002101", "kendraName": "धूमा", "anubhag": "पथरिया", "tehsil": "सरगांव", "shakha": "सरगॉंव"}, {"sr": 49, "code": "63002102", "samiti": "धूमा/630021", "samitiName": "धूमा", "kendra": "सावंतपुर/63002102", "kendraName": "सावंतपुर", "anubhag": "पथरिया", "tehsil": "सरगांव", "shakha": "सरगॉंव"}, {"sr": 50, "code": "40010401", "samiti": "नवागांव/400104", "samitiName": "नवागांव", "kendra": "नवागांव/40010401", "kendraName": "नवागांव", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "पंडरभठा"}, {"sr": 51, "code": "63000601", "samiti": "नवागांव घुठेरा/630006", "samitiName": "नवागांव घुठेरा", "kendra": "नवागांव घुठेरा/63000601", "kendraName": "नवागांव घुठेरा", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "केतेली"}, {"sr": 52, "code": "40009901", "samiti": "निरजाम/400099", "samitiName": "निरजाम", "kendra": "निरजाम/40009901", "kendraName": "निरजाम", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "मुंगेली"}, {"sr": 53, "code": "40009902", "samiti": "निरजाम/400099", "samitiName": "निरजाम", "kendra": "बांकी/40009902", "kendraName": "बांकी", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "मुंगेली"}, {"sr": 54, "code": "40010002", "samiti": "पंडरभाठा/400100", "samitiName": "पंडरभाठा", "kendra": "धपई/40010002", "kendraName": "धपई", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "पंडरभठा"}, {"sr": 55, "code": "40010001", "samiti": "पंडरभाठा/400100", "samitiName": "पंडरभाठा", "kendra": "पंडरभाठा/40010001", "kendraName": "पंडरभाठा", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "पंडरभठा"}, {"sr": 56, "code": "63001601", "samiti": "पडियाईन/630016", "samitiName": "पडियाईन", "kendra": "पडियाईन/63001601", "kendraName": "पडियाईन", "anubhag": "पथरिया", "tehsil": "सरगांव", "shakha": "सरगॉंव"}, {"sr": 57, "code": "63001502", "samiti": "पत्थरगढी/630015", "samitiName": "पत्थरगढी", "kendra": "छिन्दभोग/63001502", "kendraName": "छिन्दभोग", "anubhag": "पथरिया", "tehsil": "पथरिया", "shakha": "पथरिया"}, {"sr": 58, "code": "63001501", "samiti": "पत्थरगढी/630015", "samitiName": "पत्थरगढी", "kendra": "पत्थरगढी/63001501", "kendraName": "पत्थरगढी", "anubhag": "पथरिया", "tehsil": "पथरिया", "shakha": "पथरिया"}, {"sr": 59, "code": "40003801", "samiti": "पथरिया/400038", "samitiName": "पथरिया", "kendra": "पथरिया/40003801", "kendraName": "पथरिया", "anubhag": "पथरिया", "tehsil": "पथरिया", "shakha": "पथरिया"}, {"sr": 60, "code": "40010602", "samiti": "पदमपुर/400106", "samitiName": "पदमपुर", "kendra": "खम्हरिया/40010602", "kendraName": "खम्हरिया", "anubhag": "मुंगेली", "tehsil": "जरहागाँव", "shakha": "जरहागांव"}, {"sr": 61, "code": "40010601", "samiti": "पदमपुर/400106", "samitiName": "पदमपुर", "kendra": "पदमपुर/40010601", "kendraName": "पदमपुर", "anubhag": "मुंगेली", "tehsil": "जरहागाँव", "shakha": "जरहागांव"}, {"sr": 62, "code": "40010603", "samiti": "पदमपुर/400106", "samitiName": "पदमपुर", "kendra": "फरहदा/40010603", "kendraName": "फरहदा", "anubhag": "मुंगेली", "tehsil": "जरहागाँव", "shakha": "जरहागांव"}, {"sr": 63, "code": "40010604", "samiti": "पदमपुर/400106", "samitiName": "पदमपुर", "kendra": "बीरगाँव(जरहागाँव)/40010604", "kendraName": "बीरगाँव(जरहागाँव)", "anubhag": "मुंगेली", "tehsil": "जरहागाँव", "shakha": "जरहागांव"}, {"sr": 64, "code": "40004601", "samiti": "पीपर लोड/400046", "samitiName": "पीपर लोड", "kendra": "पीपरलोड/40004601", "kendraName": "पीपरलोड", "anubhag": "पथरिया", "tehsil": "पथरिया", "shakha": "सरगॉंव"}, {"sr": 65, "code": "40009802", "samiti": "फंदवानी/400098", "samitiName": "फंदवानी", "kendra": "झगरहट्टा/40009802", "kendraName": "झगरहट्टा", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "मुंगेली"}, {"sr": 66, "code": "40009801", "samiti": "फंदवानी/400098", "samitiName": "फंदवानी", "kendra": "फंदवानी/40009801", "kendraName": "फंदवानी", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "मुंगेली"}, {"sr": 67, "code": "40009803", "samiti": "फंदवानी/400098", "samitiName": "फंदवानी", "kendra": "मोतिमपुर/40009803", "kendraName": "मोतिमपुर", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "मुंगेली"}, {"sr": 68, "code": "40001001", "samiti": "फुलझर/400010", "samitiName": "फुलझर", "kendra": "फुल्‍झर/40001001", "kendraName": "फुल्‍झर", "anubhag": "लोरमी", "tehsil": "लोरमी", "shakha": "बोडतरा"}, {"sr": 69, "code": "40001003", "samiti": "फुलझर/400010", "samitiName": "फुलझर", "kendra": "फुलवारी/40001003", "kendraName": "फुलवारी", "anubhag": "लोरमी", "tehsil": "लोरमी", "shakha": "बोडतरा"}, {"sr": 70, "code": "40004801", "samiti": "बदरा/400048", "samitiName": "बदरा", "kendra": "बदरा/40004801", "kendraName": "बदरा", "anubhag": "पथरिया", "tehsil": "सरगांव", "shakha": "सरगॉंव"}, {"sr": 71, "code": "40009303", "samiti": "बुंदेली/400093", "samitiName": "बुंदेली", "kendra": "घोरपुरा/40009303", "kendraName": "घोरपुरा", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "पंडरभठा"}, {"sr": 72, "code": "40009302", "samiti": "बुंदेली/400093", "samitiName": "बुंदेली", "kendra": "टेमरी/40009302", "kendraName": "टेमरी", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "पंडरभठा"}, {"sr": 73, "code": "40009301", "samiti": "बुंदेली/400093", "samitiName": "बुंदेली", "kendra": "बुंदेली/40009301", "kendraName": "बुंदेली", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "पंडरभठा"}, {"sr": 74, "code": "40010502", "samiti": "बरेला/400105", "samitiName": "बरेला", "kendra": "ठकुरीकापा /40010502", "kendraName": "ठकुरीकापा", "anubhag": "मुंगेली", "tehsil": "जरहागाँव", "shakha": "जरहागांव"}, {"sr": 75, "code": "40010501", "samiti": "बरेला/400105", "samitiName": "बरेला", "kendra": "बरेला/40010501", "kendraName": "बरेला", "anubhag": "मुंगेली", "tehsil": "जरहागाँव", "shakha": "जरहागांव"}, {"sr": 76, "code": "63001101", "samiti": "बिचारपुर/630011", "samitiName": "बिचारपुर", "kendra": "बिचारपुर/63001101", "kendraName": "बिचारपुर", "anubhag": "लोरमी", "tehsil": "लालपुर", "shakha": "लोरमी"}, {"sr": 77, "code": "40000802", "samiti": "बोडतरा/400008", "samitiName": "बोडतरा", "kendra": "पथर्रा/40000802", "kendraName": "पथर्रा", "anubhag": "लोरमी", "tehsil": "लोरमी", "shakha": "बोडतरा"}, {"sr": 78, "code": "40000801", "samiti": "बोडतरा/400008", "samitiName": "बोडतरा", "kendra": "बोडतरा/40000801", "kendraName": "बोडतरा", "anubhag": "लोरमी", "tehsil": "लोरमी", "shakha": "बोडतरा"}, {"sr": 79, "code": "40004301", "samiti": "भठगॉंव/400043", "samitiName": "भठगॉंव", "kendra": "भटगॉंव/40004301", "kendraName": "भटगॉंव", "anubhag": "पथरिया", "tehsil": "पथरिया", "shakha": "मुंगेली"}, {"sr": 80, "code": "40010701", "samiti": "भठलीकला/400107", "samitiName": "भठलीकला", "kendra": "भठलीकला/40010701", "kendraName": "भठलीकला", "anubhag": "मुंगेली", "tehsil": "जरहागाँव", "shakha": "जरहागांव"}, {"sr": 81, "code": "63000701", "samiti": "भालूखोंदरा/630007", "samitiName": "भालूखोंदरा", "kendra": "भालूखोंदरा/63000701", "kendraName": "भालूखोंदरा", "anubhag": "लोरमी", "tehsil": "लालपुर", "shakha": "केतेली"}, {"sr": 82, "code": "40008801", "samiti": "मुगेंली/400088", "samitiName": "मुगेंली", "kendra": "मुगेंली/40008801", "kendraName": "मुगेंली", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "मुंगेली"}, {"sr": 83, "code": "40001303", "samiti": "मनोहरपुर/400013", "samitiName": "मनोहरपुर", "kendra": "उजियारपुर/40001303", "kendraName": "उजियारपुर", "anubhag": "लोरमी", "tehsil": "लालपुर", "shakha": "केतेली"}, {"sr": 84, "code": "40001302", "samiti": "मनोहरपुर/400013", "samitiName": "मनोहरपुर", "kendra": "तेलीमोहतरा/40001302", "kendraName": "तेलीमोहतरा", "anubhag": "लोरमी", "tehsil": "लालपुर", "shakha": "केतेली"}, {"sr": 85, "code": "40001301", "samiti": "मनोहरपुर/400013", "samitiName": "मनोहरपुर", "kendra": "मनोहरपुर /40001301", "kendraName": "मनोहरपुर", "anubhag": "लोरमी", "tehsil": "लालपुर", "shakha": "केतेली"}, {"sr": 86, "code": "63000301", "samiti": "मसनी/630003", "samitiName": "मसनी", "kendra": "मसनी/63000301", "kendraName": "मसनी", "anubhag": "लोरमी", "tehsil": "लालपुर", "shakha": "जरहागांव"}, {"sr": 87, "code": "63000901", "samiti": "रैतराकला/630009", "samitiName": "रैतराकला", "kendra": "रैतराकला/63000901", "kendraName": "रैतराकला", "anubhag": "लोरमी", "tehsil": "लोरमी", "shakha": "बोडतरा"}, {"sr": 88, "code": "63001902", "samiti": "रामबोड/630019", "samitiName": "रामबोड", "kendra": "ककेड़ी/63001902", "kendraName": "ककेड़ी", "anubhag": "पथरिया", "tehsil": "सरगांव", "shakha": "सरगॉंव"}, {"sr": 89, "code": "63001901", "samiti": "रामबोड/630019", "samitiName": "रामबोड", "kendra": "रामबोड/63001901", "kendraName": "रामबोड", "anubhag": "पथरिया", "tehsil": "सरगांव", "shakha": "सरगॉंव"}, {"sr": 90, "code": "63000801", "samiti": "लगरा/630008", "samitiName": "लगरा", "kendra": "लगरा/63000801", "kendraName": "लगरा", "anubhag": "लोरमी", "tehsil": "लोरमी", "shakha": "बोडतरा"}, {"sr": 91, "code": "40009201", "samiti": "लालाकापा/400092", "samitiName": "लालाकापा", "kendra": "लालाकापा/40009201", "kendraName": "लालाकापा", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "मुंगेली"}, {"sr": 92, "code": "40001002", "samiti": "लीलापुर/630027", "samitiName": "लीलापुर", "kendra": "लीलापुर/40001002", "kendraName": "लीलापुर", "anubhag": "लोरमी", "tehsil": "लोरमी", "shakha": "बोडतरा"}, {"sr": 93, "code": "40001502", "samiti": "लोरमी/400015", "samitiName": "लोरमी", "kendra": "झझपुरी/40001502", "kendraName": "झझपुरी", "anubhag": "लोरमी", "tehsil": "लोरमी", "shakha": "लोरमी"}, {"sr": 94, "code": "40001501", "samiti": "लोरमी/400015", "samitiName": "लोरमी", "kendra": "लोरमी/40001501", "kendraName": "लोरमी", "anubhag": "लोरमी", "tehsil": "लोरमी", "shakha": "लोरमी"}, {"sr": 95, "code": "40004202", "samiti": "लौदा/400042", "samitiName": "लौदा", "kendra": "केंवटाडीह/40004202", "kendraName": "केंवटाडीह", "anubhag": "पथरिया", "tehsil": "पथरिया", "shakha": "पथरिया"}, {"sr": 96, "code": "40004201", "samiti": "लौदा/400042", "samitiName": "लौदा", "kendra": "लौदा/40004201", "kendraName": "लौदा", "anubhag": "पथरिया", "tehsil": "पथरिया", "shakha": "पथरिया"}, {"sr": 97, "code": "40001202", "samiti": "वेंकटनवागांव/400012", "samitiName": "वेंकटनवागांव", "kendra": "नवाडीह/40001202", "kendraName": "नवाडीह", "anubhag": "लोरमी", "tehsil": "लोरमी", "shakha": "लोरमी"}, {"sr": 98, "code": "40001201", "samiti": "वेंकटनवागांव/400012", "samitiName": "वेंकटनवागांव", "kendra": "वेंकटनवागांव/40001201", "kendraName": "वेंकटनवागांव", "anubhag": "लोरमी", "tehsil": "लोरमी", "shakha": "लोरमी"}, {"sr": 99, "code": "63002001", "samiti": "सकेत/630020", "samitiName": "सकेत", "kendra": "सकेत/63002001", "kendraName": "सकेत", "anubhag": "पथरिया", "tehsil": "सरगांव", "shakha": "सरगॉंव"}, {"sr": 100, "code": "63000501", "samiti": "सेमरकोना/630005", "samitiName": "सेमरकोना", "kendra": "सेमरकोना/63000501", "kendraName": "सेमरकोना", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "सेतगंगा"}, {"sr": 101, "code": "40004501", "samiti": "सरगॉंव/400045", "samitiName": "सरगॉंव", "kendra": "सरगॉंव/40004501", "kendraName": "सरगॉंव", "anubhag": "पथरिया", "tehsil": "सरगांव", "shakha": "सरगॉंव"}, {"sr": 102, "code": "40001403", "samiti": "सुरेठा/400014", "samitiName": "सुरेठा", "kendra": "औराबांधा/40001403", "kendraName": "औराबांधा", "anubhag": "लोरमी", "tehsil": "लालपुर", "shakha": "लोरमी"}, {"sr": 103, "code": "40001402", "samiti": "सुरेठा/400014", "samitiName": "सुरेठा", "kendra": "पैजनिया/40001402", "kendraName": "पैजनिया", "anubhag": "लोरमी", "tehsil": "लालपुर", "shakha": "लोरमी"}, {"sr": 104, "code": "40001401", "samiti": "सुरेठा/400014", "samitiName": "सुरेठा", "kendra": "सुरेठा/40001401", "kendraName": "सुरेठा", "anubhag": "लोरमी", "tehsil": "लालपुर", "shakha": "लोरमी"}, {"sr": 105, "code": "63002201", "samiti": "सांवा/630022", "samitiName": "सांवा", "kendra": "सांवा/63002201", "kendraName": "सांवा", "anubhag": "पथरिया", "tehsil": "सरगांव", "shakha": "सरगॉंव"}, {"sr": 106, "code": "40009702", "samiti": "सिगांरपुर/400097", "samitiName": "सिगांरपुर", "kendra": "विचारपुर ( शुक्लाभाठा ) /40009702", "kendraName": "विचारपुर ( शुक्लाभाठा )", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "सेतगंगा"}, {"sr": 107, "code": "40009701", "samiti": "सिगांरपुर/400097", "samitiName": "सिगांरपुर", "kendra": "सिगांपुर/40009701", "kendraName": "सिगांपुर", "anubhag": "मुंगेली", "tehsil": "मुंगेली", "shakha": "सेतगंगा"}, {"sr": 108, "code": "40001701", "samiti": "सिंघनपुरी /400017", "samitiName": "सिंघनपुरी", "kendra": "सिंघनपुरी/40001701", "kendraName": "सिंघनपुरी", "anubhag": "लोरमी", "tehsil": "लोरमी", "shakha": "केतेली"}, {"sr": 109, "code": "63001301", "samiti": "सिलतरा/630013", "samitiName": "सिलतरा", "kendra": "सिलतरा/63001301", "kendraName": "सिलतरा", "anubhag": "पथरिया", "tehsil": "पथरिया", "shakha": "पथरिया"}, {"sr": 110, "code": "40004002", "samiti": "सिलदहा/400040", "samitiName": "सिलदहा", "kendra": "गंगद्वारी/40004002", "kendraName": "गंगद्वारी", "anubhag": "पथरिया", "tehsil": "पथरिया", "shakha": "पथरिया"}, {"sr": 111, "code": "40004001", "samiti": "सिलदहा/400040", "samitiName": "सिलदहा", "kendra": "सिलदहा/40004001", "kendraName": "सिलदहा", "anubhag": "पथरिया", "tehsil": "पथरिया", "shakha": "पथरिया"}, {"sr": 112, "code": "63001401", "samiti": "हथनीकला/630014", "samitiName": "हथनीकला", "kendra": "हथनीकला/63001401", "kendraName": "हथनीकला", "anubhag": "पथरिया", "tehsil": "पथरिया", "shakha": "मुंगेली"}, {"sr": 113, "code": "63001801", "samiti": "हिंछापुर/630018", "samitiName": "हिंछापुर", "kendra": "हिंछापुर/63001801", "kendraName": "हिंछापुर", "anubhag": "पथरिया", "tehsil": "पथरिया", "shakha": "सरगॉंव"}];
+    const SHAKHA_LIST = [...new Set(MASTER_CENTERS.map(c => c.shakha))].sort();
+    const PHOTO_LABELS = [
+      "1. मुख्य द्वार / बैनर",
+      "2. धान खरीदी फड़ / चबूतरा",
+      "3. गोदाम / शेड दृश्य",
+      "4. तौल कांटा एवं उपकरण",
+      "5. बारदाना / स्टैकिंग",
+      "6. वैकल्पिक स्थल / परिसर"
+    ];
+
+    const FIREBASE_BASE = "https://mungeli-dhan-113-d7695-default-rtdb.asia-southeast1.firebasedatabase.app/mungeli_portal_v4";
+    const LOCAL_KEY = "mungeli_portal_v4_cache";
+
+    let appState = {
+      adminPassword: "admin123",
+      ceoPasswords: {},
+      shakhaPasswords: {},
+      passwords: {},
+      locks: {},
+      resetUsed: {},
+      records: {}
+    };
+
+    let currentSession = null; // { role: 'center'|'ceo'|'shakha'|'admin', id: ... }
+    let activePhotos = [null, null, null, null, null, null];
+    let sseSource = null;
+    let pollTimer = null;
+    let deferredPrompt = null;
+
+    // Live camera state
+    let camStream = null;
+    let camSlotIndex = 0;
+    let camFacing = "environment";
+
+    // Register Service Worker for Android PWA / APK
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById("installPwaBtn").classList.remove("hidden");
+    });
+
+    function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(() => {
+        deferredPrompt = null;
+        document.getElementById("installPwaBtn").classList.add("hidden");
+      });
+    }
+
+    function init() {
+      try {
+        const cached = localStorage.getItem(LOCAL_KEY);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) {}
+
+      // Populate 113 center dropdown & datalist
+      const sel = document.getElementById("centerSelectDropdown");
+      const dl = document.getElementById("centersDatalist");
+      MASTER_CENTERS.forEach(c => {
+        const o1 = document.createElement("option");
+        o1.value = c.code;
+        o1.textContent = `${c.sr}. ${c.kendraName} (${c.code}) — ${c.anubhag}`;
+        sel.appendChild(o1);
+
+        const o2 = document.createElement("option");
+        o2.value = c.code;
+        o2.label = `${c.kendraName} (${c.samitiName} | ${c.anubhag})`;
+        dl.appendChild(o2);
+      });
+
+      // Populate 10 Bank Branches everywhere
+      const shSel = document.getElementById("shakhaSelectInput");
+      const fltSh = document.getElementById("fltShakha");
+      const ctrlSh = document.getElementById("ctrlShakhaSelect");
+      SHAKHA_LIST.forEach(s => {
+        const cnt = MASTER_CENTERS.filter(c => c.shakha === s).length;
+        [shSel, fltSh, ctrlSh].forEach(el => {
+          const opt = document.createElement("option");
+          opt.value = s;
+          opt.textContent = el === shSel ? `${s} (${cnt} केंद्र)` : s;
+          el.appendChild(opt);
+        });
+      });
+
+      document.getElementById("centerCodeInput").addEventListener("input", (e) => {
+        const v = e.target.value.trim();
+        const found = MASTER_CENTERS.find(c => c.code === v);
+        const pv = document.getElementById("selectedCenterPreview");
+        if (found) {
+          sel.value = found.code;
+          pv.textContent = `✓ ${found.kendra} | अनुभाग: ${found.anubhag} | शाखा: ${found.shakha}`;
+        } else {
+          pv.textContent = v ? "8-अंकों का वैध कोड लिखें या ऊपर सूची से चुनें" : "";
+        }
+      });
+
+      fetchAllFromFirebase(false);
+    }
+
+    function onCenterDropdownChange(val) {
+      if (!val) return;
+      document.getElementById("centerCodeInput").value = val;
+      const found = MASTER_CENTERS.find(c => c.code === val);
+      if (found) {
+        document.getElementById("selectedCenterPreview").textContent = `✓ ${found.kendra} | अनुभाग: ${found.anubhag} | शाखा: ${found.shakha}`;
+      }
+    }
+
+    function togglePassVis(id) {
+      const el = document.getElementById(id);
+      el.type = el.type === "password" ? "text" : "password";
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 3000);
+    }
+
+    function saveLocalCache() {
+      try { localStorage.setItem(LOCAL_KEY, JSON.stringify(appState)); } catch (e) {}
+    }
+
+    // ATOMIC NODE WRITE TO FIREBASE (113 USERS SAFE — NO OVERWRITE)
+    async function writeNode(path, data) {
+      saveLocalCache();
+      try {
+        await fetch(`${FIREBASE_BASE}/${path}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+      } catch (e) {
+        console.warn("Offline write queued locally:", path);
+      }
+    }
+
+    async function deleteNode(path) {
+      saveLocalCache();
+      try {
+        await fetch(`${FIREBASE_BASE}/${path}.json`, { method: "DELETE" });
+      } catch (e) {}
+    }
+
+    async function fetchAllFromFirebase(notify = false) {
+      try {
+        const res = await fetch(`${FIREBASE_BASE}.json`);
+        const data = await res.json();
+        if (data) {
+          appState.adminPassword = data.adminPassword || "admin123";
+          appState.ceoPasswords = data.ceoPasswords || {};
+          appState.shakhaPasswords = data.shakhaPasswords || {};
+          appState.passwords = data.passwords || {};
+          appState.locks = data.locks || {};
+          appState.resetUsed = data.resetUsed || {};
+          appState.records = data.records || {};
+          saveLocalCache();
+          refreshActiveScreen();
+        }
+        const now = new Date().toLocaleTimeString("hi-IN");
+        const el = document.getElementById("lastAutoSyncTxt");
+        if (el) el.textContent = `लाइव सिंक: ${now}`;
+        if (notify) showToast("✅ लाइव डेटाबेस से सिंक पूर्ण!");
+      } catch (e) {
+        if (notify) showToast("⚠️ नेटवर्क धीमा है — लोकल डेटा प्रदर्शित");
+      }
+    }
+
+    function startRealtimeListeners() {
+      stopRealtimeListeners();
+      // 1. Firebase SSE Live Stream
+      try {
+        sseSource = new EventSource(`${FIREBASE_BASE}/records.json`);
+        sseSource.addEventListener("put", () => fetchAllFromFirebase(false));
+        sseSource.addEventListener("patch", () => fetchAllFromFirebase(false));
+      } catch (e) {}
+      // 2. 5-second safety polling
+      pollTimer = setInterval(() => fetchAllFromFirebase(false), 5000);
+    }
+
+    function stopRealtimeListeners() {
+      if (sseSource) { sseSource.close(); sseSource = null; }
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+    }
+
+    function manualRefresh() {
+      fetchAllFromFirebase(true);
+    }
+
+    function refreshActiveScreen() {
+      if (!currentSession) return;
+      if (currentSession.role === "center") {
+        // only update lock status without wiping unsaved edits
+        const isLocked = !!appState.locks[currentSession.id];
+        document.getElementById("cdLockNotice").classList.toggle("hidden", !isLocked);
+      } else {
+        renderMonitorAll();
+      }
+    }
+
+    // LOGIN TABS
+    function switchLoginTab(tab) {
+      ["center", "ceo", "shakha", "admin"].forEach(t => {
+        document.getElementById(t + "LoginForm").classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1));
+        btn.className = t === tab
+          ? "py-2.5 px-1 font-extrabold text-emerald-900 border-b-2 border-emerald-700 bg-white"
+          : "py-2.5 px-1 font-bold text-slate-500 hover:text-slate-700";
+      });
+    }
+
+    function handleCenterLogin(e) {
+      e.preventDefault();
+      const code = document.getElementById("centerCodeInput").value.trim();
+      const pass = document.getElementById("centerPasswordInput").value.trim();
+      const center = MASTER_CENTERS.find(c => c.code === code);
+      if (!center) return alert("कृपया 113 उपार्जन केंद्रों में से सही 8-अंक ID चुनें।");
+      const expected = appState.passwords[code] || code;
+      if (pass !== expected) return alert("गलत पासवर्ड! (डिफ़ॉल्ट पासवर्ड केंद्र का 8-अंक कोड है)");
+
+      currentSession = { role: "center", id: code };
+      enterApp();
+      loadCenterDashboard(code);
+      fetchAllFromFirebase(false);
+    }
+
+    function handleCeoLogin(e) {
+      e.preventDefault();
+      const anubhag = document.getElementById("ceoSelectInput").value;
+      const pass = document.getElementById("ceoPasswordInput").value.trim();
+      if (!anubhag) return alert("कृपया अनुभाग चुनें।");
+      const expected = appState.ceoPasswords[anubhag] || "ceo123";
+      if (pass !== expected) return alert("गलत CEO पासवर्ड!");
+
+      currentSession = { role: "ceo", id: anubhag };
+      enterApp();
+      setupMonitorDashboard();
+      startRealtimeListeners();
+    }
+
+    function handleShakhaLogin(e) {
+      e.preventDefault();
+      const shakha = document.getElementById("shakhaSelectInput").value;
+      const pass = document.getElementById("shakhaPasswordInput").value.trim();
+      if (!shakha) return alert("कृपया बैंक शाखा चुनें।");
+      const expected = appState.shakhaPasswords[shakha] || "shakha123";
+      if (pass !== expected) return alert("गलत शाखा पासवर्ड!");
+
+      currentSession = { role: "shakha", id: shakha };
+      enterApp();
+      setupMonitorDashboard();
+      startRealtimeListeners();
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const id = document.getElementById("adminIdInput").value.trim().toUpperCase();
+      const pass = document.getElementById("adminPasswordInput").value.trim();
+      if (id !== "ADMIN" || pass !== (appState.adminPassword || "admin123")) {
+        return alert("गलत Admin ID या पासवर्ड!");
+      }
+      currentSession = { role: "admin", id: "ADMIN" };
+      enterApp();
+      setupMonitorDashboard();
+      startRealtimeListeners();
+    }
+
+    function enterApp() {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("logoutBtn").classList.remove("hidden");
+      document.getElementById("centerDashboard").classList.toggle("hidden", currentSession.role !== "center");
+      document.getElementById("monitorDashboard").classList.toggle("hidden", currentSession.role === "center");
+    }
+
+    function logout() {
+      stopRealtimeListeners();
+      currentSession = null;
+      document.getElementById("centerDashboard").classList.add("hidden");
+      document.getElementById("monitorDashboard").classList.add("hidden");
+      document.getElementById("logoutBtn").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+      ["centerPasswordInput", "ceoPasswordInput", "shakhaPasswordInput", "adminPasswordInput"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+    }
+
+    // ==================== CENTER DASHBOARD ====================
+    function loadCenterDashboard(code) {
+      const c = MASTER_CENTERS.find(x => x.code === code);
+      const r = appState.records[code] || {};
+      const isLocked = !!appState.locks[code];
+      const usedReset = !!appState.resetUsed[code];
+
+      document.getElementById("cdCodeBadge").textContent = `ID: ${c.code} (क्र. ${c.sr})`;
+      document.getElementById("cdAnubhagBadge").textContent = `अनुभाग: ${c.anubhag} | तहसील: ${c.tehsil}`;
+      document.getElementById("cdShakhaBadge").textContent = `शाखा: ${c.shakha}`;
+      document.getElementById("cdKendraTitle").textContent = `उपार्जन केंद्र: ${c.kendra}`;
+      document.getElementById("cdSamitiTitle").textContent = `समिति: ${c.samiti}`;
+
+      document.getElementById("f_samiti").value = c.samiti;
+      document.getElementById("f_kendra").value = c.kendra;
+      document.getElementById("f_buffer_limit").value = r.bufferLimit || "";
+      document.getElementById("f_last_year").value = r.lastYearPurchase || "";
+      document.getElementById("f_expected_purchase").value = r.expectedPurchase || "";
+      document.getElementById("f_current_purchase").value = r.currentPurchase || "";
+      document.getElementById("f_available_cap").value = r.availableCapacity || "";
+
+      document.querySelectorAll('input[name="siteAvail"]').forEach(rb => {
+        rb.checked = (rb.value === r.siteAvailable);
+      });
+      document.getElementById("f_alt_status").value = r.altStatus || "";
+      document.getElementById("f_alt_arrangement").value = r.altArrangement || "";
+      toggleAltSiteBox();
+
+      document.getElementById("f_site_selection").value = r.siteSelection || "";
+      document.getElementById("f_remark").value = r.remark || "";
+
+      // Point 10 Tarpaulin
+      document.getElementById("f_tripal_prev").value = r.tripalPrev ?? "";
+      document.getElementById("f_tripal_bought").value = r.tripalBought ?? "";
+      document.getElementById("f_tripal_need").value = r.tripalNeed ?? "";
+      calcTripalTotal();
+
+      document.getElementById("lastSavedTime").textContent = r.updatedAt ? `अपडेट: ${r.updatedAt}` : "नया फॉर्म";
+
+      activePhotos = Array.isArray(r.photos) ? [...r.photos] : [null, null, null, null, null, null];
+      while (activePhotos.length < 6) activePhotos.push(null);
+
+      // Lock & One-time Reset buttons
+      document.getElementById("cdLockNotice").classList.toggle("hidden", !isLocked);
+      document.getElementById("saveCenterBtn").classList.toggle("hidden", isLocked);
+      document.querySelectorAll(".editable-field").forEach(el => el.disabled = isLocked);
+
+      const rb = document.getElementById("centerOneTimeResetBtn");
+      if (isLocked) {
+        rb.disabled = true;
+        rb.textContent = "🔒 लॉक है";
+        rb.className = "ml-auto bg-slate-300 text-slate-600 text-xs font-bold px-3 py-2 rounded-xl";
+      } else if (usedReset) {
+        rb.disabled = true;
+        rb.textContent = "✓ 1-बार रीसेट उपयोगित";
+        rb.className = "ml-auto bg-slate-200 text-slate-500 text-xs font-bold px-3 py-2 rounded-xl";
+      } else {
+        rb.disabled = false;
+        rb.textContent = "🔄 1-बार डेटा रीसेट (1 शेष)";
+        rb.className = "ml-auto bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-2 rounded-xl";
+      }
+
+      renderPhotoSlots(isLocked);
+    }
+
+    function toggleAltSiteBox() {
+      const chosen = document.querySelector('input[name="siteAvail"]:checked')?.value;
+      const box = document.getElementById("altSiteBox");
+      const altSel = document.getElementById("f_alt_status");
+      if (chosen === "नहीं") {
+        box.classList.remove("hidden");
+        altSel.required = true;
+      } else {
+        box.classList.add("hidden");
+        altSel.required = false;
+      }
+    }
+
+    function calcTripalTotal() {
+      const p = parseInt(document.getElementById("f_tripal_prev").value) || 0;
+      const b = parseInt(document.getElementById("f_tripal_bought").value) || 0;
+      const n = parseInt(document.getElementById("f_tripal_need").value) || 0;
+      const tot = p + b + n;
+      document.getElementById("f_tripal_total").value = tot;
+      document.getElementById("tripalTotalBadge").textContent = tot;
+    }
+
+    function renderPhotoSlots(isLocked) {
+      const grid = document.getElementById("photoGrid");
+      grid.innerHTML = "";
+      let cnt = 0;
+      for (let i = 0; i < 6; i++) {
+        const p = activePhotos[i];
+        if (p) cnt++;
+        const card = document.createElement("div");
+        card.className = "border border-slate-200 rounded-xl p-2 bg-slate-50";
+        if (p) {
+          card.innerHTML = `
+            <div class="relative aspect-4/3 rounded-lg overflow-hidden bg-slate-200 mb-1">
+              <img src="${p}" class="w-full h-full object-cover" />
+              ${!isLocked ? `<button type="button" onclick="removePhoto(${i})" class="absolute top-1 right-1 bg-red-600 text-white w-6 h-6 rounded-full text-xs font-bold shadow">✕</button>` : ""}
+            </div>
+            <p class="text-[10px] font-bold text-emerald-900 truncate">${PHOTO_LABELS[i]}</p>
+          `;
+        } else {
+          card.innerHTML = `
+            <button type="button" onclick="openLiveCamera(${i})" ${isLocked ? "disabled" : ""}
+              class="w-full aspect-4/3 rounded-lg border-2 border-dashed border-emerald-500 bg-emerald-50 hover:bg-emerald-100 flex flex-col items-center justify-center p-2 ${isLocked ? 'opacity-40' : ''}">
+              <span class="text-2xl">📸</span>
+              <span class="text-[11px] font-extrabold text-emerald-900 mt-1">लाइव कैमरा</span>
+            </button>
+            <p class="text-[10px] font-bold text-slate-600 mt-1 truncate">${PHOTO_LABELS[i]}</p>
+          `;
+        }
+        grid.appendChild(card);
+      }
+      document.getElementById("photoCounterBadge").textContent = `${cnt} / 6 अपलोड`;
+    }
+
+    // LIVE CAMERA WITH ANDROID WEBVIEW FALLBACK
+    async function openLiveCamera(index) {
+      camSlotIndex = index;
+      document.getElementById("camSlotLabel").textContent = PHOTO_LABELS[index];
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          camStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: camFacing, width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false
+          });
+          const video = document.getElementById("cameraVideo");
+          video.srcObject = camStream;
+          document.getElementById("liveCameraModal").classList.remove("hidden");
+          return;
+        } catch (err) {
+          console.warn("getUserMedia unavailable, using direct capture fallback", err);
+        }
+      }
+      // Direct camera-only fallback for Android WebView APK
+      const fb = document.getElementById("fallbackCameraInput");
+      fb.value = "";
+      fb.click();
+    }
+
+    function switchCameraFacing() {
+      camFacing = camFacing === "environment" ? "user" : "environment";
+      closeLiveCamera();
+      openLiveCamera(camSlotIndex);
+    }
+
+    function closeLiveCamera() {
+      if (camStream) {
+        camStream.getTracks().forEach(t => t.stop());
+        camStream = null;
+      }
+      document.getElementById("liveCameraModal").classList.add("hidden");
+    }
+
+    function snapLivePhoto() {
+      const video = document.getElementById("cameraVideo");
+      const canvas = document.createElement("canvas");
+      const maxW = 760;
+      const scale = Math.min(1, maxW / (video.videoWidth || 760));
+      canvas.width = (video.videoWidth || 760) * scale;
+      canvas.height = (video.videoHeight || 570) * scale;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      stampAndSaveCanvas(canvas);
+      closeLiveCamera();
+    }
+
+    function handleFallbackCameraFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxW = 760;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          stampAndSaveCanvas(canvas);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function stampAndSaveCanvas(canvas) {
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "rgba(0,0,0,0.68)";
+      ctx.fillRect(0, canvas.height - 26, canvas.width, 26);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 11px sans-serif";
+      ctx.fillText(`ID: ${currentSession.id} | ${new Date().toLocaleString("hi-IN")} | LIVE CAMERA`, 8, canvas.height - 9);
+
+      activePhotos[camSlotIndex] = canvas.toDataURL("image/jpeg", 0.68);
+      const code = currentSession.id;
+      const existing = appState.records[code] || {};
+      appState.records[code] = {
+        ...existing,
+        photos: activePhotos,
+        updatedAt: new Date().toLocaleString("hi-IN")
+      };
+      writeNode(`records/${code}`, appState.records[code]);
+      renderPhotoSlots(false);
+      showToast(`📸 फ़ोटो ${camSlotIndex + 1} तुरंत अपलोड एवं सिंक हो गई!`);
+    }
+
+    function removePhoto(index) {
+      activePhotos[index] = null;
+      const code = currentSession.id;
+      if (appState.records[code]) {
+        appState.records[code].photos = activePhotos;
+        writeNode(`records/${code}`, appState.records[code]);
+      }
+      renderPhotoSlots(false);
+    }
+
+    function saveCenterForm(e) {
+      e.preventDefault();
+      const code = currentSession.id;
+      if (appState.locks[code]) return alert("Admin द्वारा यह केंद्र लॉक है।");
+
+      const siteAvail = document.querySelector('input[name="siteAvail"]:checked')?.value || "";
+      const pCount = activePhotos.filter(Boolean).length;
+      if (pCount < 5) {
+        if (!confirm(`आपने अभी ${pCount} फ़ोटो खींची है (5 से 6 फ़ोटो अपेक्षित हैं)। क्या फिर भी अभी सेव करें?`)) return;
+      }
+
+      const prevT = parseInt(document.getElementById("f_tripal_prev").value) || 0;
+      const boughtT = parseInt(document.getElementById("f_tripal_bought").value) || 0;
+      const needT = parseInt(document.getElementById("f_tripal_need").value) || 0;
+
+      const rec = {
+        bufferLimit: document.getElementById("f_buffer_limit").value,
+        lastYearPurchase: document.getElementById("f_last_year").value,
+        expectedPurchase: document.getElementById("f_expected_purchase").value,
+        currentPurchase: document.getElementById("f_current_purchase").value,
+        availableCapacity: document.getElementById("f_available_cap").value,
+        siteAvailable: siteAvail,
+        altStatus: siteAvail === "नहीं" ? document.getElementById("f_alt_status").value : "",
+        altArrangement: siteAvail === "नहीं" ? document.getElementById("f_alt_arrangement").value.trim() : "",
+        siteSelection: document.getElementById("f_site_selection").value,
+        remark: document.getElementById("f_remark").value.trim(),
+        tripalPrev: prevT,
+        tripalBought: boughtT,
+        tripalNeed: needT,
+        tripalTotal: prevT + boughtT + needT,
+        photos: activePhotos,
+        updatedAt: new Date().toLocaleString("hi-IN")
+      };
+
+      appState.records[code] = rec;
+      writeNode(`records/${code}`, rec);
+      document.getElementById("lastSavedTime").textContent = `अपडेट: ${rec.updatedAt}`;
+      showToast("✅ डेटा सुरक्षित एवं CEO, शाखा व Admin ID में रियल-टाइम सिंक हो गया!");
+    }
+
+    function oneTimeResetCenterData() {
+      const code = currentSession.id;
+      if (appState.locks[code] || appState.resetUsed[code]) return;
+      if (!confirm("⚠️ आपको केवल 1 बार डेटा रीसेट की अनुमति है। क्या वाकई पूरा डेटा व फ़ोटो साफ़ करें?")) return;
+      delete appState.records[code];
+      appState.resetUsed[code] = true;
+      deleteNode(`records/${code}`);
+      writeNode(`resetUsed/${code}`, true);
+      loadCenterDashboard(code);
+      showToast("✅ डेटा रीसेट हो गया — अब नई प्रविष्टि करें।");
+    }
+
+    function openCenterPasswordModal() {
+      document.getElementById("cpNewPass").value = "";
+      document.getElementById("centerPwdModal").classList.remove("hidden");
+    }
+
+    function saveCenterOwnPassword() {
+      const np = document.getElementById("cpNewPass").value.trim();
+      if (np.length < 4) return alert("कम से कम 4 अक्षरों का पासवर्ड लिखें।");
+      appState.passwords[currentSession.id] = np;
+      writeNode(`passwords/${currentSession.id}`, np);
+      document.getElementById("centerPwdModal").classList.add("hidden");
+      showToast("✅ आपका पासवर्ड सफलतापूर्वक बदल गया!");
+    }
+
+    function resetCenterOwnPassword() {
+      delete appState.passwords[currentSession.id];
+      deleteNode(`passwords/${currentSession.id}`);
+      document.getElementById("centerPwdModal").classList.add("hidden");
+      showToast(`✅ पासवर्ड वापस 8-अंक ID (${currentSession.id}) पर रिसेट हो गया!`);
+    }
+
+    // ==================== MONITOR / CEO / SHAKHA / ADMIN DASHBOARD ====================
+    function getScopedCenters() {
+      if (currentSession.role === "ceo") {
+        return MASTER_CENTERS.filter(c => c.anubhag === currentSession.id);
+      }
+      if (currentSession.role === "shakha") {
+        return MASTER_CENTERS.filter(c => c.shakha === currentSession.id);
+      }
+      return MASTER_CENTERS;
+    }
+
+    function setupMonitorDashboard() {
+      const isAdmin = currentSession.role === "admin";
+      document.getElementById("mTabAnubhag").classList.toggle("hidden", !isAdmin);
+      document.getElementById("mTabShakha").classList.toggle("hidden", !isAdmin);
+      document.getElementById("mTabControl").classList.toggle("hidden", !isAdmin);
+      document.getElementById("adminLockAllBtns").classList.toggle("hidden", !isAdmin);
+
+      document.getElementById("fltAnubhag").classList.toggle("hidden", currentSession.role === "ceo");
+      document.getElementById("fltShakha").classList.toggle("hidden", currentSession.role === "shakha");
+
+      if (currentSession.role === "admin") {
+        document.getElementById("monTitle").textContent = "🛡️ जिला Admin नियंत्रण डैशबोर्ड (मुंगेली)";
+        document.getElementById("monSubtitle").textContent = "समस्त 113 उपार्जन केंद्र • 3 अनुभाग • 10 बैंक शाखाएँ";
+      } else if (currentSession.role === "ceo") {
+        const cnt = getScopedCenters().length;
+        document.getElementById("monTitle").textContent = `🏛️ अनुभाग सहकारिता CEO डैशबोर्ड — ${currentSession.id}`;
+        document.getElementById("monSubtitle").textContent = `अंतर्गत कुल ${cnt} उपार्जन केंद्र (लाइव सिंक)`;
+      } else if (currentSession.role === "shakha") {
+        const cnt = getScopedCenters().length;
+        document.getElementById("monTitle").textContent = `🏦 बैंक शाखा डैशबोर्ड — ${currentSession.id}`;
+        document.getElementById("monSubtitle").textContent = `शाखा अंतर्गत कुल ${cnt} उपार्जन केंद्र (लाइव सिंक)`;
+      }
+
+      switchMonitorTab("list");
+      renderMonitorAll();
+    }
+
+    function switchMonitorTab(tab) {
+      ["list", "anubhag", "shakha", "control"].forEach(t => {
+        const sec = document.getElementById("monSection" + t.charAt(0).toUpperCase() + t.slice(1));
+        const btn = document.getElementById("mTab" + t.charAt(0).toUpperCase() + t.slice(1));
+        if (sec) sec.classList.toggle("hidden", t !== tab);
+        if (btn && !btn.classList.contains("hidden")) {
+          btn.className = t === tab
+            ? "px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-700 text-white shadow"
+            : "px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200";
+        }
+      });
+      if (tab === "anubhag") renderAnubhagSummary();
+      if (tab === "shakha") renderShakhaSummary();
+      if (tab === "control") renderControlTable();
+    }
+
+    function openKpiView(mode) {
+      switchMonitorTab("list");
+      const flt = document.getElementById("fltAvail");
+      const heading = document.getElementById("activeViewHeading");
+      document.getElementById("fltAltStatus").value = "all";
+      if (mode === "all") { flt.value = "all"; heading.textContent = "सभी उपार्जन केंद्रों की सूची"; }
+      if (mode === "filled") { flt.value = "filled"; heading.textContent = "प्रविष्टि पूर्ण उपार्जन केंद्रों की सूची"; }
+      if (mode === "yes") { flt.value = "हाँ"; heading.textContent = "✅ स्थल उपलब्ध (हाँ) उपार्जन केंद्रों की सूची"; }
+      if (mode === "no") { flt.value = "नहीं"; heading.textContent = "❌ स्थल अनुपलब्ध (नहीं) उपार्जन केंद्रों की सूची"; }
+      if (mode === "tripal") { flt.value = "filled"; heading.textContent = "त्रिपाल (पूर्व + खरीदी + आवश्यकता = कुल योग) विवरण सूची"; }
+      if (mode === "photos") { flt.value = "filled"; heading.textContent = "📸 अपलोड लाइव कैमरा फ़ोटो सूची"; }
+      renderMonitorTable();
+      document.getElementById("monSectionList").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function getTripalTotal(r) {
+      if (!r) return 0;
+      if (r.tripalTotal !== undefined) return parseInt(r.tripalTotal) || 0;
+      return (parseInt(r.tripalPrev) || 0) + (parseInt(r.tripalBought) || 0) + (parseInt(r.tripalNeed) || 0);
+    }
+
+    function isRecordFilled(r) {
+      if (!r) return false;
+      const p = Array.isArray(r.photos) ? r.photos.filter(Boolean).length : 0;
+      return !!(r.bufferLimit || r.expectedPurchase || r.availableCapacity || r.siteAvailable || p > 0);
+    }
+
+    function renderMonitorAll() {
+      const scoped = getScopedCenters();
+      let filled = 0, yesCnt = 0, noCnt = 0, tripalSum = 0, photoSum = 0;
+
+      scoped.forEach(c => {
+        const r = appState.records[c.code];
+        if (isRecordFilled(r)) filled++;
+        if (r?.siteAvailable === "हाँ") yesCnt++;
+        if (r?.siteAvailable === "नहीं") noCnt++;
+        tripalSum += getTripalTotal(r);
+        if (r && Array.isArray(r.photos)) photoSum += r.photos.filter(Boolean).length;
+      });
+
+      document.getElementById("kpiTotal").textContent = scoped.length;
+      document.getElementById("kpiFilled").textContent = filled;
+      document.getElementById("kpiYes").textContent = yesCnt;
+      document.getElementById("kpiNo").textContent = noCnt;
+      document.getElementById("kpiTripal").textContent = tripalSum;
+      document.getElementById("kpiPhotos").textContent = photoSum;
+
+      renderMonitorTable();
+      if (currentSession.role === "admin") {
+        renderAnubhagSummary();
+        renderShakhaSummary();
+      }
+    }
+
+    function getFilteredRows() {
+      const scoped = getScopedCenters();
+      const q = (document.getElementById("fltSearch").value || "").trim().toLowerCase();
+      const av = document.getElementById("fltAvail").value;
+      const alt = document.getElementById("fltAltStatus").value;
+      const anu = document.getElementById("fltAnubhag").value;
+      const sh = document.getElementById("fltShakha").value;
+
+      return scoped.filter(c => {
+        const r = appState.records[c.code] || {};
+        const filled = isRecordFilled(r);
+        if (av === "filled" && !filled) return false;
+        if (av === "pending" && filled) return false;
+        if ((av === "हाँ" || av === "नहीं") && r.siteAvailable !== av) return false;
+        if (alt !== "all" && r.altStatus !== alt) return false;
+        if (currentSession.role !== "ceo" && anu !== "all" && c.anubhag !== anu) return false;
+        if (currentSession.role !== "shakha" && sh !== "all" && c.shakha !== sh) return false;
+        if (q) {
+          const hay = `${c.kendra} ${c.samiti} ${c.code} ${c.anubhag} ${c.tehsil} ${c.shakha}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderMonitorTable() {
+      const rows = getFilteredRows();
+      const tbody = document.getElementById("monitorTableBody");
+      tbody.innerHTML = "";
+      const isAdmin = currentSession.role === "admin";
+
+      rows.forEach(c => {
+        const r = appState.records[c.code] || {};
+        const pCnt = Array.isArray(r.photos) ? r.photos.filter(Boolean).length : 0;
+        const filled = isRecordFilled(r);
+        const locked = !!appState.locks[c.code];
+        const tPrev = parseInt(r.tripalPrev) || 0;
+        const tBgt = parseInt(r.tripalBought) || 0;
+        const tNeed = parseInt(r.tripalNeed) || 0;
+        const tTot = getTripalTotal(r);
+
+        const tr = document.createElement("tr");
+        tr.className = filled ? "bg-emerald-50/40 hover:bg-emerald-50" : "hover:bg-slate-50";
+        tr.innerHTML = `
+          <td class="p-2 font-bold">${c.sr}</td>
+          <td class="p-2">
+            <div class="font-extrabold text-slate-900">${c.kendra}</div>
+            <div class="text-[10px] text-slate-500">${c.samiti}</div>
+          </td>
+          <td class="p-2">
+            <div class="font-bold text-indigo-900">${c.anubhag}</div>
+            <div class="text-[10px] text-slate-600">तहसील: ${c.tehsil}</div>
+          </td>
+          <td class="p-2 font-semibold text-teal-900">${c.shakha}</td>
+          <td class="p-2 text-right font-mono">
+            <div>${r.expectedPurchase || "-"}</div>
+            <div class="text-[10px] text-slate-500">अब तक: ${r.currentPurchase || "-"}</div>
+          </td>
+          <td class="p-2 text-right font-mono font-bold text-emerald-900">${r.availableCapacity || "-"}</td>
+          <td class="p-2 text-center">
+            ${r.siteAvailable === "हाँ"
+              ? '<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">✅ हाँ</span>'
+              : r.siteAvailable === "नहीं"
+                ? `<span class="bg-red-100 text-red-800 px-2 py-0.5 rounded-full font-bold">❌ नहीं (${r.altStatus || "-"})</span>`
+                : '<span class="text-slate-400">-</span>'
+            }
+          </td>
+          <td class="p-2 text-center font-mono">
+            <span class="font-extrabold text-amber-800">${tTot}</span>
+            <div class="text-[9px] text-slate-500">${tPrev}+${tBgt}+${tNeed}</div>
+          </td>
+          <td class="p-2 text-center">
+            <span class="px-2 py-0.5 rounded-full font-bold ${pCnt >= 5 ? 'bg-green-100 text-green-800' : pCnt > 0 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-400'}">${pCnt}/6</span>
+          </td>
+          <td class="p-2 text-center whitespace-nowrap space-x-1">
+            <button onclick="openDetailModal('${c.code}')" class="bg-blue-600 text-white px-2 py-1 rounded font-bold">देखें</button>
+            ${isAdmin ? `<button onclick="toggleSingleLock('${c.code}')" class="px-1.5 py-1 rounded font-bold ${locked ? 'bg-red-600 text-white' : 'bg-slate-200'}">${locked ? '🔒' : '🔓'}</button>` : ''}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderAnubhagSummary() {
+      const tbody = document.getElementById("anubhagSummaryBody");
+      tbody.innerHTML = "";
+      ["मुंगेली", "पथरिया", "लोरमी"].forEach(anu => {
+        const list = MASTER_CENTERS.filter(c => c.anubhag === anu);
+        let filled = 0, yes = 0, no = 0, cap = 0, tripal = 0;
+        list.forEach(c => {
+          const r = appState.records[c.code];
+          if (isRecordFilled(r)) filled++;
+          if (r?.siteAvailable === "हाँ") yes++;
+          if (r?.siteAvailable === "नहीं") no++;
+          cap += parseFloat(r?.availableCapacity) || 0;
+          tripal += getTripalTotal(r);
+        });
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="p-2.5 font-extrabold text-indigo-950">${anu}</td>
+          <td class="p-2.5 text-center font-bold">${list.length}</td>
+          <td class="p-2.5 text-center font-bold text-blue-700">${filled}</td>
+          <td class="p-2.5 text-center font-bold text-emerald-700">${yes}</td>
+          <td class="p-2.5 text-center font-bold text-red-700">${no}</td>
+          <td class="p-2.5 text-right font-mono font-bold">${cap.toLocaleString("hi-IN")}</td>
+          <td class="p-2.5 text-right font-mono font-bold text-amber-800">${tripal}</td>
+          <td class="p-2.5 text-center">
+            <button onclick="filterByAnubhag('${anu}')" class="bg-indigo-600 text-white px-2.5 py-1 rounded-lg font-bold text-[11px]">सूची खोलें</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function filterByAnubhag(anu) {
+      document.getElementById("fltAnubhag").value = anu;
+      document.getElementById("fltShakha").value = "all";
+      document.getElementById("activeViewHeading").textContent = `अनुभाग: ${anu} के उपार्जन केंद्र`;
+      switchMonitorTab("list");
+      renderMonitorTable();
+    }
+
+    function renderShakhaSummary() {
+      const tbody = document.getElementById("shakhaSummaryBody");
+      tbody.innerHTML = "";
+      SHAKHA_LIST.forEach(sh => {
+        const list = MASTER_CENTERS.filter(c => c.shakha === sh);
+        let filled = 0, yes = 0, no = 0, cap = 0, tripal = 0;
+        list.forEach(c => {
+          const r = appState.records[c.code];
+          if (isRecordFilled(r)) filled++;
+          if (r?.siteAvailable === "हाँ") yes++;
+          if (r?.siteAvailable === "नहीं") no++;
+          cap += parseFloat(r?.availableCapacity) || 0;
+          tripal += getTripalTotal(r);
+        });
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="p-2.5 font-extrabold text-teal-950">${sh}</td>
+          <td class="p-2.5 text-center font-bold">${list.length}</td>
+          <td class="p-2.5 text-center font-bold text-blue-700">${filled}</td>
+          <td class="p-2.5 text-center font-bold text-emerald-700">${yes}</td>
+          <td class="p-2.5 text-center font-bold text-red-700">${no}</td>
+          <td class="p-2.5 text-right font-mono font-bold">${cap.toLocaleString("hi-IN")}</td>
+          <td class="p-2.5 text-right font-mono font-bold text-amber-800">${tripal}</td>
+          <td class="p-2.5 text-center">
+            <button onclick="filterByShakha('${sh}')" class="bg-teal-600 text-white px-2.5 py-1 rounded-lg font-bold text-[11px]">सूची खोलें</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function filterByShakha(sh) {
+      document.getElementById("fltShakha").value = sh;
+      document.getElementById("fltAnubhag").value = "all";
+      document.getElementById("activeViewHeading").textContent = `बैंक शाखा: ${sh} के उपार्जन केंद्र`;
+      switchMonitorTab("list");
+      renderMonitorTable();
+    }
+
+    // DETAIL / PHOTO VIEWER MODAL
+    function openDetailModal(code) {
+      const c = MASTER_CENTERS.find(x => x.code === code);
+      const r = appState.records[code] || {};
+      const photos = Array.isArray(r.photos) ? r.photos : [];
+      document.getElementById("dmTitle").textContent = `${c.kendra} (क्र. ${c.sr})`;
+      document.getElementById("dmSub").textContent = `समिति: ${c.samiti} | अनुभाग: ${c.anubhag} | तहसील: ${c.tehsil} | शाखा: ${c.shakha}`;
+
+      let pHtml = "";
+      for (let i = 0; i < 6; i++) {
+        pHtml += `
+          <div class="border rounded-lg p-1.5 bg-slate-50">
+            ${photos[i] ? `<a href="${photos[i]}" target="_blank"><img src="${photos[i]}" class="w-full h-24 object-cover rounded" /></a>` : '<div class="h-24 bg-slate-200 rounded flex items-center justify-center text-slate-400 text-[10px]">फ़ोटो नहीं</div>'}
+            <p class="text-[10px] font-bold mt-1 truncate">${PHOTO_LABELS[i]}</p>
+          </div>
+        `;
+      }
+
+      document.getElementById("dmContent").innerHTML = `
+        <div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl border">
+          <div><b>बफर लिमिट:</b> ${r.bufferLimit || "-"}</div>
+          <div><b>पिछले वर्ष खरीदी:</b> ${r.lastYearPurchase || "-"}</div>
+          <div><b>संभावित खरीदी:</b> ${r.expectedPurchase || "-"}</div>
+          <div><b>अब तक खरीदी:</b> ${r.currentPurchase || "-"}</div>
+          <div><b>उपलब्ध भंडारण क्षमता:</b> ${r.availableCapacity || "-"}</div>
+          <div><b>स्थल उपलब्धता:</b> ${r.siteAvailable || "-"} ${r.altStatus ? '(' + r.altStatus + ')' : ''}</div>
+          <div class="col-span-2"><b>वैकल्पिक व्यवस्था:</b> ${r.altArrangement || "-"}</div>
+          <div><b>स्थल चयन श्रेणी:</b> ${r.siteSelection || "-"}</div>
+          <div><b>रिमार्क:</b> ${r.remark || "-"}</div>
+          <div class="col-span-2 bg-amber-50 p-2 rounded-lg border border-amber-200">
+            <b>त्रिपाल विवरण:</b> पूर्व वर्ष: ${r.tripalPrev || 0} | खरीदी गई: ${r.tripalBought || 0} | आवश्यकता: ${r.tripalNeed || 0} | <b>कुल योग: ${getTripalTotal(r)}</b>
+          </div>
+        </div>
+        <div>
+          <h4 class="font-extrabold text-xs mb-1.5">अपलोड लाइव कैमरा फ़ोटो:</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${pHtml}</div>
+        </div>
+      `;
+
+      const foot = document.getElementById("dmFooter");
+      if (currentSession.role === "admin") {
+        foot.innerHTML = `
+          <button onclick="adminDeleteCenterData('${code}')" class="bg-red-600 text-white text-xs font-bold px-3 py-2 rounded-lg">🗑️ केंद्र डेटा साफ़ करें</button>
+          <button onclick="closeDetailModal()" class="bg-slate-200 text-slate-800 text-xs font-bold px-4 py-2 rounded-lg">बंद करें</button>
+        `;
+      } else {
+        foot.innerHTML = `<button onclick="closeDetailModal()" class="ml-auto bg-slate-200 text-slate-800 text-xs font-bold px-4 py-2 rounded-lg">बंद करें</button>`;
+      }
+      document.getElementById("detailModal").classList.remove("hidden");
+    }
+
+    function closeDetailModal() {
+      document.getElementById("detailModal").classList.add("hidden");
+    }
+
+    function adminDeleteCenterData(code) {
+      if (!confirm(`क्या केंद्र ${code} का पूरा डेटा और फ़ोटो मिटाना चाहते हैं?`)) return;
+      delete appState.records[code];
+      deleteNode(`records/${code}`);
+      closeDetailModal();
+      renderMonitorAll();
+      showToast(`केंद्र ${code} का डेटा हटाया गया`);
+    }
+
+    // ADMIN CONTROLS
+    function toggleSingleLock(code) {
+      appState.locks[code] = !appState.locks[code];
+      writeNode(`locks/${code}`, appState.locks[code]);
+      renderMonitorTable();
+      renderControlTable();
+      showToast(appState.locks[code] ? `केंद्र ${code} लॉक` : `केंद्र ${code} अनलॉक`);
+    }
+
+    function toggleLockAll(state) {
+      MASTER_CENTERS.forEach(c => appState.locks[c.code] = state);
+      writeNode("locks", appState.locks);
+      renderMonitorTable();
+      renderControlTable();
+      showToast(state ? "सभी 113 केंद्र लॉक किए गए" : "सभी 113 केंद्र अनलॉक किए गए");
+    }
+
+    function updateAdminPass() {
+      const v = document.getElementById("admNewPass").value.trim();
+      if (v.length < 4) return alert("कम से कम 4 अक्षर लिखें।");
+      appState.adminPassword = v;
+      writeNode("adminPassword", v);
+      document.getElementById("admNewPass").value = "";
+      showToast("✅ Admin पासवर्ड अपडेट हुआ!");
+    }
+    function resetAdminPass() {
+      appState.adminPassword = "admin123";
+      writeNode("adminPassword", "admin123");
+      showToast("✅ Admin पासवर्ड admin123 पर Reset हुआ!");
+    }
+
+    function setCeoPass() {
+      const anu = document.getElementById("ctrlCeoSelect").value;
+      const v = document.getElementById("ctrlCeoPass").value.trim();
+      if (v.length < 4) return alert("कम से कम 4 अक्षर लिखें।");
+      appState.ceoPasswords[anu] = v;
+      writeNode(`ceoPasswords/${anu}`, v);
+      document.getElementById("ctrlCeoPass").value = "";
+      showToast(`✅ CEO ${anu} पासवर्ड अपडेट हुआ!`);
+    }
+    function resetCeoPass() {
+      const anu = document.getElementById("ctrlCeoSelect").value;
+      delete appState.ceoPasswords[anu];
+      deleteNode(`ceoPasswords/${anu}`);
+      showToast(`✅ CEO ${anu} पासवर्ड ceo123 पर Reset हुआ!`);
+    }
+
+    function setShakhaPass() {
+      const sh = document.getElementById("ctrlShakhaSelect").value;
+      const v = document.getElementById("ctrlShakhaPass").value.trim();
+      if (v.length < 4) return alert("कम से कम 4 अक्षर लिखें।");
+      appState.shakhaPasswords[sh] = v;
+      writeNode(`shakhaPasswords/${sh}`, v);
+      document.getElementById("ctrlShakhaPass").value = "";
+      showToast(`✅ शाखा ${sh} पासवर्ड अपडेट हुआ!`);
+    }
+    function resetShakhaPass() {
+      const sh = document.getElementById("ctrlShakhaSelect").value;
+      delete appState.shakhaPasswords[sh];
+      deleteNode(`shakhaPasswords/${sh}`);
+      showToast(`✅ शाखा ${sh} पासवर्ड shakha123 पर Reset हुआ!`);
+    }
+
+    function resetAllCenterPasswords() {
+      if (!confirm("क्या सभी 113 केंद्रों के पासवर्ड उनके 8-अंक ID पर Reset करें?")) return;
+      appState.passwords = {};
+      deleteNode("passwords");
+      renderControlTable();
+      showToast("✅ सभी 113 केंद्र पासवर्ड Reset हो गए!");
+    }
+
+    function renderControlTable() {
+      const tbody = document.getElementById("controlTableBody");
+      if (!tbody) return;
+      const q = (document.getElementById("ctrlCenterSearch")?.value || "").trim().toLowerCase();
+      tbody.innerHTML = "";
+      MASTER_CENTERS.forEach(c => {
+        if (q && !c.kendra.toLowerCase().includes(q) && !c.code.includes(q)) return;
+        const pwd = appState.passwords[c.code] || c.code;
+        const used = !!appState.resetUsed[c.code];
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="p-2">${c.sr}</td>
+          <td class="p-2"><div class="font-bold">${c.kendraName}</div><div class="text-[10px] text-slate-500">${c.anubhag} | ${c.shakha}</div></td>
+          <td class="p-2 font-mono font-bold text-emerald-800">${c.code}</td>
+          <td class="p-2 font-mono font-bold">${pwd}</td>
+          <td class="p-2">${used ? `<button onclick="grantOneTimeReset('${c.code}')" class="text-blue-700 underline font-bold">पुनः दें</button>` : '<span class="text-green-700">1 शेष</span>'}</td>
+          <td class="p-2 space-x-1 whitespace-nowrap">
+            <button onclick="promptCenterPwd('${c.code}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-bold">बदलें</button>
+            <button onclick="resetSingleCenterPwd('${c.code}')" class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded font-bold">Reset</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function promptCenterPwd(code) {
+      const n = prompt(`केंद्र ${code} का नया पासवर्ड लिखें:`, appState.passwords[code] || code);
+      if (n && n.trim()) {
+        appState.passwords[code] = n.trim();
+        writeNode(`passwords/${code}`, n.trim());
+        renderControlTable();
+        showToast(`केंद्र ${code} पासवर्ड अपडेट हुआ`);
+      }
+    }
+    function resetSingleCenterPwd(code) {
+      delete appState.passwords[code];
+      deleteNode(`passwords/${code}`);
+      renderControlTable();
+      showToast(`केंद्र ${code} पासवर्ड Reset हुआ`);
+    }
+    function grantOneTimeReset(code) {
+      delete appState.resetUsed[code];
+      deleteNode(`resetUsed/${code}`);
+      renderControlTable();
+      showToast(`केंद्र ${code} को पुनः 1-बार रीसेट दिया गया`);
+    }
+
+    // ==================== EXCEL & PDF EXPORTS (WITH TEHSIL & TARPAULIN) ====================
+    function buildExcelRows(centerList, titleLine) {
+      const rows = [
+        [titleLine, "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+        ["जिला :- मुंगेली | खरीफ वर्ष 2026-27", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+        [
+          "क्र.", "समिति का नाम", "उपार्जन केंद्र (8-अंक ID)", "अनुभाग", "तहसील", "बैंक शाखा",
+          "वर्तमान बफर लिमिट", "पिछले वर्ष खरीदी", "संभावित खरीदी", "अब तक खरीदी", "उपलब्ध भंडारण क्षमता",
+          "स्थल उपलब्धता", "अन्य स्थल स्थिति", "वैकल्पिक व्यवस्था", "पूर्व वर्ष त्रिपाल", "खरीदी गई त्रिपाल", "आवश्यक त्रिपाल", "कुल योग त्रिपाल", "रिमार्क"
+        ]
+      ];
+      let sBuf=0, sLast=0, sExp=0, sCur=0, sCap=0, sTp=0, sTb=0, sTn=0, sTt=0;
+      centerList.forEach(c => {
+        const r = appState.records[c.code] || {};
+        const buf = parseFloat(r.bufferLimit)||0, last = parseFloat(r.lastYearPurchase)||0, exp = parseFloat(r.expectedPurchase)||0, cur = parseFloat(r.currentPurchase)||0, cap = parseFloat(r.availableCapacity)||0;
+        const tp = parseInt(r.tripalPrev)||0, tb = parseInt(r.tripalBought)||0, tn = parseInt(r.tripalNeed)||0, tt = getTripalTotal(r);
+        sBuf+=buf; sLast+=last; sExp+=exp; sCur+=cur; sCap+=cap; sTp+=tp; sTb+=tb; sTn+=tn; sTt+=tt;
+        rows.push([
+          c.sr, c.samiti, c.kendra, c.anubhag, c.tehsil, c.shakha,
+          r.bufferLimit ? buf : "", r.lastYearPurchase ? last : "", r.expectedPurchase ? exp : "", r.currentPurchase ? cur : "", r.availableCapacity ? cap : "",
+          r.siteAvailable || "", r.altStatus || "", r.altArrangement || "",
+          tp || "", tb || "", tn || "", tt || "", r.remark || ""
+        ]);
+      });
+      rows.push(["योग :-", "", "", "", "", "", sBuf, sLast, sExp, sCur, sCap, "", "", "", sTp, sTb, sTn, sTt, ""]);
+      return rows;
+    }
+
+    function exportSingleCenterExcel() {
+      const c = MASTER_CENTERS.find(x => x.code === currentSession.id);
+      const ws = XLSX.utils.aoa_to_sheet(buildExcelRows([c], `उपार्जन केंद्र जानकारी — ${c.kendra}`));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, c.code);
+      XLSX.writeFile(wb, `उपार्जन_केंद्र_${c.kendraName}_${c.code}.xlsx`);
+    }
+
+    function exportCurrentFilteredExcel() {
+      const list = getFilteredRows();
+      const title = document.getElementById("activeViewHeading").textContent;
+      const ws = XLSX.utils.aoa_to_sheet(buildExcelRows(list, title));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Report");
+      XLSX.writeFile(wb, `मुंगेली_उपार्जन_रिपोर्ट_${currentSession.role}.xlsx`);
+    }
+
+    function exportSingleCenterPDF() {
+      const c = MASTER_CENTERS.find(x => x.code === currentSession.id);
+      const r = appState.records[c.code] || {};
+      const photos = Array.isArray(r.photos) ? r.photos : [];
+      let pHtml = "";
+      for (let i = 0; i < 6; i++) {
+        pHtml += `<div style="border:1px solid #94a3b8;padding:4px;text-align:center;">
+          ${photos[i] ? `<img src="${photos[i]}" style="width:100%;height:125px;object-fit:cover;" />` : '<div style="height:125px;background:#f1f5f9;font-size:10px;display:flex;align-items:center;justify-content:center;">फ़ोटो नहीं</div>'}
+          <div style="font-size:9px;font-weight:bold;margin-top:3px;">${PHOTO_LABELS[i]}</div>
+        </div>`;
+      }
+      const pa = document.getElementById("printArea");
+      pa.classList.remove("hidden");
+      pa.innerHTML = `
+        <div style="font-family:'Noto Sans Devanagari',sans-serif;padding:8px;">
+          <h2 style="text-align:center;font-size:16px;font-weight:800;margin:0;">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल जानकारी</h2>
+          <p style="text-align:center;font-size:12px;margin:3px 0 10px;">जिला मुंगेली | अनुभाग: ${c.anubhag} | तहसील: ${c.tehsil} | शाखा: ${c.shakha}</p>
+          <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:10px;">
+            <tr><th style="border:1px solid #334155;padding:5px;text-align:left;background:#f1f5f9;">समिति / उपार्जन केंद्र</th><td style="border:1px solid #334155;padding:5px;font-weight:bold;">${c.samiti} — ${c.kendra}</td></tr>
+            <tr><th style="border:1px solid #334155;padding:5px;text-align:left;background:#f1f5f9;">बफर लिमिट / पिछले वर्ष खरीदी</th><td style="border:1px solid #334155;padding:5px;">${r.bufferLimit||"-"} / ${r.lastYearPurchase||"-"} क्विंटल</td></tr>
+            <tr><th style="border:1px solid #334155;padding:5px;text-align:left;background:#f1f5f9;">संभावित खरीदी / अब तक खरीदी</th><td style="border:1px solid #334155;padding:5px;">${r.expectedPurchase||"-"} / ${r.currentPurchase||"-"} क्विंटल</td></tr>
+            <tr><th style="border:1px solid #334155;padding:5px;text-align:left;background:#f1f5f9;">उपलब्ध भंडारण क्षमता</th><td style="border:1px solid #334155;padding:5px;font-weight:bold;">${r.availableCapacity||"-"} क्विंटल</td></tr>
+            <tr><th style="border:1px solid #334155;padding:5px;text-align:left;background:#f1f5f9;">स्थल उपलब्धता / वैकल्पिक व्यवस्था</th><td style="border:1px solid #334155;padding:5px;">${r.siteAvailable||"-"} ${r.altStatus ? '('+r.altStatus+')' : ''} — ${r.altArrangement||"-"}</td></tr>
+            <tr><th style="border:1px solid #334155;padding:5px;text-align:left;background:#f1f5f9;">त्रिपाल (पूर्व + खरीदी + आवश्यकता = योग)</th><td style="border:1px solid #334155;padding:5px;font-weight:bold;">${r.tripalPrev||0} + ${r.tripalBought||0} + ${r.tripalNeed||0} = ${getTripalTotal(r)}</td></tr>
+          </table>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">${pHtml}</div>
+        </div>
+      `;
+      setTimeout(() => { window.print(); pa.classList.add("hidden"); }, 250);
+    }
+
+    function exportCurrentFilteredPDF() {
+      const list = getFilteredRows();
+      const title = document.getElementById("activeViewHeading").textContent;
+      let trs = "", sCap = 0, sTt = 0;
+      list.forEach(c => {
+        const r = appState.records[c.code] || {};
+        const cap = parseFloat(r.availableCapacity)||0, tt = getTripalTotal(r);
+        sCap += cap; sTt += tt;
+        trs += `<tr>
+          <td style="border:1px solid #475569;padding:3px;text-align:center;">${c.sr}</td>
+          <td style="border:1px solid #475569;padding:3px;">${c.kendra}</td>
+          <td style="border:1px solid #475569;padding:3px;">${c.anubhag} / ${c.tehsil}</td>
+          <td style="border:1px solid #475569;padding:3px;">${c.shakha}</td>
+          <td style="border:1px solid #475569;padding:3px;text-align:right;">${r.expectedPurchase||"-"}</td>
+          <td style="border:1px solid #475569;padding:3px;text-align:right;">${r.availableCapacity||"-"}</td>
+          <td style="border:1px solid #475569;padding:3px;text-align:center;">${r.siteAvailable||"-"} ${r.altStatus ? '('+r.altStatus+')' : ''}</td>
+          <td style="border:1px solid #475569;padding:3px;text-align:center;">${r.tripalPrev||0}+${r.tripalBought||0}+${r.tripalNeed||0}=${tt}</td>
+        </tr>`;
+      });
+      const pa = document.getElementById("printArea");
+      pa.classList.remove("hidden");
+      pa.innerHTML = `
+        <div style="font-family:'Noto Sans Devanagari',sans-serif;">
+          <h2 style="text-align:center;font-size:14px;font-weight:800;margin:0;">${title}</h2>
+          <p style="text-align:center;font-size:10px;margin:2px 0 8px;">जिला मुंगेली | खरीफ वर्ष 2026-27</p>
+          <table style="width:100%;border-collapse:collapse;font-size:8.5px;">
+            <thead><tr style="background:#e2e8f0;">
+              <th style="border:1px solid #475569;padding:3px;">क्र.</th>
+              <th style="border:1px solid #475569;padding:3px;">उपार्जन केंद्र</th>
+              <th style="border:1px solid #475569;padding:3px;">अनुभाग / तहसील</th>
+              <th style="border:1px solid #475569;padding:3px;">शाखा</th>
+              <th style="border:1px solid #475569;padding:3px;">संभावित खरीदी</th>
+              <th style="border:1px solid #475569;padding:3px;">भंडारण क्षमता</th>
+              <th style="border:1px solid #475569;padding:3px;">स्थल उपलब्धता</th>
+              <th style="border:1px solid #475569;padding:3px;">त्रिपाल योग</th>
+            </tr></thead>
+            <tbody>${trs}
+              <tr style="background:#f1f5f9;font-weight:bold;">
+                <td colspan="5" style="border:1px solid #475569;padding:3px;text-align:center;">कुल योग</td>
+                <td style="border:1px solid #475569;padding:3px;text-align:right;">${sCap.toFixed(2)}</td>
+                <td style="border:1px solid #475569;padding:3px;"></td>
+                <td style="border:1px solid #475569;padding:3px;text-align:center;">${sTt}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+      setTimeout(() => { window.print(); pa.classList.add("hidden"); }, 250);
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
