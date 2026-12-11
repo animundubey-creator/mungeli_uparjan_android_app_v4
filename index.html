@@ -15,6 +15,7 @@
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body {
@@ -61,7 +62,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v8)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v9)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -83,7 +84,7 @@
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
         <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v8)</p>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v9)</p>
       </div>
 
       <!-- 4 Role Tabs -->
@@ -530,6 +531,7 @@
               <th class="p-2 border-r border-emerald-800 text-center">त्रिपाल (पूर्व+खरीदी+आव.=योग)</th>
               <th class="p-2 border-r border-emerald-800 text-center">फ़ोटो</th>
               <th class="p-2 text-center">विवरण</th>
+              <th id="thAdminPdf" class="hidden p-2 border-l border-emerald-800 text-center">पीडीएफ रिपोर्ट</th>
             </tr>
           </thead>
           <tbody id="monitorTableBody" class="divide-y divide-slate-200"></tbody>
@@ -745,6 +747,29 @@
         <button type="button" id="mpResetBtn" onclick="resetMonitorOwnPassword()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-2.5 rounded-xl shadow">डिफ़ॉल्ट पर Reset</button>
       </div>
       <button type="button" onclick="document.getElementById('monitorPwdModal').classList.add('hidden')" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2 rounded-xl">बंद करें</button>
+    </div>
+  </div>
+
+  <!-- EXPORT / DOWNLOAD MODAL (ANDROID APK WEBVIEW + BROWSER FRIENDLY) -->
+  <div id="exportModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-3 text-center">
+      <div id="expSpinner" class="text-3xl animate-pulse">⏳</div>
+      <h3 class="font-extrabold text-base text-slate-900" id="expTitle">रिपोर्ट तैयार हो रही है...</h3>
+      <p class="text-xs text-slate-600" id="expSubtitle">कृपया कुछ सेकंड प्रतीक्षा करें</p>
+      <div id="expActions" class="hidden flex-col gap-2 pt-2">
+        <a id="expDirectLink" href="#" download="" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold py-2.5 px-4 rounded-xl shadow inline-block">
+          📥 फ़ाइल डाउनलोड / सेव करें
+        </a>
+        <button type="button" id="expShareBtn" onclick="shareLastExportedFile()" class="hidden w-full bg-green-600 hover:bg-green-700 text-white text-xs font-extrabold py-2.5 px-4 rounded-xl shadow">
+          📤 WhatsApp / सेव के लिए शेयर करें
+        </button>
+        <button type="button" id="expPrintBtn" onclick="printLastReport()" class="hidden w-full bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold py-2.5 px-4 rounded-xl shadow">
+          🖨️ प्रिंट / PDF सेव (Chrome)
+        </button>
+      </div>
+      <button type="button" id="expCloseBtn" onclick="closeExportModal()" class="hidden w-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2 rounded-xl">
+        बंद करें
+      </button>
     </div>
   </div>
 
@@ -1510,6 +1535,7 @@
       document.getElementById("mTabShakha").classList.toggle("hidden", !isAdmin);
       document.getElementById("mTabControl").classList.toggle("hidden", !isAdmin);
       document.getElementById("adminLockAllBtns").classList.toggle("hidden", !isAdmin);
+      document.getElementById("thAdminPdf")?.classList.toggle("hidden", !isAdmin);
 
       document.getElementById("fltAnubhag").classList.toggle("hidden", currentSession.role === "ceo");
       document.getElementById("fltShakha").classList.toggle("hidden", currentSession.role === "shakha");
@@ -1681,6 +1707,9 @@
             <button onclick="openDetailModal('${c.code}', ${srNo})" class="bg-blue-600 text-white px-2 py-1 rounded font-bold">देखें</button>
             ${isAdmin ? `<button onclick="toggleSingleLock('${c.code}')" class="px-1.5 py-1 rounded font-bold ${locked ? 'bg-red-600 text-white' : 'bg-slate-200'}">${locked ? '🔒' : '🔓'}</button>` : ''}
           </td>
+          ${isAdmin ? `<td class="p-2 border-l border-slate-200 text-center whitespace-nowrap">
+            <button onclick="downloadCenterPDFByCode('${c.code}', ${srNo})" class="bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1 rounded font-bold shadow-sm">📄 पूरी PDF</button>
+          </td>` : ''}
         `;
         tbody.appendChild(tr);
       });
@@ -1807,11 +1836,21 @@
       const foot = document.getElementById("dmFooter");
       if (currentSession.role === "admin") {
         foot.innerHTML = `
-          <button onclick="adminDeleteCenterData('${code}')" class="bg-red-600 text-white text-xs font-bold px-3 py-2 rounded-lg">🗑️ केंद्र डेटा साफ़ करें</button>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="downloadCenterPDFByCode('${code}', ${srNo})" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-2 rounded-lg">📄 पूरी रिपोर्ट PDF</button>
+            <button onclick="downloadCenterExcelByCode('${code}', ${srNo})" class="bg-green-700 hover:bg-green-800 text-white text-xs font-bold px-3 py-2 rounded-lg">📊 Excel</button>
+            <button onclick="adminDeleteCenterData('${code}')" class="bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold px-3 py-2 rounded-lg">🗑️ साफ़ करें</button>
+          </div>
           <button onclick="closeDetailModal()" class="bg-slate-200 text-slate-800 text-xs font-bold px-4 py-2 rounded-lg">बंद करें</button>
         `;
       } else {
-        foot.innerHTML = `<button onclick="closeDetailModal()" class="ml-auto bg-slate-200 text-slate-800 text-xs font-bold px-4 py-2 rounded-lg">बंद करें</button>`;
+        foot.innerHTML = `
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="downloadCenterPDFByCode('${code}', ${srNo})" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-2 rounded-lg">📄 पूरी रिपोर्ट PDF</button>
+            <button onclick="downloadCenterExcelByCode('${code}', ${srNo})" class="bg-green-700 hover:bg-green-800 text-white text-xs font-bold px-3 py-2 rounded-lg">📊 Excel</button>
+          </div>
+          <button onclick="closeDetailModal()" class="ml-auto bg-slate-200 text-slate-800 text-xs font-bold px-4 py-2 rounded-lg">बंद करें</button>
+        `;
       }
       document.getElementById("detailModal").classList.remove("hidden");
     }
@@ -2046,102 +2085,424 @@
       return rows;
     }
 
-    function exportSingleCenterExcel() {
-      const c = MASTER_CENTERS.find(x => x.code === currentSession.id);
-      const ws = XLSX.utils.aoa_to_sheet(buildExcelRows([c], `उपार्जन केंद्र जानकारी — ${c.kendra}`));
+    // Universal state for last exported file (helps Android WebView APK wrappers download/share reliably)
+    let lastExportBlob = null;
+    let lastExportFilename = "";
+    let lastExportMime = "";
+    let lastExportObjectUrl = null;
+    let lastPrintHtml = "";
+
+    function openExportLoading(title, subtitle) {
+      document.getElementById("expSpinner").textContent = "⏳";
+      document.getElementById("expSpinner").classList.add("animate-pulse");
+      document.getElementById("expTitle").textContent = title;
+      document.getElementById("expSubtitle").textContent = subtitle || "कृपया कुछ सेकंड प्रतीक्षा करें...";
+      const act = document.getElementById("expActions");
+      act.classList.add("hidden");
+      act.classList.remove("flex");
+      document.getElementById("expShareBtn").classList.add("hidden");
+      document.getElementById("expPrintBtn").classList.add("hidden");
+      document.getElementById("expCloseBtn").classList.add("hidden");
+      document.getElementById("exportModal").classList.remove("hidden");
+    }
+
+    function closeExportModal() {
+      document.getElementById("exportModal").classList.add("hidden");
+    }
+
+    function blobToDataURL(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function deliverExportedBlob(blob, filename, mimeType, allowPrint) {
+      if (lastExportObjectUrl) {
+        try { URL.revokeObjectURL(lastExportObjectUrl); } catch (e) {}
+      }
+      lastExportBlob = blob;
+      lastExportFilename = filename;
+      lastExportMime = mimeType;
+
+      const isAndroidWebView = /wv\)/.test(navigator.userAgent) || (/Android/.test(navigator.userAgent) && !/Chrome\//.test(navigator.userAgent));
+      let downloadHref = "";
+      try {
+        // Use data URL inside Android WebView APK builders (many block blob: URLs)
+        if (isAndroidWebView && blob.size < 18 * 1024 * 1024) {
+          downloadHref = await blobToDataURL(blob);
+        } else {
+          lastExportObjectUrl = URL.createObjectURL(blob);
+          downloadHref = lastExportObjectUrl;
+        }
+      } catch (e) {
+        lastExportObjectUrl = URL.createObjectURL(blob);
+        downloadHref = lastExportObjectUrl;
+      }
+
+      // Trigger automatic download click
+      try {
+        const a = document.createElement("a");
+        a.href = downloadHref;
+        a.download = filename;
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => a.remove(), 400);
+      } catch (e) {}
+
+      // Show confirmation & manual fallback buttons (critical for HTML-to-APK WebViews)
+      const directLink = document.getElementById("expDirectLink");
+      directLink.href = downloadHref;
+      directLink.download = filename;
+
+      document.getElementById("expSpinner").textContent = "✅";
+      document.getElementById("expSpinner").classList.remove("animate-pulse");
+      document.getElementById("expTitle").textContent = "रिपोर्ट तैयार है!";
+      document.getElementById("expSubtitle").textContent = `${filename} — यदि स्वतः डाउनलोड न हो तो नीचे बटन दबाएँ।`;
+
+      const act = document.getElementById("expActions");
+      act.classList.remove("hidden");
+      act.classList.add("flex");
+
+      // Show Web Share button if supported by device
+      const shareBtn = document.getElementById("expShareBtn");
+      try {
+        const testFile = new File([blob], filename, { type: mimeType });
+        if (navigator.canShare && navigator.canShare({ files: [testFile] })) {
+          shareBtn.classList.remove("hidden");
+        } else {
+          shareBtn.classList.add("hidden");
+        }
+      } catch (e) {
+        shareBtn.classList.add("hidden");
+      }
+
+      document.getElementById("expPrintBtn").classList.toggle("hidden", !allowPrint);
+      document.getElementById("expCloseBtn").classList.remove("hidden");
+      showToast(`✅ ${filename} तैयार हो गई!`);
+    }
+
+    async function shareLastExportedFile() {
+      if (!lastExportBlob) return;
+      try {
+        const file = new File([lastExportBlob], lastExportFilename, { type: lastExportMime });
+        await navigator.share({ title: lastExportFilename, files: [file] });
+      } catch (e) {
+        showToast("कृपया ऊपर 'फ़ाइल डाउनलोड / सेव करें' बटन दबाएँ");
+      }
+    }
+
+    function printLastReport() {
+      if (!lastPrintHtml) return;
+      closeExportModal();
+      const pa = document.getElementById("printArea");
+      pa.classList.remove("hidden");
+      pa.innerHTML = lastPrintHtml;
+      setTimeout(() => { window.print(); pa.classList.add("hidden"); }, 300);
+    }
+
+    function exportWorkbookSmart(wb, filename) {
+      if (typeof XLSX === "undefined") {
+        return alert("Excel लाइब्रेरी लोड नहीं हुई है। कृपया इंटरनेट चालू रखकर पेज रिफ्रेश करें।");
+      }
+      openExportLoading("Excel फ़ाइल तैयार हो रही है...", filename);
+      setTimeout(async () => {
+        try {
+          const wbout = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+          const mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+          const blob = new Blob([wbout], { type: mime });
+          await deliverExportedBlob(blob, filename, mime, false);
+        } catch (err) {
+          closeExportModal();
+          alert("Excel डाउनलोड में त्रुटि: " + (err.message || err));
+        }
+      }, 120);
+    }
+
+    function safeFilePart(str) {
+      return String(str || "").replace(/[\\/:*?"<>|\s]+/g, "_").replace(/_+/g, "_").replace(/^_|_$/g, "");
+    }
+
+    function downloadCenterExcelByCode(code) {
+      const c = MASTER_CENTERS.find(x => x.code === code);
+      if (!c) return;
+      const ws = XLSX.utils.aoa_to_sheet(buildExcelRows([c], `उपार्जन केंद्र संपूर्ण जानकारी — ${c.kendra}`));
+      ws["!cols"] = [
+        {wch:5},{wch:22},{wch:22},{wch:11},{wch:11},{wch:12},
+        {wch:14},{wch:14},{wch:14},{wch:14},{wch:16},
+        {wch:12},{wch:14},{wch:24},{wch:12},{wch:12},{wch:12},{wch:13},{wch:20}
+      ];
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, c.code);
-      XLSX.writeFile(wb, `उपार्जन_केंद्र_${c.kendraName}_${c.code}.xlsx`);
+      XLSX.utils.book_append_sheet(wb, ws, c.code.slice(0, 31));
+      exportWorkbookSmart(wb, `समिति_रिपोर्ट_${safeFilePart(c.kendraName)}_${c.code}.xlsx`);
+    }
+
+    function exportSingleCenterExcel() {
+      downloadCenterExcelByCode(currentSession.id);
     }
 
     function exportCurrentFilteredExcel() {
       const list = getFilteredRows();
       const title = document.getElementById("activeViewHeading").textContent;
       const ws = XLSX.utils.aoa_to_sheet(buildExcelRows(list, title));
+      ws["!cols"] = [
+        {wch:5},{wch:22},{wch:22},{wch:11},{wch:11},{wch:12},
+        {wch:14},{wch:14},{wch:14},{wch:14},{wch:16},
+        {wch:12},{wch:14},{wch:24},{wch:12},{wch:12},{wch:12},{wch:13},{wch:20}
+      ];
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "Report");
-      XLSX.writeFile(wb, `मुंगेली_उपार्जन_रिपोर्ट_${currentSession.role}.xlsx`);
+      const scopeTag = currentSession.role === "admin" ? "जिला_मुंगेली" : safeFilePart(currentSession.id);
+      exportWorkbookSmart(wb, `मुंगेली_उपार्जन_रिपोर्ट_${scopeTag}.xlsx`);
+    }
+
+    async function generatePdfFromHtml(reportHtml, filename, orientation = "portrait") {
+      lastPrintHtml = reportHtml;
+      openExportLoading("पीडीएफ रिपोर्ट तैयार हो रही है...", "फ़ोटो व विवरण के अनुसार 3–8 सेकंड लग सकते हैं");
+
+      if (typeof html2pdf === "undefined") {
+        // Offline fallback to print modal
+        document.getElementById("expSpinner").textContent = "🖨️";
+        document.getElementById("expSpinner").classList.remove("animate-pulse");
+        document.getElementById("expTitle").textContent = "सीधा प्रिंट विकल्प";
+        document.getElementById("expSubtitle").textContent = "PDF लाइब्रेरी लोड नहीं हुई (नेटवर्क जाँचें)। आप Chrome प्रिंट से PDF सेव कर सकते हैं।";
+        const act = document.getElementById("expActions");
+        act.classList.remove("hidden");
+        act.classList.add("flex");
+        document.getElementById("expDirectLink").classList.add("hidden");
+        document.getElementById("expPrintBtn").classList.remove("hidden");
+        document.getElementById("expCloseBtn").classList.remove("hidden");
+        return;
+      }
+      document.getElementById("expDirectLink").classList.remove("hidden");
+
+      const host = document.createElement("div");
+      host.style.position = "fixed";
+      host.style.left = "-10000px";
+      host.style.top = "0";
+      host.style.width = orientation === "landscape" ? "1080px" : "760px";
+      host.style.background = "#ffffff";
+      host.style.color = "#0f172a";
+      host.style.padding = "12px";
+      host.style.zIndex = "-1";
+      host.innerHTML = reportHtml;
+      document.body.appendChild(host);
+
+      try {
+        const opt = {
+          margin: [6, 6, 6, 6],
+          filename: filename,
+          image: { type: "jpeg", quality: 0.88 },
+          html2canvas: { scale: 2, useCORS: true, logging: false, backgroundColor: "#ffffff" },
+          jsPDF: { unit: "mm", format: "a4", orientation: orientation },
+          pagebreak: { mode: ["avoid-all", "css", "legacy"] }
+        };
+        const pdfBlob = await html2pdf().set(opt).from(host).outputPdf("blob");
+        host.remove();
+        await deliverExportedBlob(pdfBlob, filename, "application/pdf", true);
+      } catch (err) {
+        host.remove();
+        document.getElementById("expSpinner").textContent = "⚠️";
+        document.getElementById("expSpinner").classList.remove("animate-pulse");
+        document.getElementById("expTitle").textContent = "PDF बनाने में त्रुटि";
+        document.getElementById("expSubtitle").textContent = "नीचे 'प्रिंट / PDF सेव' बटन का उपयोग करें।";
+        const act = document.getElementById("expActions");
+        act.classList.remove("hidden");
+        act.classList.add("flex");
+        document.getElementById("expDirectLink").classList.add("hidden");
+        document.getElementById("expPrintBtn").classList.remove("hidden");
+        document.getElementById("expCloseBtn").classList.remove("hidden");
+      }
+    }
+
+    function buildSingleCenterReportHtml(c, r, srNo) {
+      const photos = Array.isArray(r.photos) ? r.photos : [];
+      const pCount = photos.filter(Boolean).length;
+      const tPrev = parseInt(r.tripalPrev) || 0;
+      const tBought = parseInt(r.tripalBought) || 0;
+      const tNeed = parseInt(r.tripalNeed) || 0;
+      const tTotal = getTripalTotal(r);
+      const genTime = new Date().toLocaleString("hi-IN");
+
+      let pHtml = "";
+      for (let i = 0; i < 6; i++) {
+        pHtml += `
+          <div style="border:1px solid #94a3b8;border-radius:6px;padding:4px;text-align:center;background:#f8fafc;">
+            ${photos[i]
+              ? `<img src="${photos[i]}" style="width:100%;height:125px;object-fit:cover;border-radius:4px;display:block;" />`
+              : '<div style="height:125px;background:#e2e8f0;border-radius:4px;font-size:10px;color:#64748b;display:flex;align-items:center;justify-content:center;">फ़ोटो अपलोड नहीं</div>'
+            }
+            <div style="font-size:9px;font-weight:700;color:#0f172a;margin-top:4px;">${PHOTO_LABELS[i]}</div>
+          </div>`;
+      }
+
+      const statusBadge = r.siteAvailable === "हाँ"
+        ? '<span style="color:#065f46;font-weight:800;">✅ हाँ (उपलब्ध है)</span>'
+        : r.siteAvailable === "नहीं"
+          ? `<span style="color:#991b1b;font-weight:800;">❌ नहीं (${r.altStatus || "स्थिति दर्ज नहीं"})</span>`
+          : '<span style="color:#64748b;">प्रविष्टि शेष</span>';
+
+      return `
+        <div style="font-family:'Noto Sans Devanagari',sans-serif;color:#0f172a;background:#ffffff;padding:6px;">
+          <div style="background:#14532d;color:#ffffff;padding:10px 12px;border-radius:8px;text-align:center;margin-bottom:10px;">
+            <div style="font-size:15px;font-weight:800;">उपार्जन केंद्र / समिति संपूर्ण निरीक्षण एवं भंडारण रिपोर्ट</div>
+            <div style="font-size:11px;color:#d1fae5;margin-top:2px;">जिला :- मुंगेली | खरीफ विपणन वर्ष 2026-27</div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;font-size:10px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:6px;padding:6px 10px;margin-bottom:8px;">
+            <div><b>क्र.:</b> ${srNo || c.sr}</div>
+            <div><b>अनुभाग:</b> ${c.anubhag}</div>
+            <div><b>तहसील:</b> ${c.tehsil}</div>
+            <div><b>बैंक शाखा:</b> ${c.shakha}</div>
+          </div>
+
+          <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:10px;">
+            <tr>
+              <th style="border:1px solid #475569;padding:5px 7px;text-align:left;background:#ecfdf5;width:44%;">1. समिति का नाम एवं कोड</th>
+              <td style="border:1px solid #475569;padding:5px 7px;font-weight:700;">${c.samiti}</td>
+            </tr>
+            <tr>
+              <th style="border:1px solid #475569;padding:5px 7px;text-align:left;background:#ecfdf5;">2. उपार्जन केंद्र एवं 8-अंक ID</th>
+              <td style="border:1px solid #475569;padding:5px 7px;font-weight:800;color:#14532d;">${c.kendra}</td>
+            </tr>
+            <tr>
+              <th style="border:1px solid #475569;padding:5px 7px;text-align:left;background:#f8fafc;">3. वर्तमान बफर लिमिट (क्विंटल में)</th>
+              <td style="border:1px solid #475569;padding:5px 7px;font-weight:700;">${r.bufferLimit || "-"}</td>
+            </tr>
+            <tr>
+              <th style="border:1px solid #475569;padding:5px 7px;text-align:left;background:#f8fafc;">4. पिछले वर्ष की ख़रीदी (क्विंटल में)</th>
+              <td style="border:1px solid #475569;padding:5px 7px;font-weight:700;">${r.lastYearPurchase || "-"}</td>
+            </tr>
+            <tr>
+              <th style="border:1px solid #475569;padding:5px 7px;text-align:left;background:#f8fafc;">5. इस वर्ष की संभावित खरीदी (क्विंटल में)</th>
+              <td style="border:1px solid #475569;padding:5px 7px;font-weight:700;">${r.expectedPurchase || "-"}</td>
+            </tr>
+            <tr>
+              <th style="border:1px solid #475569;padding:5px 7px;text-align:left;background:#f8fafc;">6. अब तक की गई खरीदी (क्विंटल में)</th>
+              <td style="border:1px solid #475569;padding:5px 7px;font-weight:700;">${r.currentPurchase || "-"}</td>
+            </tr>
+            <tr>
+              <th style="border:1px solid #475569;padding:5px 7px;text-align:left;background:#f8fafc;">7. वर्तमान उपलब्ध भंडारण क्षमता (क्विंटल में)</th>
+              <td style="border:1px solid #475569;padding:5px 7px;font-weight:800;color:#065f46;">${r.availableCapacity || "-"}</td>
+            </tr>
+            <tr>
+              <th style="border:1px solid #475569;padding:5px 7px;text-align:left;background:#f8fafc;">8. संभावित खरीदी अनुसार स्थल उपलब्धता</th>
+              <td style="border:1px solid #475569;padding:5px 7px;">${statusBadge}</td>
+            </tr>
+            <tr>
+              <th style="border:1px solid #475569;padding:5px 7px;text-align:left;background:#f8fafc;">8(b). वैकल्पिक स्थल व्यवस्था विवरण</th>
+              <td style="border:1px solid #475569;padding:5px 7px;">${r.altArrangement || "-"}</td>
+            </tr>
+            <tr>
+              <th style="border:1px solid #475569;padding:5px 7px;text-align:left;background:#f8fafc;">9. स्थल चयन श्रेणी एवं रिमार्क</th>
+              <td style="border:1px solid #475569;padding:5px 7px;"><b>${r.siteSelection || "-"}</b>${r.remark ? " — " + r.remark : ""}</td>
+            </tr>
+            <tr>
+              <th style="border:1px solid #475569;padding:5px 7px;text-align:left;background:#fef3c7;">10. त्रिपाल विवरण (Tarpaulin)</th>
+              <td style="border:1px solid #475569;padding:5px 7px;background:#fffbeb;">
+                पूर्व वर्ष: <b>${tPrev}</b> &nbsp;|&nbsp; वर्तमान खरीदी: <b>${tBought}</b> &nbsp;|&nbsp; आवश्यकता: <b>${tNeed}</b> &nbsp;|&nbsp; <b style="color:#92400e;">कुल योग: ${tTotal}</b>
+              </td>
+            </tr>
+            <tr>
+              <th style="border:1px solid #475569;padding:5px 7px;text-align:left;background:#f8fafc;">अंतिम डेटा अपडेट समय</th>
+              <td style="border:1px solid #475569;padding:5px 7px;font-size:10px;">${r.updatedAt || "अभी प्रविष्टि नहीं की गई"} &nbsp;|&nbsp; रिपोर्ट डाउनलोड: ${genTime}</td>
+            </tr>
+          </table>
+
+          <div style="font-size:11px;font-weight:800;color:#14532d;margin-bottom:5px;border-bottom:1px solid #cbd5e1;padding-bottom:2px;">
+            📸 लाइव मोबाइल कैमरा फ़ोटो (${pCount} / 6 अपलोड)
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px;">
+            ${pHtml}
+          </div>
+
+          <div style="display:flex;justify-content:space-between;font-size:10px;padding-top:16px;color:#334155;">
+            <div style="text-align:center;width:30%;border-top:1px solid #64748b;padding-top:3px;">हस्ताक्षर केंद्र प्रभारी</div>
+            <div style="text-align:center;width:30%;border-top:1px solid #64748b;padding-top:3px;">हस्ताक्षर संस्था प्रबंधक</div>
+            <div style="text-align:center;width:30%;border-top:1px solid #64748b;padding-top:3px;">सत्यापनकर्ता अधिकारी / Admin</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function downloadCenterPDFByCode(code, displaySr) {
+      const c = MASTER_CENTERS.find(x => x.code === code);
+      if (!c) return;
+      const r = appState.records[code] || {};
+      const reportHtml = buildSingleCenterReportHtml(c, r, displaySr || c.sr);
+      const filename = `समिति_रिपोर्ट_${safeFilePart(c.kendraName)}_${c.code}.pdf`;
+      generatePdfFromHtml(reportHtml, filename, "portrait");
     }
 
     function exportSingleCenterPDF() {
-      const c = MASTER_CENTERS.find(x => x.code === currentSession.id);
-      const r = appState.records[c.code] || {};
-      const photos = Array.isArray(r.photos) ? r.photos : [];
-      let pHtml = "";
-      for (let i = 0; i < 6; i++) {
-        pHtml += `<div style="border:1px solid #94a3b8;padding:4px;text-align:center;">
-          ${photos[i] ? `<img src="${photos[i]}" style="width:100%;height:125px;object-fit:cover;" />` : '<div style="height:125px;background:#f1f5f9;font-size:10px;display:flex;align-items:center;justify-content:center;">फ़ोटो नहीं</div>'}
-          <div style="font-size:9px;font-weight:bold;margin-top:3px;">${PHOTO_LABELS[i]}</div>
-        </div>`;
-      }
-      const pa = document.getElementById("printArea");
-      pa.classList.remove("hidden");
-      pa.innerHTML = `
-        <div style="font-family:'Noto Sans Devanagari',sans-serif;padding:8px;">
-          <h2 style="text-align:center;font-size:16px;font-weight:800;margin:0;">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल जानकारी</h2>
-          <p style="text-align:center;font-size:12px;margin:3px 0 10px;">जिला मुंगेली | अनुभाग: ${c.anubhag} | तहसील: ${c.tehsil} | शाखा: ${c.shakha}</p>
-          <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:10px;">
-            <tr><th style="border:1px solid #334155;padding:5px;text-align:left;background:#f1f5f9;">समिति / उपार्जन केंद्र</th><td style="border:1px solid #334155;padding:5px;font-weight:bold;">${c.samiti} — ${c.kendra}</td></tr>
-            <tr><th style="border:1px solid #334155;padding:5px;text-align:left;background:#f1f5f9;">बफर लिमिट / पिछले वर्ष खरीदी</th><td style="border:1px solid #334155;padding:5px;">${r.bufferLimit||"-"} / ${r.lastYearPurchase||"-"} क्विंटल</td></tr>
-            <tr><th style="border:1px solid #334155;padding:5px;text-align:left;background:#f1f5f9;">संभावित खरीदी / अब तक खरीदी</th><td style="border:1px solid #334155;padding:5px;">${r.expectedPurchase||"-"} / ${r.currentPurchase||"-"} क्विंटल</td></tr>
-            <tr><th style="border:1px solid #334155;padding:5px;text-align:left;background:#f1f5f9;">उपलब्ध भंडारण क्षमता</th><td style="border:1px solid #334155;padding:5px;font-weight:bold;">${r.availableCapacity||"-"} क्विंटल</td></tr>
-            <tr><th style="border:1px solid #334155;padding:5px;text-align:left;background:#f1f5f9;">स्थल उपलब्धता / वैकल्पिक व्यवस्था</th><td style="border:1px solid #334155;padding:5px;">${r.siteAvailable||"-"} ${r.altStatus ? '('+r.altStatus+')' : ''} — ${r.altArrangement||"-"}</td></tr>
-            <tr><th style="border:1px solid #334155;padding:5px;text-align:left;background:#f1f5f9;">त्रिपाल (पूर्व + खरीदी + आवश्यकता = योग)</th><td style="border:1px solid #334155;padding:5px;font-weight:bold;">${r.tripalPrev||0} + ${r.tripalBought||0} + ${r.tripalNeed||0} = ${getTripalTotal(r)}</td></tr>
-          </table>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">${pHtml}</div>
-        </div>
-      `;
-      setTimeout(() => { window.print(); pa.classList.add("hidden"); }, 250);
+      downloadCenterPDFByCode(currentSession.id);
     }
 
     function exportCurrentFilteredPDF() {
       const list = getFilteredRows();
       const title = document.getElementById("activeViewHeading").textContent;
-      let trs = "", sCap = 0, sTt = 0;
+      const genTime = new Date().toLocaleString("hi-IN");
+      let trs = "", sExp = 0, sCur = 0, sCap = 0, sTp = 0, sTb = 0, sTn = 0, sTt = 0;
       list.forEach((c, idx) => {
         const r = appState.records[c.code] || {};
-        const cap = parseFloat(r.availableCapacity)||0, tt = getTripalTotal(r);
-        sCap += cap; sTt += tt;
+        const exp = parseFloat(r.expectedPurchase)||0;
+        const cur = parseFloat(r.currentPurchase)||0;
+        const cap = parseFloat(r.availableCapacity)||0;
+        const tp = parseInt(r.tripalPrev)||0;
+        const tb = parseInt(r.tripalBought)||0;
+        const tn = parseInt(r.tripalNeed)||0;
+        const tt = getTripalTotal(r);
+        const pCnt = Array.isArray(r.photos) ? r.photos.filter(Boolean).length : 0;
+        sExp += exp; sCur += cur; sCap += cap; sTp += tp; sTb += tb; sTn += tn; sTt += tt;
         trs += `<tr>
           <td style="border:1px solid #475569;padding:3px;text-align:center;">${idx + 1}</td>
-          <td style="border:1px solid #475569;padding:3px;">${c.kendra}</td>
+          <td style="border:1px solid #475569;padding:3px;"><b>${c.kendra}</b><br/><span style="font-size:7px;color:#475569;">${c.samiti}</span></td>
           <td style="border:1px solid #475569;padding:3px;">${c.anubhag} / ${c.tehsil}</td>
           <td style="border:1px solid #475569;padding:3px;">${c.shakha}</td>
           <td style="border:1px solid #475569;padding:3px;text-align:right;">${r.expectedPurchase||"-"}</td>
-          <td style="border:1px solid #475569;padding:3px;text-align:right;">${r.availableCapacity||"-"}</td>
+          <td style="border:1px solid #475569;padding:3px;text-align:right;">${r.currentPurchase||"-"}</td>
+          <td style="border:1px solid #475569;padding:3px;text-align:right;font-weight:700;">${r.availableCapacity||"-"}</td>
           <td style="border:1px solid #475569;padding:3px;text-align:center;">${r.siteAvailable||"-"} ${r.altStatus ? '('+r.altStatus+')' : ''}</td>
-          <td style="border:1px solid #475569;padding:3px;text-align:center;">${r.tripalPrev||0}+${r.tripalBought||0}+${r.tripalNeed||0}=${tt}</td>
+          <td style="border:1px solid #475569;padding:3px;text-align:center;">${tp}+${tb}+${tn}=<b>${tt}</b></td>
+          <td style="border:1px solid #475569;padding:3px;text-align:center;">${pCnt}/6</td>
         </tr>`;
       });
-      const pa = document.getElementById("printArea");
-      pa.classList.remove("hidden");
-      pa.innerHTML = `
-        <div style="font-family:'Noto Sans Devanagari',sans-serif;">
-          <h2 style="text-align:center;font-size:14px;font-weight:800;margin:0;">${title}</h2>
-          <p style="text-align:center;font-size:10px;margin:2px 0 8px;">जिला मुंगेली | खरीफ वर्ष 2026-27</p>
-          <table style="width:100%;border-collapse:collapse;font-size:8.5px;">
-            <thead><tr style="background:#e2e8f0;">
-              <th style="border:1px solid #475569;padding:3px;">क्र.</th>
-              <th style="border:1px solid #475569;padding:3px;">उपार्जन केंद्र</th>
-              <th style="border:1px solid #475569;padding:3px;">अनुभाग / तहसील</th>
-              <th style="border:1px solid #475569;padding:3px;">शाखा</th>
-              <th style="border:1px solid #475569;padding:3px;">संभावित खरीदी</th>
-              <th style="border:1px solid #475569;padding:3px;">भंडारण क्षमता</th>
-              <th style="border:1px solid #475569;padding:3px;">स्थल उपलब्धता</th>
-              <th style="border:1px solid #475569;padding:3px;">त्रिपाल योग</th>
+      const reportHtml = `
+        <div style="font-family:'Noto Sans Devanagari',sans-serif;color:#0f172a;background:#ffffff;">
+          <h2 style="text-align:center;font-size:14px;font-weight:800;margin:0;color:#14532d;">${title}</h2>
+          <p style="text-align:center;font-size:9.5px;margin:2px 0 8px;color:#334155;">जिला मुंगेली | खरीफ वर्ष 2026-27 | कुल केंद्र: ${list.length} | दिनांक: ${genTime}</p>
+          <table style="width:100%;border-collapse:collapse;font-size:8px;">
+            <thead><tr style="background:#14532d;color:#ffffff;">
+              <th style="border:1px solid #334155;padding:3px;">क्र.</th>
+              <th style="border:1px solid #334155;padding:3px;">उपार्जन केंद्र / समिति</th>
+              <th style="border:1px solid #334155;padding:3px;">अनुभाग / तहसील</th>
+              <th style="border:1px solid #334155;padding:3px;">शाखा</th>
+              <th style="border:1px solid #334155;padding:3px;">संभावित खरीदी</th>
+              <th style="border:1px solid #334155;padding:3px;">अब तक खरीदी</th>
+              <th style="border:1px solid #334155;padding:3px;">भंडारण क्षमता</th>
+              <th style="border:1px solid #334155;padding:3px;">स्थल उपलब्धता</th>
+              <th style="border:1px solid #334155;padding:3px;">त्रिपाल (पू+ख+आ=योग)</th>
+              <th style="border:1px solid #334155;padding:3px;">फ़ोटो</th>
             </tr></thead>
             <tbody>${trs}
-              <tr style="background:#f1f5f9;font-weight:bold;">
-                <td colspan="5" style="border:1px solid #475569;padding:3px;text-align:center;">कुल योग</td>
-                <td style="border:1px solid #475569;padding:3px;text-align:right;">${sCap.toFixed(2)}</td>
-                <td style="border:1px solid #475569;padding:3px;"></td>
-                <td style="border:1px solid #475569;padding:3px;text-align:center;">${sTt}</td>
+              <tr style="background:#ecfdf5;font-weight:800;">
+                <td colspan="4" style="border:1px solid #475569;padding:4px;text-align:center;">कुल योग</td>
+                <td style="border:1px solid #475569;padding:4px;text-align:right;">${sExp.toFixed(2)}</td>
+                <td style="border:1px solid #475569;padding:4px;text-align:right;">${sCur.toFixed(2)}</td>
+                <td style="border:1px solid #475569;padding:4px;text-align:right;">${sCap.toFixed(2)}</td>
+                <td style="border:1px solid #475569;padding:4px;"></td>
+                <td style="border:1px solid #475569;padding:4px;text-align:center;">${sTp}+${sTb}+${sTn}=${sTt}</td>
+                <td style="border:1px solid #475569;padding:4px;"></td>
               </tr>
             </tbody>
           </table>
         </div>
       `;
-      setTimeout(() => { window.print(); pa.classList.add("hidden"); }, 250);
+      const scopeTag = currentSession.role === "admin" ? "जिला_मुंगेली" : safeFilePart(currentSession.id);
+      generatePdfFromHtml(reportHtml, `मुंगेली_उपार्जन_रिपोर्ट_${scopeTag}.pdf`, "landscape");
     }
 
     window.addEventListener("DOMContentLoaded", init);

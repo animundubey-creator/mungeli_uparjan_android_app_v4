@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mungeli-uparjan-pwa-v8';
+const CACHE_NAME = 'mungeli-uparjan-pwa-v9';
 const CORE_ASSETS = [
   './manifest.json',
   './icon-192.png',
