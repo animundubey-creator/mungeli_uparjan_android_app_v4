@@ -91,7 +91,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v27)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v28)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -113,7 +113,7 @@
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
         <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v27)</p>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v28)</p>
       </div>
 
       <!-- 4 Role Tabs -->
@@ -515,25 +515,42 @@
         <input type="file" id="fallbackCameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleFallbackCameraFile(event)" />
       </div>
 
-      <!-- PDF OR IMAGE DOCUMENT UPLOAD & RESET (MOBILE & DESKTOP) -->
-      <div class="pt-3 border-t border-slate-200">
+      <!-- FULL PDF OR FULL IMAGE DOCUMENT UPLOAD & RESET (MOBILE & DESKTOP) -->
+      <div class="pt-3 border-t border-slate-200 space-y-3">
+        <!-- Shared All-Centers Master Docs (if uploaded by Admin / CEO / Shakha) -->
+        <div id="centerSharedDocsCard" class="hidden bg-amber-50/80 border border-amber-300 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="font-extrabold text-xs text-amber-950">🌐 सभी केंद्रों हेतु अपलोड की गई मुख्य PDF / इमेज फ़ाइलें</h4>
+            <span id="centerSharedDocCountBadge" class="bg-amber-200 text-amber-950 text-[10.5px] font-extrabold px-2 py-0.5 rounded-full">0 फ़ाइल</span>
+          </div>
+          <div id="centerSharedDocsList" class="space-y-1.5"></div>
+        </div>
+
         <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3.5 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h4 class="font-extrabold text-xs sm:text-sm text-indigo-950">📎 संबंधित दस्तावेज़ अपलोड (PDF या इमेज फ़ोटो)</h4>
-              <p class="text-[11px] text-slate-600">मोबाइल या कंप्यूटर से उपार्जन केंद्र की PDF फ़ाइल या इमेज अपलोड करें (अधिकतम 5 फ़ाइलें)</p>
+              <h4 class="font-extrabold text-xs sm:text-sm text-indigo-950">📎 पूरा PDF एवं पूरा इमेज अपलोड (मोबाइल / कंप्यूटर)</h4>
+              <p class="text-[11px] text-slate-600">बिना क्वालिटी कम किए पूरा PDF (25 MB तक) या पूरा मूल इमेज अपलोड करें (अधिकतम 25 फ़ाइलें)</p>
             </div>
-            <span id="centerDocCountBadge" class="bg-indigo-200 text-indigo-950 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">0 / 5 फ़ाइल</span>
+            <span id="centerDocCountBadge" class="bg-indigo-200 text-indigo-950 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">0 / 25 फ़ाइल</span>
           </div>
 
           <div class="flex flex-wrap gap-2">
-            <button type="button" id="centerDocUploadBtn" onclick="triggerDocUpload('center')"
-              class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow">
-              📤 PDF या इमेज चुनें (अपलोड)
+            <button type="button" id="centerFullPdfBtn" onclick="triggerDocUpload('center', 'pdf')"
+              class="bg-rose-700 hover:bg-rose-800 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow">
+              📄 पूरा PDF अपलोड
+            </button>
+            <button type="button" id="centerFullImgBtn" onclick="triggerDocUpload('center', 'image')"
+              class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow">
+              🖼️ पूरा इमेज अपलोड
+            </button>
+            <button type="button" id="centerDocUploadBtn" onclick="triggerDocUpload('center', 'both')"
+              class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow">
+              📁 PDF + इमेज दोनों
             </button>
             <button type="button" id="centerDocResetBtn" onclick="resetCenterDocs(currentSession.id, 'center')"
               class="bg-red-100 hover:bg-red-200 text-red-800 text-xs font-extrabold px-3 py-2 rounded-xl border border-red-200">
-              🔄 दस्तावेज़ Reset करें
+              🔄 दस्तावेज़ Reset
             </button>
           </div>
 
@@ -621,30 +638,42 @@
       </div>
     </div>
 
-    <!-- QUICK CENTER PDF / IMAGE UPLOAD & RESET BAR (CEO, SHAKHA & ADMIN) -->
+    <!-- ALL CENTERS FULL PDF & FULL IMAGE UPLOAD + CONSOLIDATED VIEW (CEO, SHAKHA & ADMIN) -->
     <div class="glass-card rounded-2xl p-3.5 shadow border-l-4 border-indigo-600 space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 class="text-xs sm:text-sm font-extrabold text-indigo-950">📎 उपार्जन केंद्रवार PDF / इमेज दस्तावेज़ अपलोड एवं Reset</h3>
-          <p class="text-[11px] text-slate-600">किसी भी उपार्जन केंद्र को चुनकर मोबाइल/कंप्यूटर से PDF या इमेज अपलोड करें — समस्त जानकारी उसी केंद्र में सुरक्षित रहेगी</p>
+          <h3 class="text-xs sm:text-sm font-extrabold text-indigo-950">📎 सभी केंद्रों का पूरा PDF एवं पूरा इमेज अपलोड व एकजाई सूची</h3>
+          <p class="text-[11px] text-slate-600">किसी भी उपार्जन केंद्र या सभी केंद्रों के लिए एक साथ पूरा PDF व पूरा मूल इमेज अपलोड करें — नीचे सभी केंद्रों के दस्तावेज़ एक साथ दिखेंगे</p>
         </div>
-        <span id="monQuickDocBadge" class="bg-indigo-100 text-indigo-900 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">केंद्र चुनें</span>
+        <span id="monQuickDocBadge" class="bg-indigo-100 text-indigo-900 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">सभी केंद्र</span>
       </div>
       <div class="flex flex-wrap items-center gap-2">
+        <input type="text" id="monQuickDocSearch" oninput="renderMonitorQuickDocs()" placeholder="केंद्र नाम या ID खोजें..."
+          class="w-40 sm:w-48 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold" />
         <select id="monQuickDocCenterSelect" onchange="renderMonitorQuickDocs()"
           class="flex-1 min-w-[210px] px-3 py-2 rounded-xl border border-indigo-300 bg-white text-xs font-bold focus:ring-2 focus:ring-indigo-600">
-          <option value="">-- उपार्जन केंद्र चुनें --</option>
+          <option value="ALL">📋 सभी केंद्रों के अपलोड दस्तावेज़ देखें (एकजाई)</option>
         </select>
-        <button type="button" onclick="triggerQuickMonitorDocUpload()"
-          class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow">
-          📤 PDF / इमेज अपलोड
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="triggerQuickMonitorDocUpload('pdf')"
+          class="bg-rose-700 hover:bg-rose-800 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow">
+          📄 पूरा PDF अपलोड
+        </button>
+        <button type="button" onclick="triggerQuickMonitorDocUpload('image')"
+          class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow">
+          🖼️ पूरा इमेज अपलोड
+        </button>
+        <button type="button" onclick="triggerQuickMonitorDocUpload('both')"
+          class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow">
+          📁 PDF + इमेज दोनों
         </button>
         <button type="button" onclick="resetQuickMonitorDocs()"
           class="bg-red-100 hover:bg-red-200 text-red-800 text-xs font-extrabold px-3 py-2 rounded-xl border border-red-200">
           🔄 दस्तावेज़ Reset
         </button>
       </div>
-      <div id="monQuickDocsList" class="space-y-1.5"></div>
+      <div id="monQuickDocsList" class="max-h-72 overflow-y-auto space-y-1.5 pr-0.5"></div>
     </div>
 
     <!-- TAB A: MASTER / FILTERED TABLE -->
@@ -1013,20 +1042,28 @@
           class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
       </div>
 
-      <!-- PDF / Image Upload & Reset inside CEO / Shakha / Admin Modal -->
+      <!-- Full PDF / Full Image Upload & Reset inside CEO / Shakha / Admin Modal -->
       <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h4 class="text-xs font-extrabold text-indigo-950">4. संबंधित केंद्र की PDF या इमेज अपलोड (मोबाइल / PC)</h4>
-          <span id="seDocCountBadge" class="bg-indigo-200 text-indigo-950 text-[10.5px] font-extrabold px-2 py-0.5 rounded-full">0 / 5 फ़ाइल</span>
+          <h4 class="text-xs font-extrabold text-indigo-950">4. संबंधित केंद्र का पूरा PDF व पूरा इमेज अपलोड</h4>
+          <span id="seDocCountBadge" class="bg-indigo-200 text-indigo-950 text-[10.5px] font-extrabold px-2 py-0.5 rounded-full">0 / 25 फ़ाइल</span>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="triggerDocUpload('modal')"
-            class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl shadow">
-            📤 PDF या इमेज अपलोड करें
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="triggerDocUpload('modal', 'pdf')"
+            class="bg-rose-700 hover:bg-rose-800 text-white text-xs font-extrabold px-2.5 py-1.5 rounded-xl shadow">
+            📄 पूरा PDF
+          </button>
+          <button type="button" onclick="triggerDocUpload('modal', 'image')"
+            class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold px-2.5 py-1.5 rounded-xl shadow">
+            🖼️ पूरा इमेज
+          </button>
+          <button type="button" onclick="triggerDocUpload('modal', 'both')"
+            class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold px-2.5 py-1.5 rounded-xl shadow">
+            📁 दोनों
           </button>
           <button type="button" onclick="resetCenterDocs(document.getElementById('se_code').value, 'modal')"
-            class="bg-red-100 hover:bg-red-200 text-red-800 text-xs font-extrabold px-3 py-1.5 rounded-xl border border-red-200">
-            🔄 दस्तावेज़ Reset करें
+            class="bg-red-100 hover:bg-red-200 text-red-800 text-xs font-extrabold px-2.5 py-1.5 rounded-xl border border-red-200">
+            🔄 Reset
           </button>
         </div>
         <div id="seDocsList" class="space-y-1.5"></div>
@@ -1230,6 +1267,9 @@
     const FIREBASE_BASE = "https://mungeli-dhan-113-d7695-default-rtdb.asia-southeast1.firebasedatabase.app/mungeli_portal_v4";
     const LOCAL_KEY = "mungeli_portal_v4_cache";
 
+    const FIREBASE_BLOBS_BASE = "https://mungeli-dhan-113-d7695-default-rtdb.asia-southeast1.firebasedatabase.app/mungeli_portal_v4_blobs";
+    const docBlobMemoryCache = {};
+
     let appState = {
       adminPassword: "admin123",
       ceoPasswords: {},
@@ -1239,6 +1279,7 @@
       passwords: {},
       locks: {},
       resetUsed: {},
+      sharedAllCentersDocs: [],
       records: {}
     };
 
@@ -1451,7 +1492,24 @@
     }
 
     function saveLocalCache() {
-      try { localStorage.setItem(LOCAL_KEY, JSON.stringify(appState)); } catch (e) {}
+      try {
+        // Strip heavy inline dataUrl when blobKey exists so localStorage never exceeds quota
+        const leanRecords = {};
+        for (const [k, rec] of Object.entries(appState.records || {})) {
+          if (rec && Array.isArray(rec.uploadedDocs)) {
+            leanRecords[k] = {
+              ...rec,
+              uploadedDocs: rec.uploadedDocs.map(d => d.blobKey ? { ...d, dataUrl: undefined } : d)
+            };
+          } else {
+            leanRecords[k] = rec;
+          }
+        }
+        const leanShared = Array.isArray(appState.sharedAllCentersDocs)
+          ? appState.sharedAllCentersDocs.map(d => d.blobKey ? { ...d, dataUrl: undefined } : d)
+          : [];
+        localStorage.setItem(LOCAL_KEY, JSON.stringify({ ...appState, records: leanRecords, sharedAllCentersDocs: leanShared }));
+      } catch (e) {}
     }
 
     // ATOMIC NODE WRITE TO FIREBASE (113 USERS SAFE — NO OVERWRITE)
@@ -1488,6 +1546,7 @@
           appState.passwords = data.passwords || {};
           appState.locks = data.locks || {};
           appState.resetUsed = data.resetUsed || {};
+          appState.sharedAllCentersDocs = Array.isArray(data.sharedAllCentersDocs) ? data.sharedAllCentersDocs : [];
           appState.records = data.records || {};
           saveLocalCache();
           refreshActiveScreen();
@@ -1744,6 +1803,7 @@
       document.getElementById("centerDocUploadBtn")?.classList.toggle("hidden", isLocked);
       document.getElementById("centerDocResetBtn")?.classList.toggle("hidden", isLocked);
       renderUploadedDocsList(code, "centerDocsList", "centerDocCountBadge", isLocked);
+      renderSharedDocsOnCenterDashboard();
 
       const rb = document.getElementById("centerOneTimeResetBtn");
       if (isLocked) {
@@ -2144,9 +2204,10 @@
       document.getElementById("monSectionList").scrollIntoView({ behavior: "smooth" });
     }
 
-    // ==================== PDF & IMAGE UPLOAD, VIEWER & RESET (ALL 4 IDs) ====================
-    let docUploadTarget = { code: null, context: "center" };
+    // ==================== FULL PDF & FULL IMAGE UPLOAD, ALL-CENTERS VIEW & RESET ====================
+    let docUploadTarget = { code: null, context: "center", mode: "both" };
     let docViewerBlobUrl = null;
+    const MAX_DOCS_PER_BUCKET = 25;
 
     function getCurrentActorLabel() {
       if (!currentSession) return "Portal";
@@ -2156,12 +2217,94 @@
       return "Admin";
     }
 
+    // Store large Full PDF / Full Image in chunked Firebase node so up to 25 MB files work cleanly
+    async function saveDocBlobChunked(blobKey, dataUrl) {
+      docBlobMemoryCache[blobKey] = dataUrl;
+      const CHUNK_SIZE = 3500000; // ~3.5 MB base64 per chunk (well within Firebase 10 MB node limit)
+      const totalChunks = Math.max(1, Math.ceil(dataUrl.length / CHUNK_SIZE));
+      await fetch(`${FIREBASE_BLOBS_BASE}/${blobKey}/meta.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ totalChunks, length: dataUrl.length })
+      });
+      for (let i = 0; i < totalChunks; i++) {
+        const slice = dataUrl.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
+        await fetch(`${FIREBASE_BLOBS_BASE}/${blobKey}/c_${i}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(slice)
+        });
+      }
+    }
+
+    async function loadDocDataUrl(doc) {
+      if (!doc) return null;
+      if (doc.dataUrl) return doc.dataUrl;
+      if (doc.blobKey && docBlobMemoryCache[doc.blobKey]) return docBlobMemoryCache[doc.blobKey];
+      if (!doc.blobKey) return null;
+
+      showToast("⏳ पूरा दस्तावेज़ लोड हो रहा है...");
+      try {
+        const metaRes = await fetch(`${FIREBASE_BLOBS_BASE}/${doc.blobKey}/meta.json`);
+        const meta = await metaRes.json();
+        if (!meta || !meta.totalChunks) return null;
+        let full = "";
+        for (let i = 0; i < meta.totalChunks; i++) {
+          const cRes = await fetch(`${FIREBASE_BLOBS_BASE}/${doc.blobKey}/c_${i}.json`);
+          const part = await cRes.json();
+          if (typeof part === "string") full += part;
+        }
+        if (full) docBlobMemoryCache[doc.blobKey] = full;
+        return full || null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function deleteDocBlobChunked(blobKey) {
+      if (!blobKey) return;
+      delete docBlobMemoryCache[blobKey];
+      try {
+        await fetch(`${FIREBASE_BLOBS_BASE}/${blobKey}.json`, { method: "DELETE" });
+      } catch (e) {}
+    }
+
+    function renderSharedDocsOnCenterDashboard() {
+      const card = document.getElementById("centerSharedDocsCard");
+      const badge = document.getElementById("centerSharedDocCountBadge");
+      const listEl = document.getElementById("centerSharedDocsList");
+      if (!card || !listEl) return;
+      const docs = Array.isArray(appState.sharedAllCentersDocs) ? appState.sharedAllCentersDocs : [];
+      if (docs.length === 0) {
+        card.classList.add("hidden");
+        return;
+      }
+      card.classList.remove("hidden");
+      if (badge) badge.textContent = `${docs.length} फ़ाइल`;
+      renderDocsArrayIntoContainer(docs, "SHARED_ALL", listEl, true);
+    }
+
     function populateMonitorQuickDocSelect() {
       const sel = document.getElementById("monQuickDocCenterSelect");
       if (!sel) return;
-      const prev = sel.value;
+      const prev = sel.value || "ALL";
       const scoped = getScopedCenters();
-      sel.innerHTML = `<option value="">-- उपार्जन केंद्र चुनें (${scoped.length} केंद्र) --</option>`;
+      const sharedCnt = Array.isArray(appState.sharedAllCentersDocs) ? appState.sharedAllCentersDocs.length : 0;
+
+      let totalCenterDocs = 0;
+      MASTER_CENTERS.forEach(c => {
+        if (Array.isArray(appState.records[c.code]?.uploadedDocs)) {
+          totalCenterDocs += appState.records[c.code].uploadedDocs.length;
+        }
+      });
+
+      sel.innerHTML = `
+        <option value="ALL">📋 सभी केंद्रों के अपलोड दस्तावेज़ देखें (कुल ${totalCenterDocs + sharedCnt} फ़ाइलें)</option>
+        <option value="SHARED_ALL">🌐 सभी केंद्रों के लिए एकजाई मुख्य PDF / इमेज (${sharedCnt} फ़ाइल)</option>
+      `;
+
+      // Show scoped centers first, and if CEO/Shakha, also provide all 113 centers so any center can be accessed
+      const scopedCodes = new Set(scoped.map(c => c.code));
       scoped.forEach((c, idx) => {
         const dCnt = Array.isArray(appState.records[c.code]?.uploadedDocs) ? appState.records[c.code].uploadedDocs.length : 0;
         const opt = document.createElement("option");
@@ -2169,7 +2312,23 @@
         opt.textContent = `${idx + 1}. ${c.kendraName} (${c.code}) — ${c.samitiName}${dCnt > 0 ? ` [📎 ${dCnt} फ़ाइल]` : ""}`;
         sel.appendChild(opt);
       });
-      if (prev && scoped.some(c => c.code === prev)) sel.value = prev;
+
+      if (scoped.length < MASTER_CENTERS.length) {
+        const sep = document.createElement("option");
+        sep.disabled = true;
+        sep.textContent = "── अन्य अनुभाग / शाखा के उपार्जन केंद्र ──";
+        sel.appendChild(sep);
+        MASTER_CENTERS.filter(c => !scopedCodes.has(c.code)).forEach(c => {
+          const dCnt = Array.isArray(appState.records[c.code]?.uploadedDocs) ? appState.records[c.code].uploadedDocs.length : 0;
+          const opt = document.createElement("option");
+          opt.value = c.code;
+          opt.textContent = `${c.sr}. ${c.kendraName} (${c.code}) — ${c.anubhag}${dCnt > 0 ? ` [📎 ${dCnt} फ़ाइल]` : ""}`;
+          sel.appendChild(opt);
+        });
+      }
+
+      sel.value = prev;
+      if (!sel.value) sel.value = "ALL";
       renderMonitorQuickDocs();
     }
 
@@ -2178,28 +2337,115 @@
       const badge = document.getElementById("monQuickDocBadge");
       const listEl = document.getElementById("monQuickDocsList");
       if (!sel || !listEl) return;
-      const code = sel.value;
-      if (!code) {
-        if (badge) badge.textContent = "केंद्र चुनें";
-        listEl.innerHTML = "";
+
+      const target = sel.value || "ALL";
+      const q = (document.getElementById("monQuickDocSearch")?.value || "").trim().toLowerCase();
+
+      if (target === "SHARED_ALL") {
+        const docs = Array.isArray(appState.sharedAllCentersDocs) ? appState.sharedAllCentersDocs : [];
+        if (badge) badge.textContent = `सभी केंद्र एकजाई: ${docs.length} / ${MAX_DOCS_PER_BUCKET}`;
+        if (docs.length === 0) {
+          listEl.innerHTML = `<p class="text-[11px] text-slate-500 italic py-1">अभी सभी केंद्रों हेतु कोई एकजाई PDF या इमेज अपलोड नहीं की गई है। ऊपर बटन से अपलोड करें।</p>`;
+          return;
+        }
+        renderDocsArrayIntoContainer(docs, "SHARED_ALL", listEl, false);
         return;
       }
-      renderUploadedDocsList(code, "monQuickDocsList", "monQuickDocBadge", false);
+
+      if (target === "ALL") {
+        // Consolidated view of ALL centers' uploaded PDFs & Images + Shared All-Centers Docs
+        const combined = [];
+        const sharedDocs = Array.isArray(appState.sharedAllCentersDocs) ? appState.sharedAllCentersDocs : [];
+        sharedDocs.forEach((doc, idx) => {
+          combined.push({
+            code: "SHARED_ALL",
+            idx,
+            centerLabel: "🌐 सभी केंद्रों हेतु एकजाई (जिला मुंगेली)",
+            subLabel: "समस्त 113 उपार्जन केंद्र",
+            doc
+          });
+        });
+
+        MASTER_CENTERS.forEach(c => {
+          const docs = Array.isArray(appState.records[c.code]?.uploadedDocs) ? appState.records[c.code].uploadedDocs : [];
+          docs.forEach((doc, idx) => {
+            combined.push({
+              code: c.code,
+              idx,
+              centerLabel: `${c.kendraName} (${c.code})`,
+              subLabel: `समिति: ${c.samitiName} | ${c.anubhag} | शाखा: ${c.shakha}`,
+              doc
+            });
+          });
+        });
+
+        const filtered = q
+          ? combined.filter(item =>
+              `${item.centerLabel} ${item.subLabel} ${item.doc.name} ${item.doc.uploadedBy || ""}`.toLowerCase().includes(q)
+            )
+          : combined;
+
+        if (badge) badge.textContent = `सभी केंद्र कुल: ${filtered.length} फ़ाइल`;
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<p class="text-[11px] text-slate-500 italic py-1">अभी किसी भी उपार्जन केंद्र में PDF या इमेज अपलोड नहीं है। ऊपर सूची से केंद्र (या "सभी केंद्रों के लिए एकजाई") चुनकर अपलोड करें।</p>`;
+          return;
+        }
+
+        listEl.innerHTML = "";
+        filtered.forEach((item, rowNum) => {
+          const doc = item.doc;
+          const isPdf = doc.type === "pdf";
+          const row = document.createElement("div");
+          row.className = "flex flex-wrap items-center justify-between gap-2 bg-white border border-indigo-200 rounded-xl px-2.5 py-2 text-xs shadow-sm";
+          row.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+              <span class="shrink-0 px-2 py-0.5 rounded font-extrabold text-[10px] ${isPdf ? 'bg-red-100 text-red-800' : 'bg-blue-100 text-blue-800'}">
+                ${isPdf ? '📄 पूरा PDF' : '🖼️ पूरा इमेज'}
+              </span>
+              <div class="min-w-0">
+                <div class="font-extrabold text-emerald-950 truncate">${rowNum + 1}. ${item.centerLabel} — <span class="text-slate-900">${doc.name}</span></div>
+                <div class="text-[10px] text-slate-500">${item.subLabel} • ${doc.sizeKB || 0} KB • ${doc.uploadedBy || ""}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="openUploadedDocViewer('${item.code}', ${item.idx})" class="bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">👁️ देखें</button>
+              <button type="button" onclick="downloadUploadedDoc('${item.code}', ${item.idx})" class="bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold px-2 py-1 rounded-lg">📥</button>
+              <button type="button" onclick="deleteSingleUploadedDoc('${item.code}', ${item.idx})" class="bg-red-100 hover:bg-red-200 text-red-700 text-[11px] font-bold px-2 py-1 rounded-lg" title="हटाएँ">✕</button>
+            </div>
+          `;
+          listEl.appendChild(row);
+        });
+        return;
+      }
+
+      renderUploadedDocsList(target, "monQuickDocsList", "monQuickDocBadge", false);
     }
 
-    function triggerQuickMonitorDocUpload() {
-      const code = document.getElementById("monQuickDocCenterSelect")?.value;
-      if (!code) return alert("कृपया पहले ऊपर सूची से संबंधित उपार्जन केंद्र चुनें।");
-      triggerDocUploadForCode(code, "quick");
+    function triggerQuickMonitorDocUpload(mode = "both") {
+      const selVal = document.getElementById("monQuickDocCenterSelect")?.value;
+      if (!selVal || selVal === "ALL") {
+        // Default to SHARED_ALL (सभी केंद्रों के लिए एकजाई) if user hasn't picked a single center, or let them confirm
+        if (confirm("आपने कोई एक केंद्र नहीं चुना है — क्या आप यह पूरा PDF / पूरा इमेज सभी 113 केंद्रों (एकजाई) के लिए अपलोड करना चाहते हैं?
+
+(किसी एक केंद्र के लिए अपलोड करने हेतु 'Cancel' दबाकर ऊपर सूची से केंद्र चुनें)")) {
+          document.getElementById("monQuickDocCenterSelect").value = "SHARED_ALL";
+          renderMonitorQuickDocs();
+          triggerDocUploadForCode("SHARED_ALL", "quick", mode);
+        }
+        return;
+      }
+      triggerDocUploadForCode(selVal, "quick", mode);
     }
 
     function resetQuickMonitorDocs() {
-      const code = document.getElementById("monQuickDocCenterSelect")?.value;
-      if (!code) return alert("कृपया पहले ऊपर सूची से संबंधित उपार्जन केंद्र चुनें।");
-      resetCenterDocs(code, "quick");
+      const selVal = document.getElementById("monQuickDocCenterSelect")?.value;
+      if (!selVal || selVal === "ALL") {
+        return alert("कृपया पहले ऊपर ड्रॉपडाउन से वह उपार्जन केंद्र (या 'सभी केंद्रों के लिए एकजाई') चुनें जिसके दस्तावेज़ Reset करने हैं।");
+      }
+      resetCenterDocs(selVal, "quick");
     }
 
-    function triggerDocUpload(context) {
+    function triggerDocUpload(context, mode = "both") {
       let code = null;
       if (context === "center") code = currentSession?.id;
       else if (context === "modal") code = document.getElementById("se_code")?.value;
@@ -2207,37 +2453,21 @@
       if (currentSession?.role === "center" && appState.locks[code]) {
         return alert("🔒 Admin द्वारा यह केंद्र लॉक है।");
       }
-      triggerDocUploadForCode(code, context);
+      triggerDocUploadForCode(code, context, mode);
     }
 
-    function triggerDocUploadForCode(code, context) {
-      docUploadTarget = { code, context };
+    function triggerDocUploadForCode(code, context, mode = "both") {
+      docUploadTarget = { code, context, mode };
       const inp = document.getElementById("universalDocFileInput");
+      if (mode === "pdf") {
+        inp.setAttribute("accept", "application/pdf,.pdf");
+      } else if (mode === "image") {
+        inp.setAttribute("accept", "image/*,.jpg,.jpeg,.png,.webp");
+      } else {
+        inp.setAttribute("accept", "application/pdf,image/*,.pdf,.jpg,.jpeg,.png,.webp");
+      }
       inp.value = "";
       inp.click();
-    }
-
-    function compressImageFileToDataUrl(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement("canvas");
-            const maxW = 1280;
-            const scale = Math.min(1, maxW / (img.width || maxW));
-            canvas.width = Math.round((img.width || maxW) * scale);
-            canvas.height = Math.round((img.height || 960) * scale);
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", 0.78));
-          };
-          img.onerror = reject;
-          img.src = ev.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
     }
 
     function readFileAsDataUrl(file) {
@@ -2252,67 +2482,97 @@
     async function handleUniversalDocFileChange(e) {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
-      const { code, context } = docUploadTarget;
+      const { code, context, mode } = docUploadTarget;
       if (!code) return;
 
-      const existing = appState.records[code] || {};
-      const currentDocs = Array.isArray(existing.uploadedDocs) ? [...existing.uploadedDocs] : [];
+      const isSharedAll = (code === "SHARED_ALL");
+      const existing = isSharedAll ? {} : (appState.records[code] || {});
+      const currentDocs = isSharedAll
+        ? (Array.isArray(appState.sharedAllCentersDocs) ? [...appState.sharedAllCentersDocs] : [])
+        : (Array.isArray(existing.uploadedDocs) ? [...existing.uploadedDocs] : []);
 
-      if (currentDocs.length >= 5) {
-        return alert("इस उपार्जन केंद्र में पहले से 5 दस्तावेज़ अपलोड हैं। नया जोड़ने से पहले किसी एक को हटाएँ या Reset करें।");
+      if (currentDocs.length >= MAX_DOCS_PER_BUCKET) {
+        return alert(`पहले से ${MAX_DOCS_PER_BUCKET} दस्तावेज़ अपलोड हैं। नया जोड़ने से पहले किसी एक को हटाएँ या Reset करें।`);
       }
 
-      const slotsLeft = 5 - currentDocs.length;
+      const slotsLeft = MAX_DOCS_PER_BUCKET - currentDocs.length;
       const toProcess = files.slice(0, slotsLeft);
-      showToast("⏳ फ़ाइल अपलोड हो रही है...");
+      showToast("⏳ पूरा PDF / इमेज अपलोड हो रहा है...");
 
       let addedCount = 0;
       for (const file of toProcess) {
         const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
-        const isImg = file.type.startsWith("image/") || /\.(jpg|jpeg|png|webp|gif)$/i.test(file.name);
-        if (!isPdf && !isImg) {
-          alert(`फ़ाइल "${file.name}" समर्थित नहीं है। कृपया केवल PDF या इमेज (JPG/PNG) चुनें।`);
+        const isImg = file.type.startsWith("image/") || /\.(jpg|jpeg|png|webp|gif|bmp)$/i.test(file.name);
+
+        if (mode === "pdf" && !isPdf) {
+          alert(`कृपया केवल PDF फ़ाइल चुनें ("${file.name}" PDF नहीं है)।`);
           continue;
         }
-        if (isPdf && file.size > 4.5 * 1024 * 1024) {
-          alert(`PDF फ़ाइल "${file.name}" का साइज ${(file.size / (1024 * 1024)).toFixed(1)} MB है। कृपया 4.5 MB से छोटी PDF चुनें।`);
+        if (mode === "image" && !isImg) {
+          alert(`कृपया केवल इमेज फ़ाइल चुनें ("${file.name}" इमेज नहीं है)।`);
+          continue;
+        }
+        if (!isPdf && !isImg) {
+          alert(`फ़ाइल "${file.name}" समर्थित नहीं है। कृपया PDF या इमेज चुनें।`);
+          continue;
+        }
+        if (file.size > 25 * 1024 * 1024) {
+          alert(`फ़ाइल "${file.name}" का साइज ${(file.size / (1024 * 1024)).toFixed(1)} MB है। कृपया 25 MB से छोटी फ़ाइल चुनें।`);
           continue;
         }
 
         try {
-          const dataUrl = isImg ? await compressImageFileToDataUrl(file) : await readFileAsDataUrl(file);
-          const approxKB = Math.max(1, Math.round((dataUrl.length * 0.75) / 1024));
+          // Upload FULL original PDF and FULL original HD Image without compression/loss
+          const fullDataUrl = await readFileAsDataUrl(file);
+          const approxKB = Math.max(1, Math.round(file.size / 1024));
+          const docId = "doc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+          const blobKey = `${code}_${docId}`;
+
+          await saveDocBlobChunked(blobKey, fullDataUrl);
+
           currentDocs.push({
-            id: "doc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            id: docId,
+            blobKey,
             name: file.name,
             type: isPdf ? "pdf" : "image",
-            mime: isPdf ? "application/pdf" : "image/jpeg",
+            mime: file.type || (isPdf ? "application/pdf" : "image/jpeg"),
             sizeKB: approxKB,
-            dataUrl,
+            isFullQuality: true,
             uploadedBy: getCurrentActorLabel(),
             uploadedAt: new Date().toLocaleString("hi-IN")
           });
           addedCount++;
         } catch (err) {
-          alert(`फ़ाइल "${file.name}" पढ़ने में समस्या हुई।`);
+          alert(`फ़ाइल "${file.name}" अपलोड करने में समस्या हुई: ` + (err?.message || ""));
         }
       }
 
       if (addedCount > 0) {
-        appState.records[code] = {
-          ...existing,
-          uploadedDocs: currentDocs,
-          updatedAt: new Date().toLocaleString("hi-IN")
-        };
-        await writeNode(`records/${code}`, appState.records[code]);
+        if (isSharedAll) {
+          appState.sharedAllCentersDocs = currentDocs;
+          await writeNode("sharedAllCentersDocs", currentDocs);
+        } else {
+          appState.records[code] = {
+            ...existing,
+            uploadedDocs: currentDocs,
+            updatedAt: new Date().toLocaleString("hi-IN")
+          };
+          await writeNode(`records/${code}`, appState.records[code]);
+        }
         refreshDocsEverywhere(code, context);
-        showToast(`✅ ${addedCount} दस्तावेज़ (${code}) में सुरक्षित व सिंक हो गए!`);
+        showToast(isSharedAll
+          ? `✅ ${addedCount} पूरा दस्तावेज़ सभी 113 केंद्रों में सिंक हो गया!`
+          : `✅ ${addedCount} पूरा दस्तावेज़ (${code}) में सुरक्षित व सिंक हो गया!`
+        );
       }
     }
 
     function refreshDocsEverywhere(code, context) {
-      if (currentSession?.role === "center" && currentSession.id === code) {
-        renderUploadedDocsList(code, "centerDocsList", "centerDocCountBadge", !!appState.locks[code]);
+      if (currentSession?.role === "center") {
+        renderSharedDocsOnCenterDashboard();
+        if (currentSession.id === code) {
+          renderUploadedDocsList(code, "centerDocsList", "centerDocCountBadge", !!appState.locks[code]);
+        }
       } else {
         populateMonitorQuickDocSelect();
         renderMonitorAll();
@@ -2325,32 +2585,21 @@
       }
     }
 
-    function renderUploadedDocsList(code, containerId, badgeId, isLocked) {
-      const container = document.getElementById(containerId);
-      const badge = badgeId ? document.getElementById(badgeId) : null;
-      if (!container) return;
-
-      const docs = Array.isArray(appState.records[code]?.uploadedDocs) ? appState.records[code].uploadedDocs : [];
-      if (badge) badge.textContent = `${docs.length} / 5 फ़ाइल`;
-
-      if (docs.length === 0) {
-        container.innerHTML = `<p class="text-[11px] text-slate-500 italic py-1">अभी कोई PDF या इमेज अपलोड नहीं की गई है।</p>`;
-        return;
-      }
-
+    function renderDocsArrayIntoContainer(docs, code, container, isLocked) {
       container.innerHTML = "";
       docs.forEach((doc, idx) => {
         const isPdf = doc.type === "pdf";
+        const sizeLabel = doc.sizeKB >= 1024 ? `${(doc.sizeKB / 1024).toFixed(1)} MB` : `${doc.sizeKB || 0} KB`;
         const row = document.createElement("div");
         row.className = "flex flex-wrap items-center justify-between gap-2 bg-white border border-indigo-200 rounded-xl px-2.5 py-2 text-xs shadow-sm";
         row.innerHTML = `
           <div class="flex items-center gap-2 min-w-0 flex-1">
             <span class="shrink-0 px-2 py-0.5 rounded font-extrabold text-[10px] ${isPdf ? 'bg-red-100 text-red-800' : 'bg-blue-100 text-blue-800'}">
-              ${isPdf ? '📄 PDF' : '🖼️ इमेज'}
+              ${isPdf ? '📄 पूरा PDF' : '🖼️ पूरा इमेज'}
             </span>
             <div class="min-w-0">
               <div class="font-bold text-slate-900 truncate">${idx + 1}. ${doc.name}</div>
-              <div class="text-[10px] text-slate-500">${doc.sizeKB || 0} KB • ${doc.uploadedBy || ""} • ${doc.uploadedAt || ""}</div>
+              <div class="text-[10px] text-slate-500">${sizeLabel} • ${doc.uploadedBy || ""} • ${doc.uploadedAt || ""}</div>
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
@@ -2363,6 +2612,25 @@
       });
     }
 
+    function renderUploadedDocsList(code, containerId, badgeId, isLocked) {
+      const container = document.getElementById(containerId);
+      const badge = badgeId ? document.getElementById(badgeId) : null;
+      if (!container) return;
+
+      const docs = code === "SHARED_ALL"
+        ? (Array.isArray(appState.sharedAllCentersDocs) ? appState.sharedAllCentersDocs : [])
+        : (Array.isArray(appState.records[code]?.uploadedDocs) ? appState.records[code].uploadedDocs : []);
+
+      if (badge) badge.textContent = `${docs.length} / ${MAX_DOCS_PER_BUCKET} फ़ाइल`;
+
+      if (docs.length === 0) {
+        container.innerHTML = `<p class="text-[11px] text-slate-500 italic py-1">अभी कोई पूरा PDF या पूरा इमेज अपलोड नहीं किया गया है।</p>`;
+        return;
+      }
+
+      renderDocsArrayIntoContainer(docs, code, container, isLocked);
+    }
+
     function dataURLtoBlob(dataUrl) {
       const parts = dataUrl.split(",");
       const mime = (parts[0].match(/:(.*?);/) || [])[1] || "application/octet-stream";
@@ -2372,19 +2640,25 @@
       return new Blob([u8], { type: mime });
     }
 
-    function openUploadedDocViewer(code, idx) {
-      const docs = appState.records[code]?.uploadedDocs || [];
+    async function openUploadedDocViewer(code, idx) {
+      const docs = code === "SHARED_ALL"
+        ? (appState.sharedAllCentersDocs || [])
+        : (appState.records[code]?.uploadedDocs || []);
       const doc = docs[idx];
-      if (!doc || !doc.dataUrl) return alert("दस्तावेज़ उपलब्ध नहीं है।");
+      if (!doc) return alert("दस्तावेज़ उपलब्ध नहीं है।");
+
+      const dataUrl = await loadDocDataUrl(doc);
+      if (!dataUrl) return alert("दस्तावेज़ लोड नहीं हो सका। कृपया इंटरनेट जाँचकर पुनः प्रयास करें।");
 
       if (docViewerBlobUrl) {
         try { URL.revokeObjectURL(docViewerBlobUrl); } catch (e) {}
       }
-      const blob = dataURLtoBlob(doc.dataUrl);
+      const blob = dataURLtoBlob(dataUrl);
       docViewerBlobUrl = URL.createObjectURL(blob);
 
+      const sizeLabel = doc.sizeKB >= 1024 ? `${(doc.sizeKB / 1024).toFixed(1)} MB` : `${doc.sizeKB || 0} KB`;
       document.getElementById("dvTitle").textContent = `📎 ${doc.name}`;
-      document.getElementById("dvMeta").textContent = `केंद्र ID: ${code} • ${doc.type === "pdf" ? "PDF फ़ाइल" : "इमेज फ़ोटो"} (${doc.sizeKB || 0} KB) • ${doc.uploadedBy || ""}`;
+      document.getElementById("dvMeta").textContent = `${code === "SHARED_ALL" ? "सभी केंद्र एकजाई" : "केंद्र ID: " + code} • ${doc.type === "pdf" ? "पूरा PDF" : "पूरा इमेज"} (${sizeLabel}) • ${doc.uploadedBy || ""}`;
 
       const dlBtn = document.getElementById("dvDownloadBtn");
       dlBtn.href = docViewerBlobUrl;
@@ -2395,7 +2669,7 @@
         body.innerHTML = `
           <div class="w-full max-w-4xl h-full flex flex-col gap-2">
             <div class="bg-amber-100 text-amber-950 text-[11px] font-bold px-3 py-2 rounded-xl text-center">
-              💡 यदि मोबाइल में नीचे PDF प्रीव्यू न खुले, तो ऊपर <b>"📥 डाउनलोड / खोलें"</b> बटन दबाकर अपने फ़ोन के PDF व्यूअर में खोलें।
+              💡 पूरा PDF देखने या मोबाइल में सेव करने के लिए ऊपर <b>"📥 डाउनलोड / खोलें"</b> बटन दबाएँ।
             </div>
             <iframe src="${docViewerBlobUrl}" class="w-full flex-1 min-h-[70vh] bg-white rounded-xl border border-slate-300"></iframe>
           </div>
@@ -2412,11 +2686,15 @@
       document.getElementById("docViewerModal")?.classList.add("hidden");
     }
 
-    function downloadUploadedDoc(code, idx) {
-      const docs = appState.records[code]?.uploadedDocs || [];
+    async function downloadUploadedDoc(code, idx) {
+      const docs = code === "SHARED_ALL"
+        ? (appState.sharedAllCentersDocs || [])
+        : (appState.records[code]?.uploadedDocs || []);
       const doc = docs[idx];
-      if (!doc || !doc.dataUrl) return;
-      const blob = dataURLtoBlob(doc.dataUrl);
+      if (!doc) return;
+      const dataUrl = await loadDocDataUrl(doc);
+      if (!dataUrl) return alert("फ़ाइल डाउनलोड करने में समस्या हुई।");
+      const blob = dataURLtoBlob(dataUrl);
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -2431,9 +2709,22 @@
         return alert("🔒 Admin द्वारा यह केंद्र लॉक है।");
       }
       if (!confirm("क्या इस अपलोड फ़ाइल को हटाना चाहते हैं?")) return;
+
+      if (code === "SHARED_ALL") {
+        const docs = Array.isArray(appState.sharedAllCentersDocs) ? [...appState.sharedAllCentersDocs] : [];
+        const removed = docs.splice(idx, 1)[0];
+        if (removed?.blobKey) await deleteDocBlobChunked(removed.blobKey);
+        appState.sharedAllCentersDocs = docs;
+        await writeNode("sharedAllCentersDocs", docs);
+        refreshDocsEverywhere("SHARED_ALL", "all");
+        showToast("✅ फ़ाइल हटा दी गई!");
+        return;
+      }
+
       const existing = appState.records[code] || {};
       const docs = Array.isArray(existing.uploadedDocs) ? [...existing.uploadedDocs] : [];
-      docs.splice(idx, 1);
+      const removed = docs.splice(idx, 1)[0];
+      if (removed?.blobKey) await deleteDocBlobChunked(removed.blobKey);
       appState.records[code] = {
         ...existing,
         uploadedDocs: docs,
@@ -2449,12 +2740,29 @@
       if (currentSession?.role === "center" && appState.locks[code]) {
         return alert("🔒 Admin द्वारा यह केंद्र लॉक है।");
       }
+      if (code === "SHARED_ALL") {
+        const docs = Array.isArray(appState.sharedAllCentersDocs) ? appState.sharedAllCentersDocs : [];
+        if (docs.length === 0) return showToast("कोई एकजाई दस्तावेज़ अपलोड नहीं है।");
+        if (!confirm(`क्या सभी केंद्रों हेतु अपलोड किए गए सभी ${docs.length} PDF/इमेज दस्तावेज़ Reset (साफ़) करना चाहते हैं?`)) return;
+        for (const d of docs) {
+          if (d?.blobKey) await deleteDocBlobChunked(d.blobKey);
+        }
+        appState.sharedAllCentersDocs = [];
+        await writeNode("sharedAllCentersDocs", []);
+        refreshDocsEverywhere("SHARED_ALL", context);
+        showToast("🔄 सभी एकजाई दस्तावेज़ Reset हो गए!");
+        return;
+      }
+
       const existing = appState.records[code] || {};
       const docs = Array.isArray(existing.uploadedDocs) ? existing.uploadedDocs : [];
       if (docs.length === 0) {
         return showToast("इस केंद्र में कोई अपलोड दस्तावेज़ नहीं है।");
       }
       if (!confirm(`क्या उपार्जन केंद्र (${code}) के सभी ${docs.length} अपलोड PDF/इमेज दस्तावेज़ Reset (साफ़) करना चाहते हैं?`)) return;
+      for (const d of docs) {
+        if (d?.blobKey) await deleteDocBlobChunked(d.blobKey);
+      }
       appState.records[code] = {
         ...existing,
         uploadedDocs: [],
@@ -2465,7 +2773,7 @@
       showToast("🔄 इस केंद्र के सभी अपलोड दस्तावेज़ Reset हो गए!");
     }
 
-    function getNewSiteTotalCost(r) {
+        function getNewSiteTotalCost(r) {
       if (!r) return 0;
       return (parseFloat(r.newSiteLevelingCost) || 0) + (parseFloat(r.newSiteFencingCost) || 0) + (parseFloat(r.newSiteOtherCost) || 0);
     }
@@ -2964,8 +3272,9 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h4 class="font-extrabold text-xs text-indigo-950">📎 अपलोड दस्तावेज़ (PDF या इमेज फ़ाइलें):</h4>
             <div class="flex gap-1.5">
-              <button type="button" onclick="triggerDocUploadForCode('${code}', 'detail')" class="bg-indigo-700 hover:bg-indigo-800 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">📤 PDF / इमेज जोड़ें</button>
-              <button type="button" onclick="resetCenterDocs('${code}', 'detail')" class="bg-red-100 hover:bg-red-200 text-red-800 text-[11px] font-bold px-2.5 py-1 rounded-lg">🔄 Reset</button>
+              <button type="button" onclick="triggerDocUploadForCode('${code}', 'detail', 'pdf')" class="bg-rose-700 hover:bg-rose-800 text-white text-[11px] font-bold px-2 py-1 rounded-lg">📄 पूरा PDF</button>
+              <button type="button" onclick="triggerDocUploadForCode('${code}', 'detail', 'image')" class="bg-blue-700 hover:bg-blue-800 text-white text-[11px] font-bold px-2 py-1 rounded-lg">🖼️ पूरा इमेज</button>
+              <button type="button" onclick="resetCenterDocs('${code}', 'detail')" class="bg-red-100 hover:bg-red-200 text-red-800 text-[11px] font-bold px-2 py-1 rounded-lg">🔄 Reset</button>
             </div>
           </div>
           <div id="dmDocsList" class="space-y-1.5"></div>
