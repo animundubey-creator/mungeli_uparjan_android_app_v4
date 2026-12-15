@@ -17,6 +17,8 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body {
@@ -91,7 +93,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v29)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v30)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -113,7 +115,7 @@
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
         <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v29)</p>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v30)</p>
       </div>
 
       <!-- 4 Role Tabs -->
@@ -546,7 +548,7 @@
             </button>
             <button type="button" id="centerDocUploadBtn" onclick="triggerDocUpload('center', 'both')"
               class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow">
-              📁 PDF + इमेज दोनों
+              🤖 इमेज/PDF रीड कर ऑटो-फीड
             </button>
             <button type="button" id="centerDocResetBtn" onclick="resetCenterDocs(currentSession.id, 'center')"
               class="bg-red-100 hover:bg-red-200 text-red-800 text-xs font-extrabold px-3 py-2 rounded-xl border border-red-200">
@@ -642,10 +644,10 @@
     <div class="glass-card rounded-2xl p-3.5 shadow border-l-4 border-indigo-600 space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 class="text-xs sm:text-sm font-extrabold text-indigo-950">📎 सभी केंद्रों का पूरा PDF एवं पूरा इमेज अपलोड व एकजाई सूची</h3>
-          <p class="text-[11px] text-slate-600">किसी भी उपार्जन केंद्र या सभी केंद्रों के लिए एक साथ पूरा PDF व पूरा मूल इमेज अपलोड करें — नीचे सभी केंद्रों के दस्तावेज़ एक साथ दिखेंगे</p>
+          <h3 class="text-xs sm:text-sm font-extrabold text-indigo-950" id="monQuickDocTitle">📎 उपार्जन केंद्र पूरा PDF / इमेज अपलोड एवं ऑटो-डेटा फीड</h3>
+          <p class="text-[11px] text-slate-600" id="monQuickDocSub">ब्लॉक/केंद्र का इमेज या PDF अपलोड करते ही सिस्टम जानकारी रीड करके संबंधित उपार्जन केंद्र का डेटा स्वयं फीड कर देगा</p>
         </div>
-        <span id="monQuickDocBadge" class="bg-indigo-100 text-indigo-900 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">सभी केंद्र</span>
+        <span id="monQuickDocBadge" class="bg-indigo-100 text-indigo-900 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">मेरे केंद्र</span>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <input type="text" id="monQuickDocSearch" oninput="renderMonitorQuickDocs()" placeholder="केंद्र नाम या ID खोजें..."
@@ -665,8 +667,8 @@
           🖼️ पूरा इमेज अपलोड
         </button>
         <button type="button" onclick="triggerQuickMonitorDocUpload('both')"
-          class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow">
-          📁 PDF + इमेज दोनों
+          class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow">
+          🤖 इमेज/PDF रीड कर डेटा स्वयं फीड करें
         </button>
         <button type="button" onclick="resetQuickMonitorDocs()"
           class="bg-red-100 hover:bg-red-200 text-red-800 text-xs font-extrabold px-3 py-2 rounded-xl border border-red-200">
@@ -1226,6 +1228,45 @@
 
   <!-- UNIVERSAL PDF / IMAGE UPLOAD INPUT (MOBILE & DESKTOP) -->
   <input type="file" id="universalDocFileInput" accept="application/pdf,image/*,.pdf,.jpg,.jpeg,.png,.webp" multiple class="hidden" onchange="handleUniversalDocFileChange(event)" />
+
+  <!-- AUTO-OCR & AUTO-FEED DATA REVIEW MODAL -->
+  <div id="autoFeedModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="bg-gradient-to-r from-emerald-900 to-teal-900 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 class="text-sm sm:text-base font-extrabold" id="afTitle">🤖 इमेज / PDF रीडर एवं ऑटो-डेटा फीड</h3>
+          <p class="text-[11px] text-emerald-100" id="afSub">दस्तावेज़ से जानकारी पढ़ी जा रही है...</p>
+        </div>
+        <button type="button" onclick="closeAutoFeedModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold text-xs">✕</button>
+      </div>
+
+      <!-- Progress Bar -->
+      <div id="afProgressBox" class="p-5 space-y-3 text-center">
+        <div class="text-3xl animate-bounce">🔍</div>
+        <p class="text-xs sm:text-sm font-extrabold text-slate-800" id="afProgressText">इमेज / PDF से हिंदी व अंग्रेज़ी जानकारी रीड की जा रही है...</p>
+        <div class="w-full max-w-md mx-auto bg-slate-200 rounded-full h-3 overflow-hidden">
+          <div id="afProgressBar" class="bg-emerald-600 h-3 rounded-full transition-all duration-200" style="width: 15%"></div>
+        </div>
+        <p class="text-[11px] text-slate-500">कृपया कुछ सेकंड प्रतीक्षा करें — डेटा पढ़कर संबंधित उपार्जन केंद्र में स्वयं फीड हो जाएगा</p>
+      </div>
+
+      <!-- Extracted & Auto-Fed Results -->
+      <div id="afResultBox" class="hidden flex-1 overflow-y-auto p-4 space-y-3 text-xs">
+        <div id="afStatusBanner" class="p-3 rounded-xl border font-bold"></div>
+        <div id="afCentersContainer" class="space-y-2.5"></div>
+        <details class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+          <summary class="cursor-pointer font-bold text-slate-700 text-[11px]">📄 दस्तावेज़ से पढ़ा गया पूरा टेक्स्ट देखें (OCR Text)</summary>
+          <pre id="afRawText" class="mt-2 whitespace-pre-wrap text-[10.5px] text-slate-700 bg-white p-2.5 rounded-lg border max-h-48 overflow-y-auto font-mono"></pre>
+        </details>
+      </div>
+
+      <div id="afFooter" class="hidden bg-slate-50 border-t px-4 py-2.5 flex flex-wrap items-center justify-end gap-2 shrink-0">
+        <button type="button" onclick="closeAutoFeedModal()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow">
+          ✅ ठीक है (डैशबोर्ड देखें)
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- DOCUMENT (PDF / IMAGE) VIEWER MODAL -->
   <div id="docViewerModal" class="hidden fixed inset-0 z-50 bg-slate-900/90 flex flex-col">
@@ -2159,14 +2200,17 @@
       if (currentSession.role === "admin") {
         document.getElementById("monTitle").textContent = "🛡️ जिला Admin नियंत्रण डैशबोर्ड (मुंगेली)";
         document.getElementById("monSubtitle").textContent = "समस्त 113 उपार्जन केंद्र • 3 अनुभाग • 10 बैंक शाखाएँ";
+        document.getElementById("activeViewHeading").textContent = "सभी उपार्जन केंद्रों की सूची (113 केंद्र)";
       } else if (currentSession.role === "ceo") {
         const cnt = getScopedCenters().length;
         document.getElementById("monTitle").textContent = `🏛️ अनुभाग सहकारिता CEO डैशबोर्ड — ${currentSession.id}`;
-        document.getElementById("monSubtitle").textContent = `अंतर्गत कुल ${cnt} उपार्जन केंद्र (लाइव सिंक)`;
+        document.getElementById("monSubtitle").textContent = `अंतर्गत केवल आपके कुल ${cnt} उपार्जन केंद्र (लाइव सिंक)`;
+        document.getElementById("activeViewHeading").textContent = `🏛️ अनुभाग ${currentSession.id} के उपार्जन केंद्र (${cnt} केंद्र)`;
       } else if (currentSession.role === "shakha") {
         const cnt = getScopedCenters().length;
         document.getElementById("monTitle").textContent = `🏦 बैंक शाखा डैशबोर्ड — ${currentSession.id}`;
-        document.getElementById("monSubtitle").textContent = `शाखा अंतर्गत कुल ${cnt} उपार्जन केंद्र (लाइव सिंक)`;
+        document.getElementById("monSubtitle").textContent = `शाखा अंतर्गत केवल आपके कुल ${cnt} उपार्जन केंद्र (लाइव सिंक)`;
+        document.getElementById("activeViewHeading").textContent = `🏦 शाखा ${currentSession.id} के उपार्जन केंद्र (${cnt} केंद्र)`;
       }
 
       populateMonitorQuickDocSelect();
@@ -2196,7 +2240,8 @@
       const flt = document.getElementById("fltAvail");
       const heading = document.getElementById("activeViewHeading");
       document.getElementById("fltAltStatus").value = "all";
-      if (mode === "all") { flt.value = "all"; heading.textContent = "सभी उपार्जन केंद्रों की सूची"; }
+      const scopePrefix = currentSession.role === "ceo" ? `अनुभाग ${currentSession.id}: ` : currentSession.role === "shakha" ? `शाखा ${currentSession.id}: ` : "";
+      if (mode === "all") { flt.value = "all"; heading.textContent = `${scopePrefix}सभी उपार्जन केंद्रों की सूची`; }
       if (mode === "filled") { flt.value = "filled"; heading.textContent = "प्रविष्टि पूर्ण उपार्जन केंद्रों की सूची"; }
       if (mode === "yes") { flt.value = "हाँ"; heading.textContent = "✅ स्थल उपलब्ध (हाँ) उपार्जन केंद्रों की सूची"; }
       if (mode === "no") { flt.value = "नहीं"; heading.textContent = "❌ स्थल अनुपलब्ध (नहीं) उपार्जन केंद्रों की सूची"; }
@@ -2206,7 +2251,7 @@
       document.getElementById("monSectionList").scrollIntoView({ behavior: "smooth" });
     }
 
-    // ==================== FULL PDF & FULL IMAGE UPLOAD, ALL-CENTERS VIEW & RESET ====================
+    // ==================== FULL PDF & FULL IMAGE UPLOAD, SMART OCR AUTO-FEED & SCOPED VIEW ====================
     let docUploadTarget = { code: null, context: "center", mode: "both" };
     let docViewerBlobUrl = null;
     const MAX_DOCS_PER_BUCKET = 25;
@@ -2295,6 +2340,7 @@
       renderDocsArrayIntoContainer(docs, "SHARED_ALL", listEl, true);
     }
 
+    // STRICTLY POPULATE ONLY LOGGED-IN CEO / SHAKHA / ADMIN OWN CENTERS
     function populateMonitorQuickDocSelect() {
       const sel = document.getElementById("monQuickDocCenterSelect");
       if (!sel) return;
@@ -2302,19 +2348,25 @@
       const scoped = getScopedCenters();
       const sharedCnt = Array.isArray(appState.sharedAllCentersDocs) ? appState.sharedAllCentersDocs.length : 0;
 
-      let totalCenterDocs = 0;
-      MASTER_CENTERS.forEach(c => {
+      let totalScopedDocs = 0;
+      scoped.forEach(c => {
         if (Array.isArray(appState.records[c.code]?.uploadedDocs)) {
-          totalCenterDocs += appState.records[c.code].uploadedDocs.length;
+          totalScopedDocs += appState.records[c.code].uploadedDocs.length;
         }
       });
 
+      const scopeTitle = currentSession?.role === "ceo"
+        ? `अनुभाग ${currentSession.id} के केंद्र`
+        : currentSession?.role === "shakha"
+          ? `शाखा ${currentSession.id} के केंद्र`
+          : "सभी 113 केंद्र";
+
       sel.innerHTML = `
-        <option value="ALL">📋 सभी केंद्रों के अपलोड दस्तावेज़ देखें (कुल ${totalCenterDocs + sharedCnt} फ़ाइलें)</option>
-        <option value="SHARED_ALL">🌐 सभी केंद्रों के लिए एकजाई मुख्य PDF / इमेज (${sharedCnt} फ़ाइल)</option>
+        <option value="ALL">📋 ${scopeTitle} के अपलोड दस्तावेज़ (${scoped.length} केंद्र • ${totalScopedDocs + sharedCnt} फ़ाइलें)</option>
+        <option value="SHARED_ALL">🌐 ब्लॉक / एकजाई मुख्य PDF या इमेज अपलोड (${sharedCnt} फ़ाइल)</option>
       `;
 
-      const scopedCodes = new Set(scoped.map(c => c.code));
+      // ONLY add centers belonging to this CEO / Shakha / Admin (NO other anubhag centers)
       scoped.forEach((c, idx) => {
         const dCnt = Array.isArray(appState.records[c.code]?.uploadedDocs) ? appState.records[c.code].uploadedDocs.length : 0;
         const opt = document.createElement("option");
@@ -2323,22 +2375,11 @@
         sel.appendChild(opt);
       });
 
-      if (scoped.length < MASTER_CENTERS.length) {
-        const sep = document.createElement("option");
-        sep.disabled = true;
-        sep.textContent = "── अन्य अनुभाग / शाखा के उपार्जन केंद्र ──";
-        sel.appendChild(sep);
-        MASTER_CENTERS.filter(c => !scopedCodes.has(c.code)).forEach(c => {
-          const dCnt = Array.isArray(appState.records[c.code]?.uploadedDocs) ? appState.records[c.code].uploadedDocs.length : 0;
-          const opt = document.createElement("option");
-          opt.value = c.code;
-          opt.textContent = `${c.sr}. ${c.kendraName} (${c.code}) — ${c.anubhag}${dCnt > 0 ? ` [📎 ${dCnt} फ़ाइल]` : ""}`;
-          sel.appendChild(opt);
-        });
+      if ([...sel.options].some(o => o.value === prev)) {
+        sel.value = prev;
+      } else {
+        sel.value = "ALL";
       }
-
-      sel.value = prev;
-      if (!sel.value) sel.value = "ALL";
       renderMonitorQuickDocs();
     }
 
@@ -2350,12 +2391,13 @@
 
       const target = sel.value || "ALL";
       const q = (document.getElementById("monQuickDocSearch")?.value || "").trim().toLowerCase();
+      const scoped = getScopedCenters();
 
       if (target === "SHARED_ALL") {
         const docs = Array.isArray(appState.sharedAllCentersDocs) ? appState.sharedAllCentersDocs : [];
-        if (badge) badge.textContent = `सभी केंद्र एकजाई: ${docs.length} / ${MAX_DOCS_PER_BUCKET}`;
+        if (badge) badge.textContent = `एकजाई फ़ाइलें: ${docs.length} / ${MAX_DOCS_PER_BUCKET}`;
         if (docs.length === 0) {
-          listEl.innerHTML = `<p class="text-[11px] text-slate-500 italic py-1">अभी सभी केंद्रों हेतु कोई एकजाई PDF या इमेज अपलोड नहीं की गई है। ऊपर बटन से अपलोड करें।</p>`;
+          listEl.innerHTML = `<p class="text-[11px] text-slate-500 italic py-1">अभी कोई एकजाई / ब्लॉक PDF या इमेज अपलोड नहीं की गई है। ऊपर बटन से अपलोड करें — डेटा स्वयं रीड होकर फीड होगा।</p>`;
           return;
         }
         renderDocsArrayIntoContainer(docs, "SHARED_ALL", listEl, false);
@@ -2363,19 +2405,20 @@
       }
 
       if (target === "ALL") {
+        // Consolidated view of ONLY this CEO / Shakha / Admin scoped centers + Shared Docs
         const combined = [];
         const sharedDocs = Array.isArray(appState.sharedAllCentersDocs) ? appState.sharedAllCentersDocs : [];
         sharedDocs.forEach((doc, idx) => {
           combined.push({
             code: "SHARED_ALL",
             idx,
-            centerLabel: "🌐 सभी केंद्रों हेतु एकजाई (जिला मुंगेली)",
-            subLabel: "समस्त 113 उपार्जन केंद्र",
+            centerLabel: "🌐 ब्लॉक / जिला एकजाई दस्तावेज़",
+            subLabel: currentSession?.role === "ceo" ? `अनुभाग: ${currentSession.id}` : "एकजाई रिपोर्ट",
             doc
           });
         });
 
-        MASTER_CENTERS.forEach(c => {
+        scoped.forEach(c => {
           const docs = Array.isArray(appState.records[c.code]?.uploadedDocs) ? appState.records[c.code].uploadedDocs : [];
           docs.forEach((doc, idx) => {
             combined.push({
@@ -2394,9 +2437,9 @@
             )
           : combined;
 
-        if (badge) badge.textContent = `सभी केंद्र कुल: ${filtered.length} फ़ाइल`;
+        if (badge) badge.textContent = `${scoped.length} केंद्र • कुल ${filtered.length} फ़ाइल`;
         if (filtered.length === 0) {
-          listEl.innerHTML = `<p class="text-[11px] text-slate-500 italic py-1">अभी किसी भी उपार्जन केंद्र में PDF या इमेज अपलोड नहीं है। ऊपर सूची से केंद्र (या "सभी केंद्रों के लिए एकजाई") चुनकर अपलोड करें।</p>`;
+          listEl.innerHTML = `<p class="text-[11px] text-slate-500 italic py-1">अभी आपके उपार्जन केंद्रों में कोई PDF या इमेज अपलोड नहीं है। ऊपर सूची से केंद्र (या "ब्लॉक / एकजाई") चुनकर इमेज/PDF अपलोड करें — डेटा स्वयं रीड होकर फीड हो जाएगा।</p>`;
           return;
         }
 
@@ -2418,6 +2461,7 @@
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="reparseUploadedDoc('${item.code}', ${item.idx})" class="bg-amber-500 hover:bg-amber-600 text-green-950 text-[11px] font-extrabold px-2 py-1 rounded-lg" title="इस फ़ाइल को रीड कर डेटा स्वयं फीड करें">🤖 ऑटो-फीड</button>
               <button type="button" onclick="openUploadedDocViewer('${item.code}', ${item.idx})" class="bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">👁️ देखें</button>
               <button type="button" onclick="downloadUploadedDoc('${item.code}', ${item.idx})" class="bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold px-2 py-1 rounded-lg">📥</button>
               <button type="button" onclick="deleteSingleUploadedDoc('${item.code}', ${item.idx})" class="bg-red-100 hover:bg-red-200 text-red-700 text-[11px] font-bold px-2 py-1 rounded-lg" title="हटाएँ">✕</button>
@@ -2434,11 +2478,10 @@
     function triggerQuickMonitorDocUpload(mode = "both") {
       const selVal = document.getElementById("monQuickDocCenterSelect")?.value;
       if (!selVal || selVal === "ALL") {
-        if (confirm("आपने कोई एक केंद्र नहीं चुना है — क्या आप यह पूरा PDF / पूरा इमेज सभी 113 केंद्रों (एकजाई) के लिए अपलोड करना चाहते हैं?\n\n(किसी एक केंद्र के लिए अपलोड करने हेतु 'Cancel' दबाकर ऊपर सूची से केंद्र चुनें)")) {
-          document.getElementById("monQuickDocCenterSelect").value = "SHARED_ALL";
-          renderMonitorQuickDocs();
-          triggerDocUploadForCode("SHARED_ALL", "quick", mode);
-        }
+        // Upload as block/shared sheet & auto-read every matching center row inside it
+        document.getElementById("monQuickDocCenterSelect").value = "SHARED_ALL";
+        renderMonitorQuickDocs();
+        triggerDocUploadForCode("SHARED_ALL", "quick", mode);
         return;
       }
       triggerDocUploadForCode(selVal, "quick", mode);
@@ -2447,7 +2490,7 @@
     function resetQuickMonitorDocs() {
       const selVal = document.getElementById("monQuickDocCenterSelect")?.value;
       if (!selVal || selVal === "ALL") {
-        return alert("कृपया पहले ऊपर ड्रॉपडाउन से वह उपार्जन केंद्र (या 'सभी केंद्रों के लिए एकजाई') चुनें जिसके दस्तावेज़ Reset करने हैं।");
+        return alert("कृपया पहले ऊपर ड्रॉपडाउन से वह उपार्जन केंद्र (या 'ब्लॉक / एकजाई') चुनें जिसके दस्तावेज़ Reset करने हैं।");
       }
       resetCenterDocs(selVal, "quick");
     }
@@ -2507,6 +2550,8 @@
       showToast("⏳ पूरा PDF / पूरा इमेज अपलोड हो रहा है...");
 
       let addedCount = 0;
+      const uploadedItemsForOcr = [];
+
       for (const file of toProcess) {
         const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
         const isImg = file.type.startsWith("image/") || /\.(jpg|jpeg|png|webp|gif|bmp)$/i.test(file.name);
@@ -2536,7 +2581,7 @@
 
           await saveDocBlobChunked(blobKey, fullDataUrl, file.name);
 
-          currentDocs.push({
+          const docObj = {
             id: docId,
             blobKey,
             name: file.name,
@@ -2546,7 +2591,9 @@
             isFullQuality: true,
             uploadedBy: getCurrentActorLabel(),
             uploadedAt: new Date().toLocaleString("hi-IN")
-          });
+          };
+          currentDocs.push(docObj);
+          uploadedItemsForOcr.push({ docObj, dataUrl: fullDataUrl });
           addedCount++;
         } catch (err) {
           alert(`फ़ाइल "${file.name}" अपलोड करने में समस्या हुई: ` + (err?.message || ""));
@@ -2566,11 +2613,526 @@
           await writeNode(`records/${code}`, appState.records[code]);
         }
         refreshDocsEverywhere(code, context);
-        showToast(isSharedAll
-          ? `✅ ${addedCount} पूरा दस्तावेज़ सभी 113 केंद्रों में सिंक हो गया!`
-          : `✅ ${addedCount} पूरा दस्तावेज़ (${code}) में सुरक्षित व सिंक हो गया!`
-        );
+
+        // Automatically read uploaded Image/PDF and auto-feed extracted data
+        if (uploadedItemsForOcr.length > 0) {
+          await runAutoReadAndFeedPipeline(uploadedItemsForOcr, isSharedAll ? null : code);
+        }
       }
+    }
+
+    async function reparseUploadedDoc(code, idx) {
+      const docs = code === "SHARED_ALL"
+        ? (appState.sharedAllCentersDocs || [])
+        : (appState.records[code]?.uploadedDocs || []);
+      const doc = docs[idx];
+      if (!doc) return alert("दस्तावेज़ उपलब्ध नहीं है।");
+      const dataUrl = await loadDocDataUrl(doc);
+      if (!dataUrl) return alert("दस्तावेज़ लोड नहीं हो सका।");
+      await runAutoReadAndFeedPipeline([{ docObj: doc, dataUrl }], code === "SHARED_ALL" ? null : code);
+    }
+
+    // ==================== SMART OCR (TESSERACT HIN+ENG) & PDF TEXT EXTRACTOR ====================
+    function normalizeDevanagariDigits(str) {
+      if (!str) return "";
+      const devMap = { "०": "0", "१": "1", "२": "2", "३": "3", "४": "4", "५": "5", "६": "6", "७": "7", "८": "8", "९": "9" };
+      return String(str).replace(/[०-९]/g, ch => devMap[ch] || ch);
+    }
+
+    function normalizeHindiName(str) {
+      return normalizeDevanagariDigits(str || "")
+        .toLowerCase()
+        .replace(/[\u093C\u200C\u200D]/g, "")
+        .replace(/[ॉऑ]/g, "ा")
+        .replace(/[ड़ढ़]/g, "ड")
+        .replace(/ढ़/g, "ढ")
+        .replace(/[ँं]/g, "ं")
+        .replace(/[\s\-\/\(\)\.\,_0-9]+/g, "");
+    }
+
+    async function ensureOcrLibs() {
+      if (typeof window.Tesseract === "undefined") {
+        try {
+          await loadExternalScriptOnce("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");
+        } catch (e) {}
+      }
+      if (typeof window.pdfjsLib === "undefined") {
+        try {
+          await loadExternalScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
+        } catch (e) {}
+      }
+      if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      }
+    }
+
+    async function extractTextFromImageDataUrl(dataUrl, onProgress) {
+      await ensureOcrLibs();
+      if (typeof window.Tesseract === "undefined") {
+        throw new Error("OCR लाइब्रेरी लोड नहीं हुई। कृपया इंटरनेट कनेक्शन जाँचें।");
+      }
+      const upscaledUrl = await new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const minW = 1600;
+          const scale = img.width < minW ? Math.min(2.2, minW / (img.width || minW)) : 1;
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round((img.width || 1200) * scale);
+          canvas.height = Math.round((img.height || 900) * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/png"));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+
+      const worker = await window.Tesseract.createWorker("hin+eng", 1, {
+        logger: (m) => {
+          if (m && typeof m.progress === "number" && typeof onProgress === "function") {
+            onProgress(Math.round(m.progress * 100), m.status || "");
+          }
+        }
+      });
+      const ret = await worker.recognize(upscaledUrl);
+      await worker.terminate();
+      return ret?.data?.text || "";
+    }
+
+    async function extractTextFromPdfDataUrl(dataUrl, onProgress) {
+      await ensureOcrLibs();
+      if (typeof window.pdfjsLib === "undefined") {
+        throw new Error("PDF रीडर लाइब्रेरी लोड नहीं हुई। कृपया इंटरनेट जाँचें।");
+      }
+      const blob = dataURLtoBlob(dataUrl);
+      const arrayBuf = await blob.arrayBuffer();
+      const pdf = await window.pdfjsLib.getDocument({ data: arrayBuf }).promise;
+      let combinedText = "";
+
+      for (let p = 1; p <= pdf.numPages; p++) {
+        if (typeof onProgress === "function") {
+          onProgress(Math.round(((p - 1) / pdf.numPages) * 100), `PDF पेज ${p}/${pdf.numPages}`);
+        }
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        const linesByY = {};
+        for (const item of content.items) {
+          const y = Math.round((item.transform?.[5] || 0) / 6) * 6;
+          if (!linesByY[y]) linesByY[y] = [];
+          linesByY[y].push({ x: item.transform?.[4] || 0, str: item.str });
+        }
+        const sortedYs = Object.keys(linesByY).map(Number).sort((a, b) => b - a);
+        let pageText = sortedYs.map(y =>
+          linesByY[y].sort((a, b) => a.x - b.x).map(i => i.str).join(" ")
+        ).join("\n");
+
+        if (pageText.replace(/\s+/g, "").length < 30 && typeof window.Tesseract !== "undefined") {
+          const viewport = page.getViewport({ scale: 2.0 });
+          const canvas = document.createElement("canvas");
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+          const imgData = canvas.toDataURL("image/png");
+          pageText = await extractTextFromImageDataUrl(imgData, (pct) => {
+            if (typeof onProgress === "function") {
+              onProgress(Math.round(((p - 1 + pct / 100) / pdf.numPages) * 100), `स्कैन PDF पेज ${p}/${pdf.numPages}`);
+            }
+          });
+        }
+        combinedText += `\n--- पेज ${p} ---\n` + pageText;
+      }
+      return combinedText;
+    }
+
+    function extractNumbersFromLine(line) {
+      const norm = normalizeDevanagariDigits(line).replace(/(\d),(\d)/g, "$1$2");
+      const matches = norm.match(/-?\d+(?:\.\d+)?/g) || [];
+      return matches.map(m => parseFloat(m)).filter(n => !isNaN(n));
+    }
+
+    function parseLabeledFieldsFromText(text, centerObj) {
+      const norm = normalizeDevanagariDigits(text).replace(/(\d),(\d)/g, "$1$2");
+      const extracted = {};
+
+      const grabNum = (patterns) => {
+        for (const pat of patterns) {
+          const m = norm.match(pat);
+          if (m && m[1] !== undefined) {
+            const val = parseFloat(m[1]);
+            if (!isNaN(val)) return val;
+          }
+        }
+        return null;
+      };
+
+      const farmers = grabNum([
+        /(?:कुल\s*)?(?:पंजीकृत\s*)?किसान[^\d\n]{0,25}(\d+)/i,
+        /farmers[^\d\n]{0,20}(\d+)/i
+      ]);
+      if (farmers !== null && farmers > 0 && farmers < 20000) extracted.farmers = Math.round(farmers);
+
+      const rakba = grabNum([
+        /(?:कुल\s*)?रकबा[^\d\n]{0,25}(\d+(?:\.\d+)?)/i,
+        /rakba[^\d\n]{0,20}(\d+(?:\.\d+)?)/i
+      ]);
+      if (rakba !== null && rakba > 0 && rakba < 50000) extracted.rakba = rakba;
+
+      const r100 = grabNum([
+        /100\s*%[^\d\n]{0,35}(\d+(?:\.\d+)?)/i,
+        /कुल\s*खरीदी\s*मात्रा[^\d\n]{0,30}(\d+(?:\.\d+)?)/i
+      ]);
+      if (r100 !== null && r100 > 0) extracted.rakba100 = r100;
+
+      const r85 = grabNum([
+        /85\s*%[^\d\n]{0,35}(\d+(?:\.\d+)?)/i
+      ]);
+      if (r85 !== null && r85 > 0) extracted.rakba85 = r85;
+
+      const buf = grabNum([
+        /बफर\s*(?:लिमिट)?[^\d\n]{0,25}(\d+(?:\.\d+)?)/i,
+        /buffer[^\d\n]{0,20}(\d+(?:\.\d+)?)/i
+      ]);
+      if (buf !== null && buf >= 0) extracted.bufferLimit = buf;
+
+      const lastYr = grabNum([
+        /पिछले\s*(?:वर्ष|साल)[^\d\n]{0,30}(\d+(?:\.\d+)?)/i,
+        /last\s*year[^\d\n]{0,25}(\d+(?:\.\d+)?)/i
+      ]);
+      if (lastYr !== null && lastYr >= 0) extracted.lastYearPurchase = lastYr;
+
+      const exp = grabNum([
+        /(?:संभावित|अनुमानित)\s*खरीदी[^\d\n]{0,30}(\d+(?:\.\d+)?)/i,
+        /expected[^\d\n]{0,25}(\d+(?:\.\d+)?)/i
+      ]);
+      if (exp !== null && exp >= 0) extracted.expectedPurchase = exp;
+
+      const cur = grabNum([
+        /अब\s*तक[^\d\n]{0,30}(\d+(?:\.\d+)?)/i,
+        /वर्तमान\s*खरीदी[^\d\n]{0,25}(\d+(?:\.\d+)?)/i
+      ]);
+      if (cur !== null && cur >= 0) extracted.currentPurchase = cur;
+
+      const cap = grabNum([
+        /(?:उपलब्ध\s*जगह\s*में\s*)?भंडारण\s*क्षमता[^\d\n]{0,30}(\d+(?:\.\d+)?)/i,
+        /उपलब्ध\s*(?:भंडारण\s*)?क्षमता[^\d\n]{0,25}(\d+(?:\.\d+)?)/i,
+        /available\s*capacity[^\d\n]{0,25}(\d+(?:\.\d+)?)/i
+      ]);
+      if (cap !== null && cap >= 0) extracted.availableCapacity = cap;
+
+      const siteMatch = norm.match(/(?:स्थल|जगह)\s*(?:की\s*)?उपलब्धता[^\n]{0,35}(हाँ|हा|नहीं|नही|yes|no)/i);
+      if (siteMatch) {
+        const w = siteMatch[1].toLowerCase();
+        extracted.siteAvailable = (w.startsWith("हा") || w === "yes") ? "हाँ" : "नहीं";
+      }
+
+      const altStMatch = norm.match(/अन्य\s*स्थल[^\n]{0,30}(पूर्ण|अपूर्ण)/i);
+      if (altStMatch) extracted.altStatus = altStMatch[1];
+
+      const altArrMatch = norm.match(/वैकल्पिक\s*(?:स्थल\s*)?(?:व्यवस्था|विवरण)?\s*[:\-]\s*([^\n]{2,120})/i);
+      if (altArrMatch && altArrMatch[1].trim() !== "-") extracted.altArrangement = altArrMatch[1].trim();
+
+      const lvl = grabNum([/समतलीकरण[^\d\n]{0,25}(\d+(?:\.\d+)?)/i]);
+      if (lvl !== null) extracted.newSiteLevelingCost = lvl;
+
+      const fnc = grabNum([/(?:फेंसिंग|फेसिंग|fencing)[^\d\n]{0,25}(\d+(?:\.\d+)?)/i]);
+      if (fnc !== null) extracted.newSiteFencingCost = fnc;
+
+      const othCost = grabNum([/अन्य\s*व्यवस्था\s*(?:लागत|राशि)?[^\d\n]{0,25}(\d+(?:\.\d+)?)/i]);
+      if (othCost !== null) extracted.newSiteOtherCost = othCost;
+
+      const othDescMatch = norm.match(/अन्य\s*व्यवस्था\s*(?:का\s*)?विवरण\s*[:\-]\s*([^\n]{2,120})/i);
+      if (othDescMatch && othDescMatch[1].trim() !== "-") extracted.newSiteOtherDesc = othDescMatch[1].trim();
+
+      const tPrev = grabNum([/पूर्व\s*(?:वर्ष\s*(?:के\s*)?)?त्रिपाल[^\d\n]{0,20}(\d+)/i]);
+      if (tPrev !== null) extracted.tripalPrev = Math.round(tPrev);
+
+      const tBgt = grabNum([/(?:वर्तमान\s*(?:में\s*)?)?खरीदी\s*(?:गई\s*)?त्रिपाल[^\d\n]{0,20}(\d+)/i]);
+      if (tBgt !== null) extracted.tripalBought = Math.round(tBgt);
+
+      const tNeed = grabNum([/अतिरिक्त\s*आवश्यकता[^\d\n]{0,20}(\d+)/i, /आवश्यक\s*त्रिपाल[^\d\n]{0,20}(\d+)/i]);
+      if (tNeed !== null) extracted.tripalNeed = Math.round(tNeed);
+
+      const remMatch = norm.match(/(?:रिमार्क|विशेष\s*टिप्पणी|remark)\s*[:\-]\s*([^\n]{2,140})/i);
+      if (remMatch && remMatch[1].trim() !== "-") extracted.remark = remMatch[1].trim();
+
+      return extracted;
+    }
+
+    function parseMultiCenterTableFromText(text, candidateCenters) {
+      const normText = normalizeDevanagariDigits(text);
+      const lines = normText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const resultsMap = {};
+
+      const enriched = candidateCenters.map(c => ({
+        center: c,
+        normKendra: normalizeHindiName(c.kendraName),
+        normSamiti: normalizeHindiName(c.samitiName)
+      }));
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const nextLine = lines[i + 1] || "";
+        const combinedLine = `${line} ${nextLine}`;
+        const normLine = normalizeHindiName(line);
+
+        if (normLine.includes("कुलयोग") || normLine.startsWith("योग")) continue;
+
+        let matchedCenter = null;
+
+        // 1. Match by 8-digit center code first
+        const codeMatch = line.match(/\b((?:400|630)\d{5})\b/);
+        if (codeMatch) {
+          matchedCenter = candidateCenters.find(c => c.code === codeMatch[1]) || null;
+        }
+
+        // 2. Otherwise match by Hindi Kendra Name
+        if (!matchedCenter && normLine.length >= 3) {
+          for (const item of enriched) {
+            if (item.normKendra.length >= 3 && normLine.includes(item.normKendra)) {
+              matchedCenter = item.center;
+              break;
+            }
+          }
+        }
+
+        if (!matchedCenter) continue;
+
+        const nextHasCenter = /\b(?:400|630)\d{5}\b/.test(nextLine) ||
+          enriched.some(it => it.normKendra.length >= 3 && normalizeHindiName(nextLine).includes(it.normKendra));
+        const rowSource = nextHasCenter ? line : combinedLine;
+
+        const rawNums = extractNumbersFromLine(rowSource);
+        const dataNums = rawNums.filter((n, idx) => {
+          if (idx === 0 && Number.isInteger(n) && n >= 1 && n <= 120) return false;
+          const s = String(Math.trunc(n));
+          if (s.length === 8 && (s.startsWith("400") || s.startsWith("630"))) return false;
+          if (s.length === 6 && (s.startsWith("400") || s.startsWith("630"))) return false;
+          return true;
+        });
+
+        const patch = {};
+
+        if (dataNums.length >= 4) {
+          let ptr = 0;
+          if (Number.isInteger(dataNums[ptr]) && dataNums[ptr] >= 20 && dataNums[ptr] <= 10000) {
+            patch.farmers = dataNums[ptr++];
+          }
+          if (ptr < dataNums.length && dataNums[ptr] > 10 && dataNums[ptr] < 10000) {
+            patch.rakba = dataNums[ptr++];
+          }
+          if (ptr < dataNums.length && dataNums[ptr] >= 1000) {
+            patch.rakba100 = dataNums[ptr++];
+          }
+          if (ptr < dataNums.length && dataNums[ptr] >= 1000) {
+            patch.rakba85 = dataNums[ptr++];
+          }
+          if (ptr < dataNums.length && dataNums[ptr] >= 1000 && dataNums[ptr] <= 25000) {
+            patch.bufferLimit = dataNums[ptr++];
+          }
+          if (ptr < dataNums.length && dataNums[ptr] >= 0) {
+            patch.lastYearPurchase = dataNums[ptr++];
+          }
+          if (ptr < dataNums.length && dataNums[ptr] >= 500) {
+            patch.expectedPurchase = dataNums[ptr++];
+          }
+          if (ptr < dataNums.length && dataNums[ptr] >= 500) {
+            patch.availableCapacity = dataNums[ptr++];
+          }
+        } else if (dataNums.length >= 1) {
+          const bigNums = dataNums.filter(n => n >= 500);
+          if (bigNums.length === 1) {
+            patch.availableCapacity = bigNums[0];
+          } else if (bigNums.length >= 2) {
+            patch.expectedPurchase = bigNums[0];
+            patch.availableCapacity = bigNums[1];
+          }
+        }
+
+        if (/(?:^|\s)(हाँ|हा|yes)(?:\s|$)/i.test(rowSource)) {
+          patch.siteAvailable = "हाँ";
+        } else if (/(?:^|\s)(नहीं|नही|no)(?:\s|$)/i.test(rowSource)) {
+          patch.siteAvailable = "नहीं";
+        }
+        if (/अपूर्ण/.test(rowSource)) patch.altStatus = "अपूर्ण";
+        else if (/पूर्ण/.test(rowSource)) patch.altStatus = "पूर्ण";
+
+        const remTail = rowSource.match(/(?:रिमार्क|टिप्पणी)\s*[:\-]?\s*([^\n]{2,100})/i);
+        if (remTail) patch.remark = remTail[1].trim();
+
+        if (Object.keys(patch).length > 0) {
+          resultsMap[matchedCenter.code] = {
+            center: matchedCenter,
+            fields: { ...(resultsMap[matchedCenter.code]?.fields || {}), ...patch }
+          };
+        }
+      }
+
+      return Object.values(resultsMap);
+    }
+
+    async function runAutoReadAndFeedPipeline(items, targetSingleCode = null) {
+      const modal = document.getElementById("autoFeedModal");
+      const progBox = document.getElementById("afProgressBox");
+      const resBox = document.getElementById("afResultBox");
+      const foot = document.getElementById("afFooter");
+      const bar = document.getElementById("afProgressBar");
+      const progTxt = document.getElementById("afProgressText");
+
+      document.getElementById("afTitle").textContent = "🤖 इमेज / PDF रीडर एवं ऑटो-डेटा फीड";
+      document.getElementById("afSub").textContent = `${items.length} फ़ाइल से जानकारी पढ़ी जा रही है...`;
+      progBox.classList.remove("hidden");
+      resBox.classList.add("hidden");
+      foot.classList.add("hidden");
+      bar.style.width = "10%";
+      progTxt.textContent = "OCR इंजन तैयार किया जा रहा है...";
+      modal.classList.remove("hidden");
+
+      const candidateCenters = targetSingleCode
+        ? MASTER_CENTERS.filter(c => c.code === targetSingleCode)
+        : getScopedCenters();
+
+      let allExtractedText = "";
+      const fedSummary = [];
+
+      try {
+        for (let idx = 0; idx < items.length; idx++) {
+          const { docObj, dataUrl } = items[idx];
+          progTxt.textContent = `फ़ाइल ${idx + 1}/${items.length} ("${docObj.name}") पढ़ी जा रही है...`;
+
+          const text = docObj.type === "pdf"
+            ? await extractTextFromPdfDataUrl(dataUrl, (pct) => {
+                bar.style.width = `${Math.max(12, pct)}%`;
+                progTxt.textContent = `📄 "${docObj.name}" पढ़ा जा रहा है (${pct}%)...`;
+              })
+            : await extractTextFromImageDataUrl(dataUrl, (pct) => {
+                bar.style.width = `${Math.max(12, pct)}%`;
+                progTxt.textContent = `🖼️ "${docObj.name}" OCR रीडिंग (${pct}%)...`;
+              });
+
+          allExtractedText += `\n=== ${docObj.name} ===\n` + text;
+
+          // Try multi-center block table parsing first (e.g. Pathariya block sheet)
+          let matches = parseMultiCenterTableFromText(text, candidateCenters);
+
+          // If single center was targeted and table parser returned nothing, parse labeled key-value fields
+          if (matches.length === 0 && targetSingleCode && candidateCenters.length === 1) {
+            const c = candidateCenters[0];
+            const labeled = parseLabeledFieldsFromText(text, c);
+            if (Object.keys(labeled).length > 0) {
+              matches = [{ center: c, fields: labeled }];
+            }
+          }
+
+          // Auto-feed every matched center record into appState & Firebase
+          for (const m of matches) {
+            const c = m.center;
+            if (currentSession?.role === "center" && appState.locks[c.code]) continue;
+
+            const existing = appState.records[c.code] || {};
+            const eff = getEffectiveRecord(c);
+            const merged = { ...existing, ...m.fields };
+
+            const r100 = parseFloat(merged.rakba100 !== undefined ? merged.rakba100 : eff.rakba100) || 0;
+            const r85 = parseFloat(merged.rakba85 !== undefined ? merged.rakba85 : eff.rakba85) || 0;
+            const cap = parseFloat(merged.availableCapacity !== undefined ? merged.availableCapacity : eff.availableCapacity) || 0;
+            merged.extraNeed100 = Number((r100 - cap).toFixed(2));
+            merged.extraNeed85 = Number((r85 - cap).toFixed(2));
+
+            if (merged.newSiteLevelingCost !== undefined || merged.newSiteFencingCost !== undefined || merged.newSiteOtherCost !== undefined) {
+              merged.newSiteTotalCost = (parseFloat(merged.newSiteLevelingCost) || 0) +
+                (parseFloat(merged.newSiteFencingCost) || 0) +
+                (parseFloat(merged.newSiteOtherCost) || 0);
+            }
+            if (merged.tripalPrev !== undefined || merged.tripalBought !== undefined || merged.tripalNeed !== undefined) {
+              merged.tripalTotal = (parseInt(merged.tripalPrev) || 0) +
+                (parseInt(merged.tripalBought) || 0) +
+                (parseInt(merged.tripalNeed) || 0);
+            }
+
+            merged.autoFedFrom = `${docObj.name} (${new Date().toLocaleString("hi-IN")})`;
+            merged.updatedAt = new Date().toLocaleString("hi-IN");
+
+            appState.records[c.code] = merged;
+            await writeNode(`records/${c.code}`, merged);
+            fedSummary.push({ center: c, fields: m.fields, merged });
+          }
+        }
+
+        if (currentSession?.role === "center") {
+          loadCenterDashboard(currentSession.id);
+        } else {
+          renderMonitorAll();
+        }
+
+        progBox.classList.add("hidden");
+        resBox.classList.remove("hidden");
+        foot.classList.remove("hidden");
+        document.getElementById("afRawText").textContent = allExtractedText.trim() || "(कोई टेक्स्ट नहीं मिला)";
+
+        const banner = document.getElementById("afStatusBanner");
+        const container = document.getElementById("afCentersContainer");
+        container.innerHTML = "";
+
+        if (fedSummary.length > 0) {
+          banner.className = "p-3 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-950 font-extrabold";
+          banner.textContent = `✅ सफलता! दस्तावेज़ से ${fedSummary.length} उपार्जन केंद्रों की जानकारी रीड करके डेटा स्वयं फीड एवं सिंक कर दिया गया है:`;
+
+          const fieldLabels = {
+            farmers: "कुल किसान",
+            rakba: "कुल रकबा (हे.)",
+            rakba100: "100% खरीदी (क्विं.)",
+            rakba85: "85% खरीदी (क्विं.)",
+            bufferLimit: "बफर लिमिट",
+            lastYearPurchase: "पिछले वर्ष खरीदी",
+            expectedPurchase: "संभावित खरीदी",
+            currentPurchase: "अब तक खरीदी",
+            availableCapacity: "उपलब्ध भंडारण क्षमता",
+            siteAvailable: "स्थल उपलब्धता",
+            altStatus: "अन्य स्थल स्थिति",
+            altArrangement: "वैकल्पिक व्यवस्था",
+            newSiteLevelingCost: "समतलीकरण लागत (₹)",
+            newSiteFencingCost: "फेंसिंग लागत (₹)",
+            newSiteOtherCost: "अन्य व्यवस्था लागत (₹)",
+            newSiteOtherDesc: "अन्य व्यवस्था विवरण",
+            tripalPrev: "पूर्व त्रिपाल",
+            tripalBought: "खरीदी त्रिपाल",
+            tripalNeed: "आवश्यक त्रिपाल",
+            remark: "रिमार्क"
+          };
+
+          fedSummary.forEach((item, idx) => {
+            const tags = Object.entries(item.fields).map(([k, v]) =>
+              `<span class="inline-block bg-white border border-emerald-200 rounded-lg px-2 py-0.5 text-[11px] font-bold text-slate-800 mr-1 mb-1">${fieldLabels[k] || k}: <b class="text-emerald-800">${v}</b></span>`
+            ).join("");
+
+            const card = document.createElement("div");
+            card.className = "bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5";
+            card.innerHTML = `
+              <div class="font-extrabold text-emerald-950 text-xs">${idx + 1}. ${item.center.kendra} (${item.center.anubhag} • शाखा: ${item.center.shakha})</div>
+              <div>${tags}</div>
+            `;
+            container.appendChild(card);
+          });
+          showToast(`✅ ${fedSummary.length} केंद्रों का डेटा स्वतः फीड व सिंक हो गया!`);
+        } else {
+          banner.className = "p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 font-bold";
+          banner.innerHTML = `⚠️ फ़ाइल सुरक्षित अपलोड हो गई है, लेकिन इस इमेज/PDF में आपके अनुभाग (${currentSession?.id || ""}) के केंद्रों के स्पष्ट आंकड़े स्वतः पहचान में नहीं आए। नीचे "पढ़ा गया पूरा टेक्स्ट" जाँचें या "✏️ प्रविष्टि" बटन से सीधे भरें।`;
+        }
+      } catch (err) {
+        progBox.classList.add("hidden");
+        resBox.classList.remove("hidden");
+        foot.classList.remove("hidden");
+        document.getElementById("afRawText").textContent = allExtractedText.trim() || String(err?.message || err);
+        const banner = document.getElementById("afStatusBanner");
+        banner.className = "p-3 rounded-xl border border-red-300 bg-red-50 text-red-900 font-bold";
+        banner.textContent = `⚠️ फ़ाइल अपलोड हो गई है, किंतु ऑटो-रीडिंग में त्रुटि आई: ${err?.message || err}`;
+      }
+    }
+
+    function closeAutoFeedModal() {
+      document.getElementById("autoFeedModal")?.classList.add("hidden");
     }
 
     function refreshDocsEverywhere(code, context) {
@@ -2609,6 +3171,7 @@
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
+            ${!isLocked ? `<button type="button" onclick="reparseUploadedDoc('${code}', ${idx})" class="bg-amber-500 hover:bg-amber-600 text-green-950 text-[11px] font-extrabold px-2 py-1 rounded-lg" title="रीड कर डेटा स्वयं फीड करें">🤖 ऑटो-फीड</button>` : ""}
             <button type="button" onclick="openUploadedDocViewer('${code}', ${idx})" class="bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">👁️ देखें</button>
             <button type="button" onclick="downloadUploadedDoc('${code}', ${idx})" class="bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold px-2 py-1 rounded-lg">📥</button>
             ${!isLocked ? `<button type="button" onclick="deleteSingleUploadedDoc('${code}', ${idx})" class="bg-red-100 hover:bg-red-200 text-red-700 text-[11px] font-bold px-2 py-1 rounded-lg" title="हटाएँ">✕</button>` : ""}
@@ -2664,7 +3227,7 @@
 
       const sizeLabel = doc.sizeKB >= 1024 ? `${(doc.sizeKB / 1024).toFixed(1)} MB` : `${doc.sizeKB || 0} KB`;
       document.getElementById("dvTitle").textContent = `📎 ${doc.name}`;
-      document.getElementById("dvMeta").textContent = `${code === "SHARED_ALL" ? "सभी केंद्र एकजाई" : "केंद्र ID: " + code} • ${doc.type === "pdf" ? "पूरा PDF" : "पूरा इमेज"} (${sizeLabel}) • ${doc.uploadedBy || ""}`;
+      document.getElementById("dvMeta").textContent = `${code === "SHARED_ALL" ? "एकजाई दस्तावेज़" : "केंद्र ID: " + code} • ${doc.type === "pdf" ? "पूरा PDF" : "पूरा इमेज"} (${sizeLabel}) • ${doc.uploadedBy || ""}`;
 
       const dlBtn = document.getElementById("dvDownloadBtn");
       dlBtn.href = docViewerBlobUrl;
@@ -2749,7 +3312,7 @@
       if (code === "SHARED_ALL") {
         const docs = Array.isArray(appState.sharedAllCentersDocs) ? appState.sharedAllCentersDocs : [];
         if (docs.length === 0) return showToast("कोई एकजाई दस्तावेज़ अपलोड नहीं है।");
-        if (!confirm(`क्या सभी केंद्रों हेतु अपलोड किए गए सभी ${docs.length} PDF/इमेज दस्तावेज़ Reset (साफ़) करना चाहते हैं?`)) return;
+        if (!confirm(`क्या अपलोड किए गए सभी ${docs.length} PDF/इमेज दस्तावेज़ Reset (साफ़) करना चाहते हैं?`)) return;
         for (const d of docs) {
           if (d?.blobKey) await deleteDocBlobChunked(d.blobKey);
         }
