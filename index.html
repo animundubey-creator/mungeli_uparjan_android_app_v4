@@ -90,7 +90,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v13)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v15)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -112,7 +112,7 @@
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
         <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v13)</p>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v15)</p>
       </div>
 
       <!-- 4 Role Tabs -->
@@ -597,7 +597,8 @@
               <th class="p-2 border-r border-emerald-800">समिति / केंद्र (8-अंक ID)</th>
               <th class="p-2 border-r border-emerald-800">अनुभाग / तहसील</th>
               <th class="p-2 border-r border-emerald-800">बैंक शाखा</th>
-              <th class="p-2 border-r border-emerald-800 text-right">किसान / रकबा (हे.)</th>
+              <th class="p-2 border-r border-emerald-800 text-right">पंजीकृत किसान / रकबा (हे.)</th>
+              <th class="p-2 border-r border-emerald-800 text-right">रकबा अनुपात खरीदी (100% / 85%)</th>
               <th class="p-2 border-r border-emerald-800 text-right">अनुमानित / उपलब्ध क्षमता</th>
               <th class="p-2 border-r border-emerald-800 text-right">अतिरिक्त जगह (100% / 85%)</th>
               <th class="p-2 border-r border-emerald-800 text-center">स्थल उपलब्धता</th>
@@ -886,8 +887,8 @@
         <a id="expDirectLink" href="#" download="" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold py-2.5 px-4 rounded-xl shadow inline-block">
           📥 फ़ाइल डाउनलोड / सेव करें
         </a>
-        <button type="button" id="expShareBtn" onclick="shareLastExportedFile()" class="hidden w-full bg-green-600 hover:bg-green-700 text-white text-xs font-extrabold py-2.5 px-4 rounded-xl shadow">
-          📤 WhatsApp / सेव के लिए शेयर करें
+        <button type="button" id="expShareBtn" onclick="shareLastExportedFile()" class="w-full bg-green-600 hover:bg-green-700 text-white text-xs font-extrabold py-2.5 px-4 rounded-xl shadow">
+          📤 WhatsApp पर PDF / फ़ाइल शेयर करें
         </button>
         <button type="button" id="expPrintBtn" onclick="printLastReport()" class="hidden w-full bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold py-2.5 px-4 rounded-xl shadow">
           🖨️ प्रिंट / PDF सेव (Chrome)
@@ -1870,6 +1871,10 @@
             <div class="text-[10px] text-slate-500">${Number(r.rakba).toFixed(2)} हे.</div>
           </td>
           <td class="p-2 text-right font-mono">
+            <div class="font-bold text-indigo-900">100%: ${Number(r.rakba100).toFixed(0)}</div>
+            <div class="text-[10px] font-bold text-blue-700">85%: ${Number(r.rakba85).toFixed(0)}</div>
+          </td>
+          <td class="p-2 text-right font-mono">
             <div>अनुमान: ${Number(r.expectedPurchase).toFixed(0)}</div>
             <div class="text-[10px] font-bold text-emerald-800">उपलब्ध: ${Number(r.availableCapacity).toFixed(0)}</div>
           </td>
@@ -2377,10 +2382,18 @@
     function buildExcelRows(centerList, titleLine) {
       const rows = [
         [titleLine],
-        ["जिला :- मुंगेली | खरीफ वर्ष 2026-27 (Sheet 2 डेटा लिंक सहित)"],
+        ["जिला :- मुंगेली | खरीफ वर्ष 2026-27 (समस्त उपार्जन केंद्र, CEO, शाखा एवं Admin सिंक डेटा)"],
+        [
+          "उपार्जन केंद्र / समिति विवरण", "", "", "", "", "",
+          "पंजीकृत किसान", "", "", "",
+          "वर्तमान में उपलब्ध जगह / अतिरिक्त जगह की आवश्यकता (भंडारण क्षमता क्विंटल में)", "", "", "", "", "", "",
+          "स्थल उपलब्धता एवं वैकल्पिक व्यवस्था", "", "",
+          "त्रिपाल विवरण (Tarpaulin)", "", "", "",
+          "रिमार्क"
+        ],
         [
           "क्र.", "समिति का नाम", "उपार्जन केंद्र (8-अंक ID)", "अनुभाग", "तहसील", "बैंक शाखा",
-          "कुल किसान", "कुल रकबा (हे.)", "100% खरीदी मात्रा", "85% खरीदी मात्रा",
+          "कुल किसान", "कुल रकबा (in hect)", "रकबा के अनुपात में कुल खरीदी मात्रा क्विंटल में (100%)", "रकबा के अनुपात में 85% कुल खरीदी मात्रा क्विंटल में",
           "वर्तमान बफर लिमिट", "पिछले वर्ष खरीदी", "अनुमानित खरीदी", "अब तक खरीदी", "उपलब्ध भंडारण क्षमता",
           "अतिरिक्त जगह (100%)", "अतिरिक्त जगह (85%)",
           "स्थल उपलब्धता", "अन्य स्थल स्थिति", "वैकल्पिक व्यवस्था", "पूर्व वर्ष त्रिपाल", "खरीदी गई त्रिपाल", "आवश्यक त्रिपाल", "कुल योग त्रिपाल", "रिमार्क"
@@ -2492,17 +2505,13 @@
       act.classList.remove("hidden");
       act.classList.add("flex");
 
-      // Show Web Share button if supported by device
+      // Always show WhatsApp Share button (direct file share on mobile, download + WhatsApp Web on desktop)
       const shareBtn = document.getElementById("expShareBtn");
-      try {
-        const testFile = new File([blob], filename, { type: mimeType });
-        if (navigator.canShare && navigator.canShare({ files: [testFile] })) {
-          shareBtn.classList.remove("hidden");
-        } else {
-          shareBtn.classList.add("hidden");
-        }
-      } catch (e) {
-        shareBtn.classList.add("hidden");
+      if (shareBtn) {
+        shareBtn.classList.remove("hidden");
+        shareBtn.textContent = mimeType === "application/pdf"
+          ? "📤 WhatsApp पर PDF शेयर करें"
+          : "📤 WhatsApp पर Excel शेयर करें";
       }
 
       document.getElementById("expPrintBtn").classList.toggle("hidden", !allowPrint);
@@ -2511,13 +2520,35 @@
     }
 
     async function shareLastExportedFile() {
-      if (!lastExportBlob) return;
+      if (!lastExportBlob) {
+        showToast("पहले PDF तैयार होने दें");
+        return;
+      }
       try {
         const file = new File([lastExportBlob], lastExportFilename, { type: lastExportMime });
-        await navigator.share({ title: lastExportFilename, files: [file] });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: lastExportFilename,
+            text: `मुंगेली उपार्जन केंद्र रिपोर्ट: ${lastExportFilename}`,
+            files: [file]
+          });
+          return;
+        }
       } catch (e) {
-        showToast("कृपया ऊपर 'फ़ाइल डाउनलोड / सेव करें' बटन दबाएँ");
+        if (e && e.name === "AbortError") return;
       }
+      // Desktop / fallback: trigger file download + open WhatsApp with prefilled message
+      try {
+        const a = document.createElement("a");
+        a.href = lastExportObjectUrl || URL.createObjectURL(lastExportBlob);
+        a.download = lastExportFilename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => a.remove(), 300);
+      } catch (e) {}
+      const msg = encodeURIComponent(`मुंगेली उपार्जन केंद्र की PDF रिपोर्ट (${lastExportFilename}) भेजी जा रही है।`);
+      window.open(`https://wa.me/?text=${msg}`, "_blank");
+      showToast("✅ फ़ाइल डाउनलोड हो गई — WhatsApp में अटैच (📎) करके भेजें");
     }
 
     function setDynamicPrintPage(orientation) {
@@ -2540,14 +2571,15 @@
       setDynamicPrintPage(lastPrintOrientation);
       const pa = document.getElementById("printArea");
       pa.innerHTML = `
-        <div class="no-print sticky top-0 z-50 bg-emerald-950 text-white px-3 py-2.5 flex items-center justify-between gap-2 shadow-lg">
+        <div class="no-print sticky top-0 z-50 bg-emerald-950 text-white px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-lg">
           <span class="text-xs font-extrabold">📄 प्रिंट प्रीव्यू (${lastPrintOrientation === "landscape" ? "A4 आड़ा" : "A4 सीधा"})</span>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="shareLastExportedFile()" class="bg-green-500 hover:bg-green-400 text-green-950 text-xs font-extrabold px-3 py-1.5 rounded-lg shadow">📤 WhatsApp शेयर</button>
             <button type="button" onclick="window.print()" class="bg-amber-400 hover:bg-amber-300 text-green-950 text-xs font-extrabold px-3 py-1.5 rounded-lg shadow">🖨️ प्रिंट / PDF सेव</button>
             <button type="button" onclick="exitPrintPreview()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold px-3 py-1.5 rounded-lg shadow">← वापस</button>
           </div>
         </div>
-        <div style="padding: 8px; background: #ffffff; color: #0f172a;">
+        <div style="padding: 16px 12px 24px 12px; background: #ffffff; color: #0f172a; max-width: ${lastPrintOrientation === "landscape" ? "1020px" : "780px"}; margin: 0 auto;">
           ${lastPrintHtml}
         </div>
       `;
@@ -2604,10 +2636,15 @@
         right: { style: "thin", color: { rgb: "14532D" } }
       };
 
-      // Merge title row (row 0) and subtitle row (row 1) across all columns
+      // Merge title (row 0), subtitle (row 1), and grouped headers (row 2)
       ws["!merges"] = [
         { s: { r: 0, c: 0 }, e: { r: 0, c: colCount - 1 } },
-        { s: { r: 1, c: 0 }, e: { r: 1, c: colCount - 1 } }
+        { s: { r: 1, c: 0 }, e: { r: 1, c: colCount - 1 } },
+        { s: { r: 2, c: 0 }, e: { r: 2, c: 5 } },
+        { s: { r: 2, c: 6 }, e: { r: 2, c: 9 } },
+        { s: { r: 2, c: 10 }, e: { r: 2, c: 16 } },
+        { s: { r: 2, c: 17 }, e: { r: 2, c: 19 } },
+        { s: { r: 2, c: 20 }, e: { r: 2, c: 23 } }
       ];
 
       // Column widths for all 25 columns
@@ -2643,9 +2680,10 @@
       ws["!rows"] = [
         { hpt: 28 }, // Title
         { hpt: 20 }, // Subtitle
-        { hpt: 34 }  // Column Headers
+        { hpt: 24 }, // Group Header (पंजीकृत किसान आदि)
+        { hpt: 42 }  // Detailed Column Headers
       ];
-      for (let r = 3; r < rowCount - 1; r++) {
+      for (let r = 4; r < rowCount - 1; r++) {
         ws["!rows"][r] = { hpt: 21 };
       }
       ws["!rows"][rowCount - 1] = { hpt: 26 }; // Total row
@@ -2674,17 +2712,34 @@
               border: { bottom: { style: "thin", color: { rgb: "14532D" } } }
             };
           } else if (r === 2) {
-            // Column Headers: Rich Emerald / Teal / Amber grouped colors
-            let hdrBg = "1E3A8A"; // Deep Royal Blue default
-            if (c <= 5) hdrBg = "14532D"; // Dark Green for Identity
-            else if (c <= 9) hdrBg = "0369A1"; // Deep Sky Blue for Farmer/Rakba
-            else if (c <= 16) hdrBg = "0F766E"; // Deep Teal for Capacity/Extra Space
-            else if (c <= 19) hdrBg = "4338CA"; // Indigo for Site Status
-            else if (c <= 23) hdrBg = "B45309"; // Deep Amber for Tarpaulin
-            else hdrBg = "334155"; // Slate for Remark
+            // Group Header Row (पंजीकृत किसान, भंडारण क्षमता, त्रिपाल आदि)
+            let grpBg = "1E3A8A";
+            if (c <= 5) grpBg = "14532D";
+            else if (c <= 9) grpBg = "C2410C"; // Warm Terracotta/Orange highlight for पंजीकृत किसान
+            else if (c <= 16) grpBg = "0F766E";
+            else if (c <= 19) grpBg = "3730A3";
+            else if (c <= 23) grpBg = "92400E";
+            else grpBg = "334155";
 
             ws[addr].s = {
-              font: { name: "Nirmala UI", sz: 10, bold: true, color: { rgb: "FFFFFF" } },
+              font: { name: "Nirmala UI", sz: 10.5, bold: true, color: { rgb: "FFFFFF" } },
+              fill: { fgColor: { rgb: grpBg } },
+              alignment: { horizontal: "center", vertical: "center", wrapText: true },
+              border: thinBorder
+            };
+          } else if (r === 3) {
+            // Sub-Column Headers
+            let hdrBg = "1E3A8A";
+            if (c <= 5) hdrBg = "166534"; // Emerald
+            else if (c <= 9) hdrBg = "FFEDD5"; // Soft Peach for पंजीकृत किसान sub-headers (matching user image)
+            else if (c <= 16) hdrBg = "115E59"; // Teal
+            else if (c <= 19) hdrBg = "4338CA"; // Indigo
+            else if (c <= 23) hdrBg = "B45309"; // Amber
+            else hdrBg = "475569"; // Slate
+
+            const isPeach = (c >= 6 && c <= 9);
+            ws[addr].s = {
+              font: { name: "Nirmala UI", sz: 9.5, bold: true, color: { rgb: isPeach ? "7C2D12" : "FFFFFF" } },
               fill: { fgColor: { rgb: hdrBg } },
               alignment: { horizontal: "center", vertical: "center", wrapText: true },
               border: thinBorder
@@ -2743,7 +2798,7 @@
       if (!c) return;
       const rows = buildExcelRows([c], `उपार्जन केंद्र संपूर्ण जानकारी — ${c.kendra}`);
       const ws = XLSX.utils.aoa_to_sheet(rows);
-      applyBeautifulExcelStyles(ws, rows.length, rows[2].length);
+      applyBeautifulExcelStyles(ws, rows.length, rows[3].length);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, c.code.slice(0, 31));
       const cleanName = `उपार्जन केंद्र ${c.kendraName} समिति ${c.samitiName} की जानकारी.xlsx`.replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, " ").trim().normalize("NFC");
@@ -2759,7 +2814,7 @@
       const title = document.getElementById("activeViewHeading").textContent;
       const rows = buildExcelRows(list, title);
       const ws = XLSX.utils.aoa_to_sheet(rows);
-      applyBeautifulExcelStyles(ws, rows.length, rows[2].length);
+      applyBeautifulExcelStyles(ws, rows.length, rows[3].length);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "मुंगेली_रिपोर्ट");
       const cleanName = `मुंगेली उपार्जन केंद्र ${currentSession.role === "admin" ? "समस्त जिला" : currentSession.id} की जानकारी.xlsx`.replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, " ").trim().normalize("NFC");
@@ -3023,32 +3078,46 @@
         sExp += exp; sCur += cur; sCap += cap; sE85 += e85; sTp += tp; sTb += tb; sTn += tn; sTt += tt;
         const bg = idx % 2 === 0 ? "#ffffff" : "#f8fafc";
         return `<tr style="background:${bg};">
-          <td style="border:1px solid #475569;padding:3px;text-align:center;font-weight:700;">${idx + 1}</td>
-          <td style="border:1px solid #475569;padding:3px;"><b>${c.kendra}</b><br/><span style="font-size:7px;color:#475569;">${c.samiti}</span></td>
-          <td style="border:1px solid #475569;padding:3px;">${c.anubhag} / ${c.tehsil}</td>
-          <td style="border:1px solid #475569;padding:3px;">${c.shakha}</td>
-          <td style="border:1px solid #475569;padding:3px;text-align:right;">${r.farmers} / ${Number(r.rakba).toFixed(1)}</td>
-          <td style="border:1px solid #475569;padding:3px;text-align:right;">${exp.toFixed(0)}</td>
-          <td style="border:1px solid #475569;padding:3px;text-align:right;font-weight:700;color:#065f46;">${cap.toFixed(0)}</td>
-          <td style="border:1px solid #475569;padding:3px;text-align:right;font-weight:700;color:${e85 > 0 ? '#b91c1c' : '#065f46'};">${e85.toFixed(0)}</td>
-          <td style="border:1px solid #475569;padding:3px;text-align:center;">${r.siteAvailable||"-"} ${r.altStatus ? '('+r.altStatus+')' : ''}</td>
-          <td style="border:1px solid #475569;padding:3px;text-align:center;">${tp}+${tb}+${tn}=<b>${tt}</b></td>
-          <td style="border:1px solid #475569;padding:3px;text-align:center;">${pCnt}/6</td>
+          <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;font-weight:700;vertical-align:middle;">${idx + 1}</td>
+          <td style="border:1px solid #64748b;padding:3px 5px;text-align:left;vertical-align:middle;line-height:1.25;"><b>${c.kendra}</b><br/><span style="font-size:7.5px;color:#475569;">${c.samiti}</span></td>
+          <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;vertical-align:middle;">${c.anubhag} / ${c.tehsil}</td>
+          <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;vertical-align:middle;">${c.shakha}</td>
+          <td style="border:1px solid #64748b;padding:3px 5px;text-align:right;vertical-align:middle;white-space:nowrap;">${r.farmers} / ${Number(r.rakba).toFixed(1)}</td>
+          <td style="border:1px solid #64748b;padding:3px 5px;text-align:right;vertical-align:middle;white-space:nowrap;">${exp.toFixed(0)}</td>
+          <td style="border:1px solid #64748b;padding:3px 5px;text-align:right;vertical-align:middle;font-weight:700;color:#065f46;white-space:nowrap;">${cap.toFixed(0)}</td>
+          <td style="border:1px solid #64748b;padding:3px 5px;text-align:right;vertical-align:middle;font-weight:700;color:${e85 > 0 ? '#b91c1c' : '#065f46'};white-space:nowrap;">${e85.toFixed(0)}</td>
+          <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;vertical-align:middle;">${r.siteAvailable||"-"} ${r.altStatus ? '('+r.altStatus+')' : ''}</td>
+          <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;vertical-align:middle;white-space:nowrap;">${tp}+${tb}+${tn}=<b>${tt}</b></td>
+          <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;vertical-align:middle;white-space:nowrap;">${pCnt}/6</td>
         </tr>`;
       });
 
-      const theadHtml = `<thead><tr style="background:#14532d;color:#ffffff;">
-        <th style="border:1px solid #334155;padding:4px;">क्र.</th>
-        <th style="border:1px solid #334155;padding:4px;">उपार्जन केंद्र / समिति</th>
-        <th style="border:1px solid #334155;padding:4px;">अनुभाग / तहसील</th>
-        <th style="border:1px solid #334155;padding:4px;">शाखा</th>
-        <th style="border:1px solid #334155;padding:4px;">किसान / रकबा</th>
-        <th style="border:1px solid #334155;padding:4px;">अनुमानित खरीदी</th>
-        <th style="border:1px solid #334155;padding:4px;">उपलब्ध क्षमता</th>
-        <th style="border:1px solid #334155;padding:4px;">अतिरिक्त (85%)</th>
-        <th style="border:1px solid #334155;padding:4px;">स्थल उपलब्धता</th>
-        <th style="border:1px solid #334155;padding:4px;">त्रिपाल योग</th>
-        <th style="border:1px solid #334155;padding:4px;">फ़ोटो</th>
+      const colgroupHtml = `<colgroup>
+        <col style="width:4%;" />
+        <col style="width:19%;" />
+        <col style="width:12%;" />
+        <col style="width:8%;" />
+        <col style="width:10.5%;" />
+        <col style="width:9%;" />
+        <col style="width:9%;" />
+        <col style="width:9%;" />
+        <col style="width:8.5%;" />
+        <col style="width:7%;" />
+        <col style="width:4%;" />
+      </colgroup>`;
+
+      const theadHtml = `${colgroupHtml}<thead><tr style="background:#14532d;color:#ffffff;">
+        <th style="border:1px solid #334155;padding:5px 3px;text-align:center;">क्र.</th>
+        <th style="border:1px solid #334155;padding:5px 4px;text-align:left;">उपार्जन केंद्र / समिति</th>
+        <th style="border:1px solid #334155;padding:5px 3px;text-align:center;">अनुभाग / तहसील</th>
+        <th style="border:1px solid #334155;padding:5px 3px;text-align:center;">शाखा</th>
+        <th style="border:1px solid #334155;padding:5px 4px;text-align:right;">किसान / रकबा</th>
+        <th style="border:1px solid #334155;padding:5px 4px;text-align:right;">अनुमानित खरीदी</th>
+        <th style="border:1px solid #334155;padding:5px 4px;text-align:right;">उपलब्ध क्षमता</th>
+        <th style="border:1px solid #334155;padding:5px 4px;text-align:right;">अतिरिक्त (85%)</th>
+        <th style="border:1px solid #334155;padding:5px 3px;text-align:center;">स्थल उपलब्धता</th>
+        <th style="border:1px solid #334155;padding:5px 3px;text-align:center;">त्रिपाल योग</th>
+        <th style="border:1px solid #334155;padding:5px 3px;text-align:center;">फ़ोटो</th>
       </tr></thead>`;
 
       const totalRowHtml = `<tr style="background:#fef3c7;font-weight:800;color:#14532d;">
@@ -3065,7 +3134,7 @@
         <div style="font-family:'Noto Sans Devanagari',sans-serif;color:#0f172a;background:#ffffff;">
           <h2 style="text-align:center;font-size:14px;font-weight:800;margin:0;color:#14532d;">${title}</h2>
           <p style="text-align:center;font-size:9.5px;margin:2px 0 8px;color:#334155;">जिला मुंगेली | खरीफ वर्ष 2026-27 | कुल केंद्र: ${list.length} | दिनांक: ${genTime}</p>
-          <table style="width:100%;border-collapse:collapse;font-size:8.5px;">${theadHtml}<tbody>${rowHtmls.join("")}${totalRowHtml}</tbody></table>
+          <table style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:9px;word-wrap:break-word;">${theadHtml}<tbody>${rowHtmls.join("")}${totalRowHtml}</tbody></table>
         </div>`;
 
       // Paginate into clean 22-row chunks for guaranteed non-blank PDF rendering
@@ -3079,7 +3148,7 @@
           <div style="font-family:'Noto Sans Devanagari',sans-serif;color:#0f172a;background:#ffffff;">
             <h2 style="text-align:center;font-size:14px;font-weight:800;margin:0;color:#14532d;">${title}</h2>
             <p style="text-align:center;font-size:9.5px;margin:2px 0 6px;color:#334155;">जिला मुंगेली | खरीफ वर्ष 2026-27 | पेज ${p + 1} / ${totalPages} | दिनांक: ${genTime}</p>
-            <table style="width:100%;border-collapse:collapse;font-size:8.5px;">${theadHtml}<tbody>${slice}${isLast ? totalRowHtml : ""}</tbody></table>
+            <table style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:9px;word-wrap:break-word;">${theadHtml}<tbody>${slice}${isLast ? totalRowHtml : ""}</tbody></table>
           </div>
         `);
       }
