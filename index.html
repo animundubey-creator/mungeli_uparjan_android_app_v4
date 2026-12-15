@@ -92,7 +92,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v19)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v20)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -114,7 +114,7 @@
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
         <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v19)</p>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v20)</p>
       </div>
 
       <!-- 4 Role Tabs -->
@@ -3213,12 +3213,12 @@
       let pHtml = "";
       for (let i = 0; i < 6; i++) {
         pHtml += `
-          <div style="border:1px solid #94a3b8;border-radius:6px;padding:4px;text-align:center;background:#f8fafc;">
+          <div style="border:1px solid #94a3b8;border-radius:5px;padding:3px;text-align:center;background:#f8fafc;">
             ${photos[i]
-              ? `<img src="${photos[i]}" style="width:100%;height:125px;object-fit:cover;border-radius:4px;display:block;" />`
-              : '<div style="height:125px;background:#e2e8f0;border-radius:4px;font-size:10px;color:#64748b;display:flex;align-items:center;justify-content:center;">फ़ोटो अपलोड नहीं</div>'
+              ? `<img src="${photos[i]}" style="width:100%;height:105px;object-fit:cover;border-radius:4px;display:block;" />`
+              : '<div style="height:105px;background:#e2e8f0;border-radius:4px;font-size:9.5px;color:#64748b;display:flex;align-items:center;justify-content:center;">फ़ोटो अपलोड नहीं</div>'
             }
-            <div style="font-size:9px;font-weight:700;color:#0f172a;margin-top:4px;">${PHOTO_LABELS[i]}</div>
+            <div style="font-size:8.5px;font-weight:700;color:#0f172a;margin-top:3px;">${PHOTO_LABELS[i]}</div>
           </div>`;
       }
 
@@ -3228,89 +3228,129 @@
           ? `<span style="color:#991b1b;font-weight:800;">❌ नहीं (${r.altStatus || "स्थिति दर्ज नहीं"})</span>`
           : '<span style="color:#64748b;">प्रविष्टि शेष</span>';
 
+      const e100Color = (parseFloat(r.extraNeed100) || 0) > 0 ? "#b91c1c" : "#065f46";
+      const e85Color = (parseFloat(r.extraNeed85) || 0) > 0 ? "#c2410c" : "#065f46";
+
       return `
-        <div style="font-family:'Noto Sans Devanagari',sans-serif;color:#0f172a;background:#ffffff;padding:6px;">
-          <div style="background:#14532d;color:#ffffff;padding:10px 12px;border-radius:8px;text-align:center;margin-bottom:10px;">
-            <div style="font-size:15px;font-weight:800;">उपार्जन केंद्र / समिति संपूर्ण निरीक्षण एवं भंडारण रिपोर्ट</div>
-            <div style="font-size:11px;color:#d1fae5;margin-top:2px;">जिला :- मुंगेली | खरीफ विपणन वर्ष 2026-27</div>
+        <div style="font-family:'Noto Sans Devanagari',sans-serif;color:#0f172a;background:#ffffff;padding:4px;">
+          <div style="background:#14532d;color:#ffffff;padding:8px 10px;border-radius:7px;text-align:center;margin-bottom:8px;">
+            <div style="font-size:14.5px;font-weight:800;">उपार्जन केंद्र / समिति संपूर्ण निरीक्षण एवं भंडारण रिपोर्ट</div>
+            <div style="font-size:10.5px;color:#d1fae5;margin-top:1px;">जिला :- मुंगेली | खरीफ विपणन वर्ष 2026-27</div>
           </div>
 
-          <div style="display:flex;justify-content:space-between;font-size:10px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:6px;padding:6px 10px;margin-bottom:8px;">
+          <div style="display:flex;justify-content:space-between;font-size:9.5px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:5px;padding:5px 9px;margin-bottom:7px;">
             <div><b>क्र.:</b> ${srNo || c.sr}</div>
             <div><b>अनुभाग:</b> ${c.anubhag}</div>
             <div><b>तहसील:</b> ${c.tehsil}</div>
             <div><b>बैंक शाखा:</b> ${c.shakha}</div>
           </div>
 
-          <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:10px;">
+          <table style="width:100%;border-collapse:collapse;font-size:10px;margin-bottom:8px;">
             <tr>
-              <th style="border:1px solid #475569;padding:5px 7px;text-align:left;background:#ecfdf5;width:44%;">1. समिति का नाम एवं कोड</th>
-              <td style="border:1px solid #475569;padding:5px 7px;font-weight:700;">${c.samiti}</td>
+              <th style="border:1px solid #475569;padding:4px 7px;text-align:left;background:#ecfdf5;width:58%;">1. समिति का नाम एवं कोड</th>
+              <td style="border:1px solid #475569;padding:4px 7px;font-weight:700;">${c.samiti}</td>
             </tr>
             <tr>
-              <th style="border:1px solid #475569;padding:5px 7px;text-align:left;background:#ecfdf5;">2. उपार्जन केंद्र एवं 8-अंक ID</th>
-              <td style="border:1px solid #475569;padding:5px 7px;font-weight:800;color:#14532d;">${c.kendra}</td>
+              <th style="border:1px solid #475569;padding:4px 7px;text-align:left;background:#ecfdf5;">2. उपार्जन केंद्र एवं 8-अंक ID</th>
+              <td style="border:1px solid #475569;padding:4px 7px;font-weight:800;color:#14532d;">${c.kendra}</td>
+            </tr>
+
+            <!-- GROUP 1: पंजीकृत किसान (Exact order from user template) -->
+            <tr>
+              <th colspan="2" style="border:1px solid #475569;padding:4px 7px;text-align:center;background:#ffedd5;color:#7c2d12;font-weight:800;font-size:10.5px;">
+                पंजीकृत किसान विवरण
+              </th>
             </tr>
             <tr>
-              <th style="border:1px solid #475569;padding:5px 7px;text-align:left;background:#e0f2fe;">पंजीकृत किसान / कुल रकबा (हे.)</th>
-              <td style="border:1px solid #475569;padding:5px 7px;font-weight:700;">${r.farmers} किसान &nbsp;|&nbsp; ${r.rakba} हेक्टेयर (100%: ${r.rakba100} क्विं. | 85%: ${r.rakba85} क्विं.)</td>
+              <th style="border:1px solid #475569;padding:4px 7px;text-align:left;background:#fff7ed;">3. कुल किसान</th>
+              <td style="border:1px solid #475569;padding:4px 7px;font-weight:700;">${r.farmers}</td>
             </tr>
             <tr>
-              <th style="border:1px solid #475569;padding:5px 7px;text-align:left;background:#f8fafc;">3. वर्तमान बफर लिमिट (क्विंटल में)</th>
-              <td style="border:1px solid #475569;padding:5px 7px;font-weight:700;">${r.bufferLimit || "-"}</td>
+              <th style="border:1px solid #475569;padding:4px 7px;text-align:left;background:#fff7ed;">4. कुल रकबा (in hect)</th>
+              <td style="border:1px solid #475569;padding:4px 7px;font-weight:700;">${r.rakba} हेक्टेयर</td>
             </tr>
             <tr>
-              <th style="border:1px solid #475569;padding:5px 7px;text-align:left;background:#f8fafc;">4. पिछले वर्ष की ख़रीदी (क्विंटल में)</th>
-              <td style="border:1px solid #475569;padding:5px 7px;font-weight:700;">${r.lastYearPurchase || "-"}</td>
+              <th style="border:1px solid #475569;padding:4px 7px;text-align:left;background:#fff7ed;">5. रकबा के अनुपात में कुल खरीदी मात्रा क्विंटल में (100%)</th>
+              <td style="border:1px solid #475569;padding:4px 7px;font-weight:700;">${r.rakba100} क्विंटल</td>
             </tr>
             <tr>
-              <th style="border:1px solid #475569;padding:5px 7px;text-align:left;background:#f8fafc;">5. इस वर्ष की संभावित खरीदी (क्विंटल में)</th>
-              <td style="border:1px solid #475569;padding:5px 7px;font-weight:700;">${r.expectedPurchase || "-"}</td>
+              <th style="border:1px solid #475569;padding:4px 7px;text-align:left;background:#fff7ed;">6. रकबा के अनुपात में 85% कुल खरीदी मात्रा क्विंटल में</th>
+              <td style="border:1px solid #475569;padding:4px 7px;font-weight:700;color:#1d4ed8;">${r.rakba85} क्विंटल</td>
+            </tr>
+
+            <!-- GROUP 2: वर्तमान में उपलब्ध जगह / अतिरिक्त जगह की आवश्यकता (Exact order from user template) -->
+            <tr>
+              <th colspan="2" style="border:1px solid #475569;padding:4px 7px;text-align:center;background:#ccfbf1;color:#115e59;font-weight:800;font-size:10.5px;">
+                वर्तमान में उपलब्ध जगह / अतिरिक्त जगह की आवश्यकता (भंडारण क्षमता क्विंटल में)
+              </th>
             </tr>
             <tr>
-              <th style="border:1px solid #475569;padding:5px 7px;text-align:left;background:#f8fafc;">6. अब तक की गई खरीदी (क्विंटल में)</th>
-              <td style="border:1px solid #475569;padding:5px 7px;font-weight:700;">${r.currentPurchase || "-"}</td>
+              <th style="border:1px solid #475569;padding:4px 7px;text-align:left;background:#f8fafc;">7. वर्तमान बफर लिमिट</th>
+              <td style="border:1px solid #475569;padding:4px 7px;font-weight:700;">${r.bufferLimit || "-"} क्विंटल</td>
             </tr>
             <tr>
-              <th style="border:1px solid #475569;padding:5px 7px;text-align:left;background:#f8fafc;">7. वर्तमान उपलब्ध भंडारण क्षमता (क्विंटल में)</th>
-              <td style="border:1px solid #475569;padding:5px 7px;font-weight:800;color:#065f46;">${r.availableCapacity || "-"}</td>
+              <th style="border:1px solid #475569;padding:4px 7px;text-align:left;background:#f8fafc;">8. पिछले साल की ख़रीदी मात्रा क्विंटल में</th>
+              <td style="border:1px solid #475569;padding:4px 7px;font-weight:700;">${r.lastYearPurchase || "-"} क्विंटल</td>
             </tr>
             <tr>
-              <th style="border:1px solid #475569;padding:5px 7px;text-align:left;background:#fff1f2;">7(a/b). अतिरिक्त जगह की आवश्यकता (100% / 85%)</th>
-              <td style="border:1px solid #475569;padding:5px 7px;font-weight:800;color:#9f1239;">100% पर: ${r.extraNeed100} क्विं. &nbsp;|&nbsp; 85% पर: ${r.extraNeed85} क्विं.</td>
+              <th style="border:1px solid #475569;padding:4px 7px;text-align:left;background:#f8fafc;">9. इस वर्ष खरीदी की अनुमानित मात्रा क्विंटल में</th>
+              <td style="border:1px solid #475569;padding:4px 7px;font-weight:700;">${r.expectedPurchase || "-"} क्विंटल</td>
             </tr>
             <tr>
-              <th style="border:1px solid #475569;padding:5px 7px;text-align:left;background:#f8fafc;">8. संभावित खरीदी अनुसार स्थल उपलब्धता</th>
-              <td style="border:1px solid #475569;padding:5px 7px;">${statusBadge}</td>
+              <th style="border:1px solid #475569;padding:4px 7px;text-align:left;background:#f8fafc;">10. वर्तमान में उपलब्ध जगह में भंडारण क्षमता क्विंटल में</th>
+              <td style="border:1px solid #475569;padding:4px 7px;font-weight:800;color:#065f46;">${r.availableCapacity || "-"} क्विंटल</td>
             </tr>
             <tr>
-              <th style="border:1px solid #475569;padding:5px 7px;text-align:left;background:#f8fafc;">8(b). वैकल्पिक स्थल व्यवस्था विवरण</th>
-              <td style="border:1px solid #475569;padding:5px 7px;">${r.altArrangement || "-"}</td>
+              <th style="border:1px solid #475569;padding:4px 7px;text-align:left;background:#fff1f2;">11. रकबा के अनुपात में कुल खरीदी मात्रा होने पर — अतिरिक्त जगह की आवश्यकता</th>
+              <td style="border:1px solid #475569;padding:4px 7px;font-weight:800;color:${e100Color};">${r.extraNeed100} क्विंटल</td>
             </tr>
             <tr>
-              <th style="border:1px solid #475569;padding:5px 7px;text-align:left;background:#f8fafc;">9. स्थल चयन श्रेणी एवं रिमार्क</th>
-              <td style="border:1px solid #475569;padding:5px 7px;"><b>${r.siteSelection || "-"}</b>${r.remark ? " — " + r.remark : ""}</td>
+              <th style="border:1px solid #475569;padding:4px 7px;text-align:left;background:#fff7ed;">12. रकबा के अनुपात में 85% कुल खरीदी होने पर — अतिरिक्त जगह की आवश्यकता</th>
+              <td style="border:1px solid #475569;padding:4px 7px;font-weight:800;color:${e85Color};">${r.extraNeed85} क्विंटल</td>
+            </tr>
+
+            <!-- GROUP 3: अन्य खरीदी, स्थल उपलब्धता एवं त्रिपाल विवरण -->
+            <tr>
+              <th colspan="2" style="border:1px solid #475569;padding:4px 7px;text-align:center;background:#e0e7ff;color:#3730a3;font-weight:800;font-size:10.5px;">
+                खरीदी प्रगति, स्थल उपलब्धता एवं त्रिपाल विवरण
+              </th>
             </tr>
             <tr>
-              <th style="border:1px solid #475569;padding:5px 7px;text-align:left;background:#fef3c7;">10. त्रिपाल विवरण (Tarpaulin)</th>
-              <td style="border:1px solid #475569;padding:5px 7px;background:#fffbeb;">
+              <th style="border:1px solid #475569;padding:4px 7px;text-align:left;background:#f8fafc;">13. अब तक की गई खरीदी (क्विंटल में)</th>
+              <td style="border:1px solid #475569;padding:4px 7px;font-weight:700;">${r.currentPurchase || "-"}</td>
+            </tr>
+            <tr>
+              <th style="border:1px solid #475569;padding:4px 7px;text-align:left;background:#f8fafc;">14. संभावित खरीदी अनुसार स्थल उपलब्धता</th>
+              <td style="border:1px solid #475569;padding:4px 7px;">${statusBadge}</td>
+            </tr>
+            <tr>
+              <th style="border:1px solid #475569;padding:4px 7px;text-align:left;background:#f8fafc;">15. वैकल्पिक स्थल व्यवस्था विवरण</th>
+              <td style="border:1px solid #475569;padding:4px 7px;">${r.altArrangement || "-"}</td>
+            </tr>
+            <tr>
+              <th style="border:1px solid #475569;padding:4px 7px;text-align:left;background:#f8fafc;">16. स्थल चयन श्रेणी एवं रिमार्क</th>
+              <td style="border:1px solid #475569;padding:4px 7px;"><b>${r.siteSelection || "-"}</b>${r.remark ? " — " + r.remark : ""}</td>
+            </tr>
+            <tr>
+              <th style="border:1px solid #475569;padding:4px 7px;text-align:left;background:#fef3c7;">17. त्रिपाल विवरण (Tarpaulin)</th>
+              <td style="border:1px solid #475569;padding:4px 7px;background:#fffbeb;">
                 पूर्व वर्ष: <b>${tPrev}</b> &nbsp;|&nbsp; वर्तमान खरीदी: <b>${tBought}</b> &nbsp;|&nbsp; आवश्यकता: <b>${tNeed}</b> &nbsp;|&nbsp; <b style="color:#92400e;">कुल योग: ${tTotal}</b>
               </td>
             </tr>
             <tr>
-              <th style="border:1px solid #475569;padding:5px 7px;text-align:left;background:#f8fafc;">अंतिम डेटा अपडेट समय</th>
-              <td style="border:1px solid #475569;padding:5px 7px;font-size:10px;">${r.updatedAt || "अभी प्रविष्टि नहीं की गई"} &nbsp;|&nbsp; रिपोर्ट डाउनलोड: ${genTime}</td>
+              <th style="border:1px solid #475569;padding:4px 7px;text-align:left;background:#f8fafc;">अंतिम डेटा अपडेट समय</th>
+              <td style="border:1px solid #475569;padding:4px 7px;font-size:9.5px;">${r.updatedAt || "अभी प्रविष्टि नहीं की गई"} &nbsp;|&nbsp; रिपोर्ट डाउनलोड: ${genTime}</td>
             </tr>
           </table>
 
-          <div style="font-size:11px;font-weight:800;color:#14532d;margin-bottom:5px;border-bottom:1px solid #cbd5e1;padding-bottom:2px;">
+          <div style="font-size:10.5px;font-weight:800;color:#14532d;margin-bottom:4px;border-bottom:1px solid #cbd5e1;padding-bottom:2px;">
             📸 लाइव मोबाइल कैमरा फ़ोटो (${pCount} / 6 अपलोड)
           </div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px;">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px;">
             ${pHtml}
           </div>
 
-          <div style="display:flex;justify-content:space-between;font-size:10px;padding-top:16px;color:#334155;">
+          <div style="display:flex;justify-content:space-between;font-size:9.5px;padding-top:12px;color:#334155;">
             <div style="text-align:center;width:30%;border-top:1px solid #64748b;padding-top:3px;">हस्ताक्षर केंद्र प्रभारी</div>
             <div style="text-align:center;width:30%;border-top:1px solid #64748b;padding-top:3px;">हस्ताक्षर संस्था प्रबंधक</div>
             <div style="text-align:center;width:30%;border-top:1px solid #64748b;padding-top:3px;">सत्यापनकर्ता अधिकारी / Admin</div>
