@@ -91,7 +91,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v22)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v23)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -112,12 +112,12 @@
   <main id="loginScreen" class="max-w-md mx-auto px-4 pt-6 pb-12">
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
-        <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v22)</p>
+        <h2 class="text-lg font-extrabold">उपार्जन केंद्र पोर्टल लॉगिन</h2>
+        <p class="text-[11px] text-emerald-100 mt-0.5">113 उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा (v23)</p>
       </div>
 
-      <!-- 4 Role Tabs -->
-      <div class="grid grid-cols-4 border-b border-slate-200 bg-slate-50 text-[11px]">
+      <!-- 3 Front Role Tabs (Admin removed from top) -->
+      <div class="grid grid-cols-3 border-b border-slate-200 bg-slate-50 text-xs">
         <button type="button" id="tabCenter" onclick="switchLoginTab('center')" class="py-2.5 px-1 font-extrabold text-emerald-900 border-b-2 border-emerald-700 bg-white">
           🌾 केंद्र (113)
         </button>
@@ -127,40 +127,29 @@
         <button type="button" id="tabShakha" onclick="switchLoginTab('shakha')" class="py-2.5 px-1 font-bold text-slate-500 hover:text-slate-700">
           🏦 शाखा (10)
         </button>
-        <button type="button" id="tabAdmin" onclick="switchLoginTab('admin')" class="py-2.5 px-1 font-bold text-slate-500 hover:text-slate-700">
-          🛡️ Admin
-        </button>
       </div>
 
-      <!-- 1. CENTER LOGIN -->
+      <!-- 1. CENTER LOGIN (113 Centers List + 8-Digit ID Auto-Login Search Box Below) -->
       <form id="centerLoginForm" onsubmit="handleCenterLogin(event)" class="p-5 space-y-3.5">
-        <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2">
-          <label class="block text-xs font-extrabold text-emerald-950">🔍 उपार्जन केंद्र खोजें (8-अंक ID या नाम से)</label>
-          <div class="relative">
-            <input type="text" id="centerLoginSearch" oninput="filterCenterLoginList(this.value)"
-              placeholder="उदा. 40000401 या अखरार लिखें..."
-              class="w-full px-3.5 py-2 pr-9 rounded-xl border border-emerald-300 bg-white text-sm font-bold focus:ring-2 focus:ring-emerald-600" />
-            <button type="button" id="clearCenterSearchBtn" onclick="clearCenterLoginSearch()" class="hidden absolute right-2.5 top-2 text-slate-400 hover:text-slate-700 font-bold text-sm">✕</button>
-          </div>
-          <div id="centerSearchResults" class="hidden max-h-44 overflow-y-auto bg-white border border-emerald-200 rounded-xl divide-y divide-slate-100 shadow-sm"></div>
-          <p id="centerSearchCount" class="text-[10.5px] text-emerald-800 font-semibold">सभी 113 उपार्जन केंद्र उपलब्ध हैं</p>
-        </div>
-
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">📋 सभी 113 उपार्जन केंद्रों की सूची से चुनें</label>
+          <label class="block text-xs font-extrabold text-slate-800 mb-1">📋 113 उपार्जन केंद्रों की सूची</label>
           <select id="centerSelectDropdown" onchange="onCenterDropdownChange(this.value)"
             class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold focus:ring-2 focus:ring-emerald-600">
             <option value="">-- उपार्जन केंद्र चुनें (113 केंद्र) --</option>
           </select>
         </div>
 
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">अथवा 8-अंक उपार्जन केंद्र ID / नाम लिखें</label>
-          <input list="centersDatalist" id="centerCodeInput" maxlength="8" inputmode="numeric" required
-            placeholder="उदा. 40000401"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-600 font-bold text-base tracking-wider" />
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-1.5">
+          <label class="block text-xs font-extrabold text-emerald-950">🔍 8-अंक उपार्जन केंद्र ID सर्च करें</label>
+          <div class="relative">
+            <input type="text" list="centersDatalist" id="centerCodeInput" maxlength="8" inputmode="numeric" required
+              oninput="onCenterIdSearchInput(this.value)"
+              placeholder="8-अंक ID डालें (उदा. 40000401)"
+              class="w-full px-3.5 py-2.5 pr-9 rounded-xl border border-emerald-300 bg-white focus:ring-2 focus:ring-emerald-600 font-extrabold text-base tracking-wider" />
+            <button type="button" id="clearCenterSearchBtn" onclick="clearCenterIdSearch()" class="hidden absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-700 font-bold text-sm">✕</button>
+          </div>
           <datalist id="centersDatalist"></datalist>
-          <p id="selectedCenterPreview" class="text-xs text-emerald-700 font-bold mt-1 min-h-[16px]"></p>
+          <p id="selectedCenterPreview" class="text-xs text-emerald-800 font-bold min-h-[16px]"></p>
         </div>
 
         <div>
@@ -263,6 +252,11 @@
       <p id="pwaManualHint" class="hidden text-[11px] text-amber-200 mt-2 pt-2 border-t border-emerald-700/70">
         👉 यदि पॉपअप न खुले, तो Chrome के ऊपर दाईं ओर <b>⋮ (3 डॉट्स)</b> दबाएँ → <b>"Install app"</b> या <b>"Add to Home screen"</b> चुनें।
       </p>
+    </div>
+    <div class="mt-4 text-center">
+      <button type="button" onclick="switchLoginTab('admin')" class="text-[11px] text-slate-400 hover:text-slate-600 underline">
+        जिला नियंत्रण कक्ष
+      </button>
     </div>
   </main>
 
@@ -1159,17 +1153,7 @@
         });
       });
 
-      document.getElementById("centerCodeInput").addEventListener("input", (e) => {
-        const v = e.target.value.trim();
-        const found = MASTER_CENTERS.find(c => c.code === v);
-        const pv = document.getElementById("selectedCenterPreview");
-        if (found) {
-          sel.value = found.code;
-          pv.textContent = `✓ ${found.kendra} | अनुभाग: ${found.anubhag} | शाखा: ${found.shakha}`;
-        } else {
-          pv.textContent = v ? "8-अंकों का वैध कोड लिखें या ऊपर सूची से चुनें" : "";
-        }
-      });
+
 
       fetchAllFromFirebase(false);
     }
@@ -1177,97 +1161,60 @@
     function onCenterDropdownChange(val) {
       if (!val) return;
       document.getElementById("centerCodeInput").value = val;
+      const clrBtn = document.getElementById("clearCenterSearchBtn");
+      if (clrBtn) clrBtn.classList.remove("hidden");
       const found = MASTER_CENTERS.find(c => c.code === val);
       if (found) {
-        document.getElementById("selectedCenterPreview").textContent = `✓ ${found.kendra} | अनुभाग: ${found.anubhag} | शाखा: ${found.shakha}`;
+        const pv = document.getElementById("selectedCenterPreview");
+        pv.textContent = `✅ ${found.sr}. ${found.kendra} | अनुभाग: ${found.anubhag} | शाखा: ${found.shakha}`;
+        pv.className = "text-xs text-emerald-800 font-extrabold min-h-[16px]";
+        document.getElementById("centerPasswordInput").focus();
       }
     }
 
-    function filterCenterLoginList(query) {
-      const q = (query || "").trim().toLowerCase();
-      const sel = document.getElementById("centerSelectDropdown");
-      const resBox = document.getElementById("centerSearchResults");
-      const cntEl = document.getElementById("centerSearchCount");
+    function onCenterIdSearchInput(val) {
+      const digits = (val || "").replace(/\D/g, "").slice(0, 8);
+      const inp = document.getElementById("centerCodeInput");
+      if (inp.value !== digits) inp.value = digits;
+
       const clrBtn = document.getElementById("clearCenterSearchBtn");
+      if (clrBtn) clrBtn.classList.toggle("hidden", !digits);
 
-      if (clrBtn) clrBtn.classList.toggle("hidden", !q);
+      const sel = document.getElementById("centerSelectDropdown");
+      const pv = document.getElementById("selectedCenterPreview");
 
-      const matches = q
-        ? MASTER_CENTERS.filter(c =>
-            c.code.includes(q) ||
-            c.kendraName.toLowerCase().includes(q) ||
-            c.samitiName.toLowerCase().includes(q) ||
-            c.anubhag.toLowerCase().includes(q) ||
-            c.shakha.toLowerCase().includes(q)
-          )
-        : MASTER_CENTERS;
-
-      // Update dropdown options to match search
-      sel.innerHTML = `<option value="">-- उपार्जन केंद्र चुनें (${matches.length} केंद्र) --</option>`;
-      matches.forEach(c => {
-        const opt = document.createElement("option");
-        opt.value = c.code;
-        opt.textContent = `${c.sr}. ${c.kendraName} (${c.code}) — ${c.anubhag}`;
-        sel.appendChild(opt);
-      });
-
-      if (!q) {
-        resBox.classList.add("hidden");
-        resBox.innerHTML = "";
-        cntEl.textContent = "सभी 113 उपार्जन केंद्र उपलब्ध हैं";
+      if (!digits) {
+        sel.value = "";
+        pv.textContent = "";
         return;
       }
 
-      if (matches.length === 0) {
-        resBox.classList.add("hidden");
-        resBox.innerHTML = "";
-        cntEl.textContent = "❌ इस ID या नाम से कोई उपार्जन केंद्र नहीं मिला";
-        return;
-      }
-
-      cntEl.textContent = `✅ ${matches.length} उपार्जन केंद्र मिले — चुनने के लिए क्लिक करें`;
-      resBox.innerHTML = "";
-      matches.slice(0, 15).forEach(c => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.onclick = () => selectCenterFromSearch(c.code);
-        btn.className = "w-full text-left px-3 py-2 hover:bg-emerald-50 flex items-center justify-between gap-2 text-xs";
-        btn.innerHTML = `
-          <div>
-            <div class="font-extrabold text-slate-900">${c.sr}. ${c.kendraName}</div>
-            <div class="text-[10px] text-slate-500">समिति: ${c.samitiName} | ${c.anubhag} | शाखा: ${c.shakha}</div>
-          </div>
-          <span class="shrink-0 bg-emerald-100 text-emerald-900 font-mono font-extrabold px-2 py-0.5 rounded">${c.code}</span>
-        `;
-        resBox.appendChild(btn);
-      });
-      resBox.classList.remove("hidden");
-
-      // Auto-select immediately if exact 8-digit ID matches or only 1 center remains
-      const exact = matches.find(c => c.code === q);
-      if (exact || matches.length === 1) {
-        const target = exact || matches[0];
-        sel.value = target.code;
-        document.getElementById("centerCodeInput").value = target.code;
-        document.getElementById("selectedCenterPreview").textContent = `✓ ${target.kendra} | अनुभाग: ${target.anubhag} | शाखा: ${target.shakha}`;
+      const exact = MASTER_CENTERS.find(c => c.code === digits);
+      if (exact) {
+        sel.value = exact.code;
+        pv.textContent = `✅ ${exact.sr}. ${exact.kendra} | अनुभाग: ${exact.anubhag} | शाखा: ${exact.shakha}`;
+        pv.className = "text-xs text-emerald-800 font-extrabold min-h-[16px]";
+        // Auto-focus password box immediately once 8-digit ID matches
+        document.getElementById("centerPasswordInput").focus();
+      } else if (digits.length === 8) {
+        sel.value = "";
+        pv.textContent = "❌ यह 8-अंक उपार्जन केंद्र ID सूची में नहीं है";
+        pv.className = "text-xs text-red-600 font-bold min-h-[16px]";
+      } else {
+        const partial = MASTER_CENTERS.filter(c => c.code.startsWith(digits));
+        pv.textContent = partial.length
+          ? `🔎 ${partial.length} केंद्र मिल रहे हैं — पूरे 8 अंक डालें...`
+          : "❌ कोई मेल खाता ID नहीं मिला";
+        pv.className = "text-xs text-slate-600 font-semibold min-h-[16px]";
       }
     }
 
-    function selectCenterFromSearch(code) {
-      const found = MASTER_CENTERS.find(c => c.code === code);
-      if (!found) return;
-      document.getElementById("centerLoginSearch").value = `${found.code} - ${found.kendraName}`;
-      document.getElementById("centerSelectDropdown").value = found.code;
-      document.getElementById("centerCodeInput").value = found.code;
-      document.getElementById("selectedCenterPreview").textContent = `✓ ${found.kendra} | अनुभाग: ${found.anubhag} | शाखा: ${found.shakha}`;
-      document.getElementById("centerSearchResults").classList.add("hidden");
-      document.getElementById("centerPasswordInput").focus();
-    }
-
-    function clearCenterLoginSearch() {
-      document.getElementById("centerLoginSearch").value = "";
-      filterCenterLoginList("");
-      document.getElementById("centerLoginSearch").focus();
+    function clearCenterIdSearch() {
+      document.getElementById("centerCodeInput").value = "";
+      document.getElementById("centerSelectDropdown").value = "";
+      document.getElementById("selectedCenterPreview").textContent = "";
+      document.getElementById("clearCenterSearchBtn").classList.add("hidden");
+      document.getElementById("centerCodeInput").focus();
     }
 
     function togglePassVis(id) {
@@ -1382,9 +1329,11 @@
       ["center", "ceo", "shakha", "admin"].forEach(t => {
         document.getElementById(t + "LoginForm").classList.toggle("hidden", t !== tab);
         const btn = document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1));
-        btn.className = t === tab
-          ? "py-2.5 px-1 font-extrabold text-emerald-900 border-b-2 border-emerald-700 bg-white"
-          : "py-2.5 px-1 font-bold text-slate-500 hover:text-slate-700";
+        if (btn) {
+          btn.className = t === tab
+            ? "py-2.5 px-1 font-extrabold text-emerald-900 border-b-2 border-emerald-700 bg-white"
+            : "py-2.5 px-1 font-bold text-slate-500 hover:text-slate-700";
+        }
       });
     }
 
