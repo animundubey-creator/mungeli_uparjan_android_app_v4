@@ -91,7 +91,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v28)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v29)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -113,7 +113,7 @@
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
         <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v28)</p>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v29)</p>
       </div>
 
       <!-- 4 Role Tabs -->
@@ -1285,12 +1285,12 @@
 
     const ANUBHAG_LIST = ["मुंगेली", "पथरिया", "लोरमी"];
     function isCeoLocked(anubhag) {
-      // Default LOCKED (true) until Admin explicitly unlocks (false)
-      return !appState.ceoLocks || appState.ceoLocks[anubhag] !== false;
+      // Unlocked by default; locked only when Admin explicitly sets true
+      return !!(appState.ceoLocks && appState.ceoLocks[anubhag] === true);
     }
     function isShakhaLocked(shakha) {
-      // Default LOCKED (true) until Admin explicitly unlocks (false)
-      return !appState.shakhaLocks || appState.shakhaLocks[shakha] !== false;
+      // Unlocked by default; locked only when Admin explicitly sets true
+      return !!(appState.shakhaLocks && appState.shakhaLocks[shakha] === true);
     }
     function updateLoginLockPreviews() {
       const ceoSel = document.getElementById("ceoSelectInput")?.value;
@@ -1800,6 +1800,8 @@
       document.getElementById("cdLockNotice").classList.toggle("hidden", !isLocked);
       document.getElementById("saveCenterBtn").classList.toggle("hidden", isLocked);
       document.querySelectorAll(".editable-field").forEach(el => el.disabled = isLocked);
+      document.getElementById("centerFullPdfBtn")?.classList.toggle("hidden", isLocked);
+      document.getElementById("centerFullImgBtn")?.classList.toggle("hidden", isLocked);
       document.getElementById("centerDocUploadBtn")?.classList.toggle("hidden", isLocked);
       document.getElementById("centerDocResetBtn")?.classList.toggle("hidden", isLocked);
       renderUploadedDocsList(code, "centerDocsList", "centerDocCountBadge", isLocked);
@@ -2217,23 +2219,32 @@
       return "Admin";
     }
 
-    // Store large Full PDF / Full Image in chunked Firebase node so up to 25 MB files work cleanly
-    async function saveDocBlobChunked(blobKey, dataUrl) {
+    // Store full PDF / full HD image in 1.5 MB Firebase chunks with progress updates
+    async function saveDocBlobChunked(blobKey, dataUrl, fileName) {
       docBlobMemoryCache[blobKey] = dataUrl;
-      const CHUNK_SIZE = 3500000; // ~3.5 MB base64 per chunk (well within Firebase 10 MB node limit)
+      const CHUNK_SIZE = 1500000;
       const totalChunks = Math.max(1, Math.ceil(dataUrl.length / CHUNK_SIZE));
-      await fetch(`${FIREBASE_BLOBS_BASE}/${blobKey}/meta.json`, {
+      const metaRes = await fetch(`${FIREBASE_BLOBS_BASE}/${blobKey}/meta.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ totalChunks, length: dataUrl.length })
+        body: JSON.stringify({ totalChunks, length: dataUrl.length, name: fileName || "" })
       });
+      if (!metaRes.ok) {
+        throw new Error("सर्वर से कनेक्शन नहीं हो पाया (HTTP " + metaRes.status + ")");
+      }
       for (let i = 0; i < totalChunks; i++) {
+        if (totalChunks > 1) {
+          showToast(`⏳ "${fileName}" अपलोड हो रहा है (${i + 1}/${totalChunks})...`);
+        }
         const slice = dataUrl.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
-        await fetch(`${FIREBASE_BLOBS_BASE}/${blobKey}/c_${i}.json`, {
+        const cRes = await fetch(`${FIREBASE_BLOBS_BASE}/${blobKey}/c_${i}.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(slice)
         });
+        if (!cRes.ok) {
+          throw new Error(`भाग ${i + 1}/${totalChunks} अपलोड विफल (HTTP ${cRes.status})`);
+        }
       }
     }
 
@@ -2303,7 +2314,6 @@
         <option value="SHARED_ALL">🌐 सभी केंद्रों के लिए एकजाई मुख्य PDF / इमेज (${sharedCnt} फ़ाइल)</option>
       `;
 
-      // Show scoped centers first, and if CEO/Shakha, also provide all 113 centers so any center can be accessed
       const scopedCodes = new Set(scoped.map(c => c.code));
       scoped.forEach((c, idx) => {
         const dCnt = Array.isArray(appState.records[c.code]?.uploadedDocs) ? appState.records[c.code].uploadedDocs.length : 0;
@@ -2353,7 +2363,6 @@
       }
 
       if (target === "ALL") {
-        // Consolidated view of ALL centers' uploaded PDFs & Images + Shared All-Centers Docs
         const combined = [];
         const sharedDocs = Array.isArray(appState.sharedAllCentersDocs) ? appState.sharedAllCentersDocs : [];
         sharedDocs.forEach((doc, idx) => {
@@ -2395,6 +2404,7 @@
         filtered.forEach((item, rowNum) => {
           const doc = item.doc;
           const isPdf = doc.type === "pdf";
+          const sizeLabel = doc.sizeKB >= 1024 ? `${(doc.sizeKB / 1024).toFixed(1)} MB` : `${doc.sizeKB || 0} KB`;
           const row = document.createElement("div");
           row.className = "flex flex-wrap items-center justify-between gap-2 bg-white border border-indigo-200 rounded-xl px-2.5 py-2 text-xs shadow-sm";
           row.innerHTML = `
@@ -2404,7 +2414,7 @@
               </span>
               <div class="min-w-0">
                 <div class="font-extrabold text-emerald-950 truncate">${rowNum + 1}. ${item.centerLabel} — <span class="text-slate-900">${doc.name}</span></div>
-                <div class="text-[10px] text-slate-500">${item.subLabel} • ${doc.sizeKB || 0} KB • ${doc.uploadedBy || ""}</div>
+                <div class="text-[10px] text-slate-500">${item.subLabel} • ${sizeLabel} • ${doc.uploadedBy || ""}</div>
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
@@ -2424,10 +2434,7 @@
     function triggerQuickMonitorDocUpload(mode = "both") {
       const selVal = document.getElementById("monQuickDocCenterSelect")?.value;
       if (!selVal || selVal === "ALL") {
-        // Default to SHARED_ALL (सभी केंद्रों के लिए एकजाई) if user hasn't picked a single center, or let them confirm
-        if (confirm("आपने कोई एक केंद्र नहीं चुना है — क्या आप यह पूरा PDF / पूरा इमेज सभी 113 केंद्रों (एकजाई) के लिए अपलोड करना चाहते हैं?
-
-(किसी एक केंद्र के लिए अपलोड करने हेतु 'Cancel' दबाकर ऊपर सूची से केंद्र चुनें)")) {
+        if (confirm("आपने कोई एक केंद्र नहीं चुना है — क्या आप यह पूरा PDF / पूरा इमेज सभी 113 केंद्रों (एकजाई) के लिए अपलोड करना चाहते हैं?\n\n(किसी एक केंद्र के लिए अपलोड करने हेतु 'Cancel' दबाकर ऊपर सूची से केंद्र चुनें)")) {
           document.getElementById("monQuickDocCenterSelect").value = "SHARED_ALL";
           renderMonitorQuickDocs();
           triggerDocUploadForCode("SHARED_ALL", "quick", mode);
@@ -2497,7 +2504,7 @@
 
       const slotsLeft = MAX_DOCS_PER_BUCKET - currentDocs.length;
       const toProcess = files.slice(0, slotsLeft);
-      showToast("⏳ पूरा PDF / इमेज अपलोड हो रहा है...");
+      showToast("⏳ पूरा PDF / पूरा इमेज अपलोड हो रहा है...");
 
       let addedCount = 0;
       for (const file of toProcess) {
@@ -2522,13 +2529,12 @@
         }
 
         try {
-          // Upload FULL original PDF and FULL original HD Image without compression/loss
           const fullDataUrl = await readFileAsDataUrl(file);
           const approxKB = Math.max(1, Math.round(file.size / 1024));
           const docId = "doc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
           const blobKey = `${code}_${docId}`;
 
-          await saveDocBlobChunked(blobKey, fullDataUrl);
+          await saveDocBlobChunked(blobKey, fullDataUrl, file.name);
 
           currentDocs.push({
             id: docId,
