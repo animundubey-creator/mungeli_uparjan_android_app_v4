@@ -91,7 +91,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v23)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v24)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -112,12 +112,12 @@
   <main id="loginScreen" class="max-w-md mx-auto px-4 pt-6 pb-12">
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
-        <h2 class="text-lg font-extrabold">उपार्जन केंद्र पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">113 उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा (v23)</p>
+        <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v24)</p>
       </div>
 
-      <!-- 3 Front Role Tabs (Admin removed from top) -->
-      <div class="grid grid-cols-3 border-b border-slate-200 bg-slate-50 text-xs">
+      <!-- 4 Role Tabs -->
+      <div class="grid grid-cols-4 border-b border-slate-200 bg-slate-50 text-[11px]">
         <button type="button" id="tabCenter" onclick="switchLoginTab('center')" class="py-2.5 px-1 font-extrabold text-emerald-900 border-b-2 border-emerald-700 bg-white">
           🌾 केंद्र (113)
         </button>
@@ -126,6 +126,9 @@
         </button>
         <button type="button" id="tabShakha" onclick="switchLoginTab('shakha')" class="py-2.5 px-1 font-bold text-slate-500 hover:text-slate-700">
           🏦 शाखा (10)
+        </button>
+        <button type="button" id="tabAdmin" onclick="switchLoginTab('admin')" class="py-2.5 px-1 font-bold text-slate-500 hover:text-slate-700">
+          🛡️ Admin
         </button>
       </div>
 
@@ -252,11 +255,6 @@
       <p id="pwaManualHint" class="hidden text-[11px] text-amber-200 mt-2 pt-2 border-t border-emerald-700/70">
         👉 यदि पॉपअप न खुले, तो Chrome के ऊपर दाईं ओर <b>⋮ (3 डॉट्स)</b> दबाएँ → <b>"Install app"</b> या <b>"Add to Home screen"</b> चुनें।
       </p>
-    </div>
-    <div class="mt-4 text-center">
-      <button type="button" onclick="switchLoginTab('admin')" class="text-[11px] text-slate-400 hover:text-slate-600 underline">
-        जिला नियंत्रण कक्ष
-      </button>
     </div>
   </main>
 
