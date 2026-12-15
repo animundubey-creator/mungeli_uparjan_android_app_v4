@@ -21,8 +21,10 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    body, input, textarea, select, button, table, th, td, pre {
+      font-family: 'Noto Sans Devanagari', 'Nirmala UI', 'Mangal', sans-serif;
+    }
     body {
-      font-family: 'Noto Sans Devanagari', sans-serif;
       background-color: #f1f5f9;
       -webkit-tap-highlight-color: transparent;
     }
@@ -93,7 +95,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v33)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v34)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -115,7 +117,7 @@
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
         <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v33)</p>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v34)</p>
       </div>
 
       <!-- 4 Role Tabs -->
@@ -1893,6 +1895,14 @@
       if (rec.extraNeed85 !== undefined && Math.abs((parseFloat(rec.extraNeed85) || 0) - calcE85) > 0.05) {
         rec.extraNeed85 = calcE85; changed = true;
       }
+      if (rec.vivaran !== undefined && rec.vivaran !== "") {
+        const cleanedViv = typeof cleanPureHindiVivaran === "function" ? cleanPureHindiVivaran(rec.vivaran) : rec.vivaran;
+        if (cleanedViv !== rec.vivaran) {
+          if (cleanedViv) rec.vivaran = cleanedViv;
+          else delete rec.vivaran;
+          changed = true;
+        }
+      }
       return { changed, rec };
     }
 
@@ -2932,39 +2942,146 @@
       }
     }
 
-    async function extractTextFromImageDataUrl(dataUrl, onProgress) {
-      await ensureOcrLibs();
-      if (typeof window.Tesseract === "undefined") {
-        throw new Error("OCR लाइब्रेरी लोड नहीं हुई। कृपया इंटरनेट कनेक्शन जाँचें।");
+    // ==================== PURE HINDI (DEVANAGARI) SANITIZER & HANDWRITTEN REGISTER NORMALIZER ====================
+    const STANDARD_HINDI_VIVARAN_CHIPS = [
+      "पर्याप्त।",
+      "स्थान उपलब्ध है।",
+      "स्थान कम है।",
+      "समतलीकरण कराना पड़ेगा।",
+      "मिट्टी पटवाना पड़ेगा।",
+      "बेजा कब्जा हटवाना पड़ेगा।",
+      "अन्य स्थान उपलब्ध है।",
+      "स्थान उपलब्ध का चयन हो गया है।",
+      "इस सप्ताह तक भर जायेगा।",
+      "क्षमता 30,000",
+      "क्षमता 40,000"
+    ];
+
+    function cleanPureHindiVivaran(rawText) {
+      if (!rawText) return "";
+      let s = normalizeDevanagariDigits(String(rawText));
+
+      // 1. Strip out Samiti/Kendra slash codes and 6-8 digit codes
+      s = s.replace(/\/\s*(?:400|630)\d{3,6}/g, " ");
+      s = s.replace(/\b(?:400|630)\d{3,6}\b/g, " ");
+
+      // 2. Remove ALL Latin/English letters (a-z, A-Z) so OCR hallucinations like "ia Rreer", "BIART", "Ths SE" NEVER appear!
+      s = s.replace(/[A-Za-z]+/g, " ");
+
+      // 3. Remove ugly ASCII/OCR symbol noise ([ ] { } _ = ~ ^ @ # $ % * \ < > ? ; : ' " |)
+      s = s.replace(/[\[\]\{\}_=~^@#$%*\\<>?;:'"&|]+/g, " ");
+
+      // 4. Remove standalone numbers UNLESS attached to "क्षमता" (e.g. "क्षमता 40,000" or "25,000 क्षमता" is preserved!)
+      s = s.replace(/(?<!क्षमता\s*)(?:^|\s)\d+(?:,\d+)*(?:\.\d+)?(?!\s*क्षमता)(?=\s|$)/g, " ");
+
+      // 5. Collapse whitespace and trim stray punctuation
+      s = s.replace(/\s+/g, " ").trim();
+      s = s.replace(/^[\s\-\.\,\/\(\)]+|[\s\-\,\/\(\)]+$/g, "").trim();
+
+      // 6. Normalize common handwritten Hindi OCR variations into crisp, pure Hindi phrases
+      const replacements = [
+        [/पर्या[प्फप][्ता]*/g, "पर्याप्त"],
+        [/समतली\s*करण/g, "समतलीकरण"],
+        [/कराना\s*प[डड़]ेगा/g, "कराना पड़ेगा"],
+        [/पटवाना\s*प[डड़]ेगा/g, "पटवाना पड़ेगा"],
+        [/हटवाना\s*प[डड़]ेगा/g, "हटवाना पड़ेगा"],
+        [/बेजा\s*क[ब्ब][्जा]*/g, "बेजा कब्जा"],
+        [/मि[ट्टट][्ीी]*/g, "मिट्टी"],
+        [/उपल[ब्ब][्ध]*/g, "उपलब्ध"],
+        [/[स्ष]थान/g, "स्थान"],
+        [/अ[न्यन][्]*/g, "अन्य"],
+        [/स[प्फ][्ता]*ह/g, "सप्ताह"],
+        [/क्ष[मम]ता/g, "क्षमता"]
+      ];
+      for (const [pat, rep] of replacements) {
+        s = s.replace(pat, rep);
       }
-      const upscaledUrl = await new Promise((resolve) => {
+
+      // 7. Clean up isolated single-character Devanagari noise (e.g. stray "उ" or "त" surrounded by spaces)
+      s = s.replace(/(?:^|\s)[\u0905-\u0939](?=\s|$)/g, " ").replace(/\s+/g, " ").trim();
+      s = s.replace(/^[\s\-\.\,\/\(\)]+|[\s\-\,\/\(\)]+$/g, "").trim();
+
+      // 8. Must contain at least 3 valid Devanagari letters to be accepted as genuine Hindi विवरण
+      const devChars = (s.match(/[\u0900-\u097F]/g) || []).length;
+      if (devChars < 3) return "";
+
+      return s;
+    }
+
+    async function preprocessCanvasForHindiOcr(dataUrl, cropLeftRatio = 0, cropRightRatio = 1, highContrast = false) {
+      return await new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
-          const minW = 1800;
-          const scale = img.width < minW ? Math.min(2.4, minW / (img.width || minW)) : 1;
+          const srcW = img.width || 1200;
+          const srcH = img.height || 900;
+          const sx = Math.floor(srcW * cropLeftRatio);
+          const sw = Math.max(100, Math.floor(srcW * (cropRightRatio - cropLeftRatio)));
+          const minW = cropLeftRatio > 0 ? 1400 : 1800;
+          const scale = sw < minW ? Math.min(2.6, minW / sw) : 1.25;
+
           const canvas = document.createElement("canvas");
-          canvas.width = Math.round((img.width || 1200) * scale);
-          canvas.height = Math.round((img.height || 900) * scale);
+          canvas.width = Math.round(sw * scale);
+          canvas.height = Math.round(srcH * scale);
           const ctx = canvas.getContext("2d");
           ctx.fillStyle = "#ffffff";
           ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, sx, 0, sw, srcH, 0, 0, canvas.width, canvas.height);
+
+          if (highContrast) {
+            try {
+              const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+              const d = imgData.data;
+              for (let i = 0; i < d.length; i += 4) {
+                // Weighted luminance emphasizing blue/black pen ink on white paper
+                const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                const v = lum < 178 ? Math.max(0, (lum - 50) * 1.4) : 255;
+                d[i] = d[i + 1] = d[i + 2] = v;
+              }
+              ctx.putImageData(imgData, 0, 0);
+            } catch (e) {}
+          }
           resolve(canvas.toDataURL("image/png"));
         };
         img.onerror = () => resolve(dataUrl);
         img.src = dataUrl;
       });
+    }
 
+    async function extractTextFromImageDataUrl(dataUrl, onProgress) {
+      await ensureOcrLibs();
+      if (typeof window.Tesseract === "undefined") {
+        throw new Error("OCR लाइब्रेरी लोड नहीं हुई। कृपया इंटरनेट कनेक्शन जाँचें।");
+      }
+
+      // Pass 1: Full-table OCR (for center names, codes, and numeric columns)
+      const fullUpscaledUrl = await preprocessCanvasForHindiOcr(dataUrl, 0, 1, false);
       const worker = await window.Tesseract.createWorker("hin+eng", 1, {
         logger: (m) => {
           if (m && typeof m.progress === "number" && typeof onProgress === "function") {
-            onProgress(Math.round(m.progress * 100), m.status || "");
+            onProgress(Math.round(m.progress * 60), m.status || "");
           }
         }
       });
-      const ret = await worker.recognize(upscaledUrl);
+      const retFull = await worker.recognize(fullUpscaledUrl);
       await worker.terminate();
-      return ret?.data?.text || "";
+
+      // Pass 2: Dedicated Right-Column ("विवरण") Hindi-ONLY OCR with high-contrast pen enhancement
+      let rightColHindiText = "";
+      try {
+        const rightCropUrl = await preprocessCanvasForHindiOcr(dataUrl, 0.56, 1.0, true);
+        const hinWorker = await window.Tesseract.createWorker("hin", 1, {
+          logger: (m) => {
+            if (m && typeof m.progress === "number" && typeof onProgress === "function") {
+              onProgress(60 + Math.round(m.progress * 40), "हिंदी विवरण रीडिंग...");
+            }
+          }
+        });
+        const retHin = await hinWorker.recognize(rightCropUrl);
+        await hinWorker.terminate();
+        rightColHindiText = retHin?.data?.text || "";
+      } catch (e) {}
+
+      return (retFull?.data?.text || "") + (rightColHindiText ? `\n=== विवरण_कॉलम_हिंदी ===\n${rightColHindiText}` : "");
     }
 
     async function extractTextFromPdfDataUrl(dataUrl, onProgress) {
@@ -3014,7 +3131,6 @@
 
     function extractNumbersFromLine(line) {
       const norm = normalizeDevanagariDigits(line).replace(/(\d),(\d)/g, "$1$2");
-      // Strip out Samiti/Kendra slash codes like /40004104, /4000404, /630024 BEFORE extracting numbers!
       const withoutSlashCodes = norm.replace(/\/\s*(?:400|630)\d{3,6}/g, " ");
       const matches = withoutSlashCodes.match(/-?\d+(?:\.\d+)?/g) || [];
       return matches
@@ -3029,18 +3145,10 @@
       // 1. If explicit "विवरण :" label is present, capture its text directly
       const explicitLabel = s.match(/विवरण\s*[:\-]\s*([^\n]{2,300})/i);
       if (explicitLabel && explicitLabel[1].trim() && explicitLabel[1].trim() !== "-") {
-        return explicitLabel[1].trim().replace(/\s+/g, " ");
+        return cleanPureHindiVivaran(explicitLabel[1]);
       }
 
-      // 2. Remove slash codes (/40004104, /630024) and standalone 6-8 digit codes
-      s = s.replace(/\/\s*(?:400|630)\d{3,6}/g, " ");
-      s = s.replace(/\b(?:400|630)\d{3,6}\b/g, " ");
-
-      // 3. Remove pipe separators & tabular numbers (pure integers/decimals like 517, 526.832, 27337.31, 15000)
-      s = s.replace(/\|/g, " ");
-      s = s.replace(/(?:^|\s)[+-]?\d+(?:,\d+)*(?:\.\d+)?(?=\s|$)/g, " ");
-
-      // 4. Remove center name, samiti name, anubhag, tehsil, shakha, and standalone हाँ / नहीं tokens
+      // 2. Remove center name, samiti name, anubhag, tehsil, shakha, and standalone हाँ / नहीं tokens
       const tokensToStrip = [
         matchedCenter.kendraName,
         matchedCenter.samitiName,
@@ -3054,15 +3162,8 @@
         s = s.replace(new RegExp(escaped, "gi"), " ");
       }
 
-      // Remove standalone site-availability words & stray punctuation
       s = s.replace(/(?:^|\s)(?:हाँ|हा|नहीं|नही|पूर्ण|अपूर्ण|yes|no|क्र\.?|समिति|उपार्जन|केंद्र|केन्द्र|योग|कुल)(?=\s|$)/gi, " ");
-      s = s.replace(/^[\s\-\.\,\:\;\(\)\[\]\/]+|[\s\-\.\,\:\;\(\)\[\]\/]+$/g, "");
-      s = s.replace(/\s+/g, " ").trim();
-
-      // Keep only meaningful Hindi/text content (at least 2 Devanagari or alphabetic characters)
-      const meaningfulChars = s.replace(/[\s\d\-\.\,\:\;\(\)\[\]\/]+/g, "");
-      if (meaningfulChars.length < 2) return "";
-      return s;
+      return cleanPureHindiVivaran(s);
     }
 
     function parseLabeledFieldsFromText(text, centerObj) {
@@ -3125,7 +3226,10 @@
       if (altArrMatch && altArrMatch[1].trim() !== "-") extracted.altArrangement = altArrMatch[1].trim();
 
       const vivMatch = norm.match(/(?:^|\n|\|)\s*विवरण\s*[:\-]\s*([^\n]{2,300})/i);
-      if (vivMatch && vivMatch[1].trim() !== "-") extracted.vivaran = vivMatch[1].trim();
+      if (vivMatch && vivMatch[1].trim() !== "-") {
+        const cleaned = cleanPureHindiVivaran(vivMatch[1]);
+        if (cleaned) extracted.vivaran = cleaned;
+      }
 
       const lvl = grabNum([/समतलीकरण[^\d\n]{0,25}(\d+(?:\.\d+)?)/i], 10000000);
       if (lvl !== null) extracted.newSiteLevelingCost = lvl;
@@ -3154,9 +3258,19 @@
       return extracted;
     }
 
-    // Smart arithmetic-verified parser for multi-center block tables (e.g. Pathariya block sheet) + Exact Hindi विवरण extraction
+    // Smart arithmetic-verified parser for multi-center block tables + Pure Hindi विवरण extraction
     function parseMultiCenterTableFromText(text, candidateCenters) {
-      const normText = normalizeDevanagariDigits(text);
+      const parts = String(text || "").split("=== विवरण_कॉलम_हिंदी ===");
+      const mainText = parts[0] || "";
+      const rightColText = parts[1] || "";
+
+      // Extract clean pure-Hindi lines from the dedicated right-column OCR pass (if available)
+      const rightColHindiLines = rightColText
+        .split(/\r?\n/)
+        .map(l => cleanPureHindiVivaran(l))
+        .filter(l => l && l !== "विवरण");
+
+      const normText = normalizeDevanagariDigits(mainText);
       const lines = normText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const resultsMap = {};
 
@@ -3190,12 +3304,12 @@
         return null;
       };
 
+      let matchedRowCounter = 0;
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
         const matchedCenter = findCenterInLine(line);
         if (!matchedCenter) continue;
 
-        // Collect continuation lines belonging to this center until the next center or total row starts
         const rowLines = [line];
         for (let j = i + 1; j < Math.min(lines.length, i + 4); j++) {
           const candLn = lines[j];
@@ -3215,7 +3329,7 @@
         const patch = {};
         const effRef = getEffectiveRecord(matchedCenter);
 
-        // STEP A: Identify rakba100 & rakba85 by checking ~85% ratio (rakba85 ≈ rakba100 * 0.85)
+        // STEP A: Identify rakba100 & rakba85
         let r100Idx = -1;
         for (let k = 0; k < dataNums.length - 1; k++) {
           const a = dataNums[k];
@@ -3234,7 +3348,7 @@
           }
         }
 
-        // STEP B: Identify availableCapacity using arithmetic verification against extraNeed100
+        // STEP B: Identify availableCapacity using arithmetic verification
         const refR100 = patch.rakba100 || parseFloat(effRef.rakba100) || 0;
         const searchStart = r100Idx !== -1 ? r100Idx + 2 : 0;
         const tailNums = dataNums.slice(searchStart);
@@ -3281,11 +3395,14 @@
         if (/अपूर्ण/.test(rowSource)) patch.altStatus = "अपूर्ण";
         else if (/पूर्ण/.test(rowSource)) patch.altStatus = "पूर्ण";
 
-        // STEP D: Extract exact Hindi "विवरण" (Details) written in the row
-        const hindiVivaran = extractCleanHindiVivaranFromRow(rowSource, matchedCenter);
-        if (hindiVivaran) {
-          patch.vivaran = hindiVivaran;
+        // STEP D: Pure Devanagari Hindi "विवरण" (prefer dedicated Hindi-only right-column OCR, fallback to cleaned row Hindi)
+        const hindiFromRightCol = rightColHindiLines[matchedRowCounter] || "";
+        const hindiFromRow = extractCleanHindiVivaranFromRow(rowSource, matchedCenter);
+        const bestPureHindi = hindiFromRightCol.length >= hindiFromRow.length ? hindiFromRightCol : hindiFromRow;
+        if (bestPureHindi) {
+          patch.vivaran = bestPureHindi;
         }
+        matchedRowCounter++;
 
         const remTail = rowSource.match(/(?:रिमार्क|टिप्पणी)\s*[:\-]?\s*([^\n]{2,100})/i);
         if (remTail) patch.remark = remTail[1].trim();
@@ -3301,7 +3418,22 @@
       return Object.values(resultsMap);
     }
 
-        // Build a clean Excel workbook directly from the extracted PDF/Image centers
+    function applyVivaranPresetChip(idx, phrase, replaceAll = false) {
+      const inp = document.getElementById(`af_viv_${idx}`);
+      if (!inp) return;
+      if (replaceAll || phrase === "") {
+        inp.value = phrase;
+      } else {
+        const cur = inp.value.trim();
+        if (!cur) inp.value = phrase;
+        else if (!cur.includes(phrase.replace(/।$/, ""))) {
+          inp.value = `${cur} / ${phrase}`;
+        }
+      }
+      onAfTableCellEdit(idx, "vivaran", inp.value);
+    }
+
+    // Build a clean Excel workbook directly from the extracted PDF/Image centers
     function buildConvertedExcelWorkbook(rowsList, sourceLabel) {
       const centersForExcel = rowsList.map(r => r.center);
       // Temporarily overlay extracted fields so buildExcelRows formats a clean, styled workbook
@@ -3447,6 +3579,7 @@
             const merged = { ...eff, ...existing, ...m.fields };
             const { rec: cleanMerged } = sanitizeSavedRecordForCenter(c, merged);
 
+            cleanMerged.vivaran = cleanPureHindiVivaran(cleanMerged.vivaran || "");
             const r100 = parseFloat(cleanMerged.rakba100 ?? c.rakba100) || 0;
             const r85 = parseFloat(cleanMerged.rakba85 ?? c.rakba85) || 0;
             const cap = parseFloat(cleanMerged.availableCapacity ?? c.availableCapacity) || 0;
@@ -3532,9 +3665,18 @@
                     <option value="नहीं" ${m.siteAvailable === 'नहीं' ? 'selected' : ''}>❌ नहीं</option>
                   </select>
                 </td>
-                <td class="p-1 border">
-                  <input type="text" value="${(m.vivaran || '').replace(/"/g, '&quot;')}" oninput="onAfTableCellEdit(${idx}, 'vivaran', this.value)"
-                    placeholder="हिंदी विवरण..." class="w-48 sm:w-60 px-2 py-1 border border-teal-400 rounded text-xs font-semibold text-teal-950 bg-teal-50/40" />
+                <td class="p-1.5 border min-w-[260px]">
+                  <input type="text" id="af_viv_${idx}" value="${cleanPureHindiVivaran(m.vivaran || '').replace(/"/g, '&quot;')}"
+                    oninput="onAfTableCellEdit(${idx}, 'vivaran', this.value)"
+                    placeholder="शुद्ध हिंदी विवरण लिखें या नीचे चुनें..."
+                    style="font-family:'Noto Sans Devanagari',sans-serif;"
+                    class="w-full px-2.5 py-1.5 border border-teal-400 rounded-lg text-xs font-bold text-teal-950 bg-teal-50/40" />
+                  <div class="flex flex-wrap gap-1 mt-1">
+                    ${STANDARD_HINDI_VIVARAN_CHIPS.map(ch =>
+                      `<button type="button" onclick="applyVivaranPresetChip(${idx}, '${ch}')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10px] font-bold px-1.5 py-0.5 rounded">${ch}</button>`
+                    ).join("")}
+                    <button type="button" onclick="applyVivaranPresetChip(${idx}, '', true)" class="bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-[10px] font-bold px-1.5 py-0.5 rounded">✕</button>
+                  </div>
                 </td>
               </tr>
             `;
