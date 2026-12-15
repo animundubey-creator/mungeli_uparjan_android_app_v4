@@ -16,7 +16,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body {
@@ -91,7 +92,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v17)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v19)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -113,7 +114,7 @@
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
         <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v17)</p>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v19)</p>
       </div>
 
       <!-- 4 Role Tabs -->
@@ -927,7 +928,7 @@
     </div>
   </div>
 
-  <!-- EXPORT / DOWNLOAD MODAL (ANDROID APK WEBVIEW + BROWSER FRIENDLY) -->
+  <!-- EXPORT / DOWNLOAD MODAL (EXCEL & LOADING) -->
   <div id="exportModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-3 text-center">
       <div id="expSpinner" class="text-3xl animate-pulse">⏳</div>
@@ -938,14 +939,46 @@
           📥 फ़ाइल डाउनलोड / सेव करें
         </a>
         <button type="button" id="expShareBtn" onclick="shareLastExportedFile()" class="w-full bg-green-600 hover:bg-green-700 text-white text-xs font-extrabold py-2.5 px-4 rounded-xl shadow">
-          📤 WhatsApp पर PDF / फ़ाइल शेयर करें
-        </button>
-        <button type="button" id="expPrintBtn" onclick="printLastReport()" class="hidden w-full bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold py-2.5 px-4 rounded-xl shadow">
-          🖨️ प्रिंट / PDF सेव (Chrome)
+          📤 WhatsApp पर फ़ाइल शेयर करें
         </button>
       </div>
       <button type="button" id="expCloseBtn" onclick="closeExportModal()" class="hidden w-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2 rounded-xl">
         बंद करें
+      </button>
+    </div>
+  </div>
+
+  <!-- DEDICATED PDF PREVIEW, DOWNLOAD & SHARE MODAL (NO PRINT OPTION) -->
+  <div id="pdfPreviewModal" class="hidden fixed inset-0 z-50 bg-slate-900/90 flex flex-col">
+    <!-- Top Sticky Toolbar -->
+    <div class="bg-emerald-950 text-white px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-lg shrink-0">
+      <div class="min-w-0">
+        <div class="text-xs sm:text-sm font-extrabold truncate" id="pdfPvTitle">👁️ पीडीएफ प्रीव्यू</div>
+        <div class="text-[10.5px] text-emerald-200" id="pdfPvMeta">तैयार</div>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <a id="pdfPvDownloadBtn" href="#" download="" class="bg-amber-400 hover:bg-amber-300 text-green-950 text-xs font-extrabold px-3 py-2 rounded-xl shadow inline-flex items-center gap-1">
+          📥 पीडीएफ डाउनलोड करें
+        </a>
+        <button type="button" onclick="shareLastExportedFile()" class="bg-green-500 hover:bg-green-400 text-green-950 text-xs font-extrabold px-3 py-2 rounded-xl shadow inline-flex items-center gap-1">
+          📤 पीडीएफ शेयर करें (WhatsApp)
+        </button>
+        <button type="button" onclick="closePdfPreviewModal()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow">
+          ✕ बंद करें
+        </button>
+      </div>
+    </div>
+
+    <!-- Scrollable A4 Page Preview Canvas -->
+    <div id="pdfPreviewPages" class="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4 flex flex-col items-center bg-slate-800"></div>
+
+    <!-- Bottom Quick Action Bar -->
+    <div class="bg-white border-t border-slate-200 px-3 py-2.5 flex flex-wrap items-center justify-center gap-2 shrink-0">
+      <a id="pdfPvDownloadBtnBottom" href="#" download="" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow">
+        📥 पीडीएफ डाउनलोड करें
+      </a>
+      <button type="button" onclick="shareLastExportedFile()" class="bg-green-600 hover:bg-green-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow">
+        💬 WhatsApp पर पीडीएफ शेयर करें
       </button>
     </div>
   </div>
@@ -1339,7 +1372,7 @@
       document.getElementById("centerPwdModal")?.classList.add("hidden");
       document.getElementById("monitorPwdModal")?.classList.add("hidden");
       document.getElementById("detailModal")?.classList.add("hidden");
-      if (typeof exitPrintPreview === "function") exitPrintPreview();
+      if (typeof closePdfPreviewModal === "function") closePdfPreviewModal();
       document.getElementById("loginScreen").classList.remove("hidden");
       ["centerPasswordInput", "ceoPasswordInput", "shakhaPasswordInput", "adminPasswordInput"].forEach(id => {
         document.getElementById(id).value = "";
@@ -2498,7 +2531,6 @@
       act.classList.add("hidden");
       act.classList.remove("flex");
       document.getElementById("expShareBtn").classList.add("hidden");
-      document.getElementById("expPrintBtn").classList.add("hidden");
       document.getElementById("expCloseBtn").classList.add("hidden");
       document.getElementById("exportModal").classList.remove("hidden");
     }
@@ -2568,22 +2600,26 @@
           : "📤 WhatsApp पर Excel शेयर करें";
       }
 
-      document.getElementById("expPrintBtn").classList.toggle("hidden", !allowPrint);
       document.getElementById("expCloseBtn").classList.remove("hidden");
       showToast(`✅ ${filename} तैयार हो गई!`);
     }
 
     async function shareLastExportedFile() {
       if (!lastExportBlob) {
-        showToast("पहले PDF तैयार होने दें");
+        showToast("पहले रिपोर्ट तैयार होने दें");
         return;
       }
+      const isPdf = lastExportMime === "application/pdf";
+      const fileTypeLabel = isPdf ? "PDF रिपोर्ट" : "Excel रिपोर्ट";
+      const fullSummary = buildWhatsAppSummaryText(lastExportFilename, fileTypeLabel);
+
+      // Direct native file share (runs synchronously inside user click so Android attaches the REAL PDF/Excel file to WhatsApp!)
       try {
         const file = new File([lastExportBlob], lastExportFilename, { type: lastExportMime });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
             title: lastExportFilename,
-            text: `मुंगेली उपार्जन केंद्र रिपोर्ट: ${lastExportFilename}`,
+            text: fullSummary,
             files: [file]
           });
           return;
@@ -2591,7 +2627,9 @@
       } catch (e) {
         if (e && e.name === "AbortError") return;
       }
-      // Desktop / fallback: trigger file download + open WhatsApp with prefilled message
+
+      // Desktop PC fallback (browsers cannot auto-attach local files into WhatsApp Desktop/Web):
+      // Download file + open WhatsApp with full data summary
       try {
         const a = document.createElement("a");
         a.href = lastExportObjectUrl || URL.createObjectURL(lastExportBlob);
@@ -2600,9 +2638,10 @@
         a.click();
         setTimeout(() => a.remove(), 300);
       } catch (e) {}
-      const msg = encodeURIComponent(`मुंगेली उपार्जन केंद्र की PDF रिपोर्ट (${lastExportFilename}) भेजी जा रही है।`);
-      window.open(`https://wa.me/?text=${msg}`, "_blank");
-      showToast("✅ फ़ाइल डाउनलोड हो गई — WhatsApp में अटैच (📎) करके भेजें");
+      const rawPhone = (document.getElementById("waPhoneInput")?.value || "").replace(/\D/g, "");
+      const waBase = (rawPhone && rawPhone.length === 10) ? `https://wa.me/91${rawPhone}?text=` : `https://wa.me/?text=`;
+      window.open(waBase + encodeURIComponent(fullSummary), "_blank");
+      showToast("✅ फ़ाइल Downloads में सेव हो गई — WhatsApp में 📎 Document से अटैच करें");
     }
 
     function setDynamicPrintPage(orientation) {
@@ -2974,31 +3013,114 @@
       exportWorkbookSmart(wb, cleanName, sName, "landscape");
     }
 
-    async function generatePdfFromPages(pageHtmlArray, fullPrintHtml, filename, orientation = "portrait", onBlobReady = null) {
-      lastPrintHtml = fullPrintHtml;
-      lastPrintOrientation = orientation || "portrait";
-      filename = String(filename || "रिपोर्ट.pdf").normalize("NFC");
-      openExportLoading("पीडीएफ रिपोर्ट तैयार हो रही है...", `कुल ${pageHtmlArray.length} पेज तैयार हो रहे हैं, कृपया प्रतीक्षा करें...`);
+    function loadExternalScriptOnce(url) {
+      return new Promise((resolve, reject) => {
+        const existing = Array.from(document.scripts).find(s => s.src === url);
+        if (existing) {
+          if (existing.dataset.loaded === "1") return resolve();
+          existing.addEventListener("load", () => resolve(), { once: true });
+          existing.addEventListener("error", () => reject(new Error("Script failed: " + url)), { once: true });
+          return;
+        }
+        const s = document.createElement("script");
+        s.src = url;
+        s.async = true;
+        s.onload = () => { s.dataset.loaded = "1"; resolve(); };
+        s.onerror = () => reject(new Error("Script failed: " + url));
+        document.head.appendChild(s);
+      });
+    }
 
-      if (typeof html2pdf === "undefined" || typeof html2canvas === "undefined") {
-        document.getElementById("expSpinner").textContent = "🖨️";
+    async function ensurePdfLibsLoaded() {
+      if (typeof window.html2canvas === "undefined") {
+        const urls = [
+          "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js",
+          "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+          "https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"
+        ];
+        for (const u of urls) {
+          try { await loadExternalScriptOnce(u); if (typeof window.html2canvas !== "undefined") break; } catch (e) {}
+        }
+      }
+      if (!(window.jspdf && window.jspdf.jsPDF) && typeof window.jsPDF === "undefined") {
+        const urls = [
+          "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js",
+          "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+          "https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js"
+        ];
+        for (const u of urls) {
+          try { await loadExternalScriptOnce(u); if ((window.jspdf && window.jspdf.jsPDF) || typeof window.jsPDF !== "undefined") break; } catch (e) {}
+        }
+      }
+      const jsPdfCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
+      return { html2canvasFn: window.html2canvas, jsPdfCtor };
+    }
+
+    function openPdfPreviewModal(blob, filename, pageImages, orientation) {
+      closeExportModal();
+      if (lastExportObjectUrl) {
+        try { URL.revokeObjectURL(lastExportObjectUrl); } catch (e) {}
+      }
+      filename = String(filename || "रिपोर्ट.pdf").normalize("NFC");
+      lastExportBlob = blob;
+      lastExportFilename = filename;
+      lastExportMime = "application/pdf";
+      lastExportObjectUrl = URL.createObjectURL(blob);
+
+      const sizeKB = Math.max(1, Math.round(blob.size / 1024));
+      document.getElementById("pdfPvTitle").textContent = `👁️ ${filename}`;
+      document.getElementById("pdfPvMeta").textContent = `कुल पेज: ${pageImages.length} • साइज: ${sizeKB} KB • A4 (${orientation === "landscape" ? "आड़ा" : "सीधा"})`;
+
+      ["pdfPvDownloadBtn", "pdfPvDownloadBtnBottom"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.href = lastExportObjectUrl;
+          el.download = filename;
+        }
+      });
+
+      const container = document.getElementById("pdfPreviewPages");
+      container.innerHTML = "";
+      pageImages.forEach((imgSrc, idx) => {
+        const card = document.createElement("div");
+        card.className = "w-full max-w-4xl bg-white rounded-xl shadow-2xl overflow-hidden border border-slate-300";
+        card.innerHTML = `
+          <div class="bg-slate-100 border-b border-slate-200 px-3 py-1.5 flex items-center justify-between text-[11px] font-bold text-slate-700">
+            <span>📄 पेज ${idx + 1} / ${pageImages.length}</span>
+            <span class="text-emerald-800">A4 पीडीएफ प्रीव्यू</span>
+          </div>
+          <div class="p-2 sm:p-3 bg-white flex justify-center">
+            <img src="${imgSrc}" alt="PDF Page ${idx + 1}" class="w-full h-auto block rounded border border-slate-200" />
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      document.getElementById("pdfPreviewModal").classList.remove("hidden");
+      showToast(`✅ ${filename} प्रीव्यू तैयार — अब डाउनलोड या शेयर करें!`);
+    }
+
+    function closePdfPreviewModal() {
+      document.getElementById("pdfPreviewModal")?.classList.add("hidden");
+    }
+
+    async function generatePdfFromPages(pageHtmlArray, fullPrintHtml, filename, orientation = "portrait", onBlobReady = null) {
+      filename = String(filename || "रिपोर्ट.pdf").normalize("NFC");
+      openExportLoading("पीडीएफ प्रीव्यू तैयार हो रहा है...", `कुल ${pageHtmlArray.length} पेज बनाए जा रहे हैं, कृपया प्रतीक्षा करें...`);
+
+      const { html2canvasFn, jsPdfCtor } = await ensurePdfLibsLoaded();
+      if (typeof html2canvasFn === "undefined" || !jsPdfCtor) {
+        document.getElementById("expSpinner").textContent = "⚠️";
         document.getElementById("expSpinner").classList.remove("animate-pulse");
-        document.getElementById("expTitle").textContent = "सीधा प्रिंट विकल्प";
-        document.getElementById("expSubtitle").textContent = "PDF लाइब्रेरी लोड नहीं हुई। नीचे 'प्रिंट / PDF सेव' बटन से PDF सेव करें।";
-        const act = document.getElementById("expActions");
-        act.classList.remove("hidden");
-        act.classList.add("flex");
-        document.getElementById("expDirectLink").classList.add("hidden");
-        document.getElementById("expPrintBtn").classList.remove("hidden");
+        document.getElementById("expTitle").textContent = "इंटरनेट कनेक्शन जाँचें";
+        document.getElementById("expSubtitle").textContent = "पीडीएफ बनाने के लिए इंटरनेट चालू होना आवश्यक है। कृपया नेटवर्क जाँचकर पुनः प्रयास करें।";
         document.getElementById("expCloseBtn").classList.remove("hidden");
         return;
       }
-      document.getElementById("expDirectLink").classList.remove("hidden");
 
       const prevScrollY = window.scrollY;
       window.scrollTo(0, 0);
 
-      // Render in normal document flow at top of body so html2canvas NEVER captures a blank fixed viewport
       const stage = document.createElement("div");
       stage.style.position = "absolute";
       stage.style.left = "0";
@@ -3014,16 +3136,13 @@
           await document.fonts.ready;
         }
 
-        // Get jsPDF constructor from html2pdf bundle
-        const jsPdfCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
-        if (!jsPdfCtor) throw new Error("jsPDF not available");
-
         const doc = new jsPdfCtor({ unit: "mm", format: "a4", orientation: orientation });
         const pageW = doc.internal.pageSize.getWidth();
         const pageH = doc.internal.pageSize.getHeight();
         const margin = 6;
         const usableW = pageW - margin * 2;
         const usableH = pageH - margin * 2;
+        const pageImages = [];
 
         for (let i = 0; i < pageHtmlArray.length; i++) {
           document.getElementById("expSubtitle").textContent = `पेज ${i + 1} / ${pageHtmlArray.length} तैयार हो रहा है...`;
@@ -3033,7 +3152,7 @@
           await Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => { img.onload = res; img.onerror = res; })));
           await new Promise(res => setTimeout(res, 120));
 
-          const canvas = await html2canvas(stage, {
+          const canvas = await html2canvasFn(stage, {
             scale: 1.6,
             useCORS: true,
             allowTaint: true,
@@ -3045,6 +3164,8 @@
           });
 
           const imgData = canvas.toDataURL("image/jpeg", 0.90);
+          pageImages.push(imgData);
+
           let renderW = usableW;
           let renderH = (canvas.height * usableW) / canvas.width;
           if (renderH > usableH) {
@@ -3059,7 +3180,9 @@
         const pdfBlob = doc.output("blob");
         stage.remove();
         window.scrollTo(0, prevScrollY);
-        await deliverExportedBlob(pdfBlob, filename, "application/pdf", true);
+
+        // Open Interactive PDF Preview Modal (Preview -> Download / Share — NO Print!)
+        openPdfPreviewModal(pdfBlob, filename, pageImages, orientation);
         if (typeof onBlobReady === "function") {
           onBlobReady(pdfBlob, filename);
         }
@@ -3068,13 +3191,8 @@
         window.scrollTo(0, prevScrollY);
         document.getElementById("expSpinner").textContent = "⚠️";
         document.getElementById("expSpinner").classList.remove("animate-pulse");
-        document.getElementById("expTitle").textContent = "सीधा प्रिंट / PDF सेव विकल्प";
-        document.getElementById("expSubtitle").textContent = "नीचे 'प्रिंट / PDF सेव (Chrome)' बटन से साफ PDF सेव करें।";
-        const act = document.getElementById("expActions");
-        act.classList.remove("hidden");
-        act.classList.add("flex");
-        document.getElementById("expDirectLink").classList.add("hidden");
-        document.getElementById("expPrintBtn").classList.remove("hidden");
+        document.getElementById("expTitle").textContent = "पीडीएफ बनाने में त्रुटि";
+        document.getElementById("expSubtitle").textContent = "कृपया पेज रिफ्रेश करके पुनः प्रयास करें। (" + (err?.message || "त्रुटि") + ")";
         document.getElementById("expCloseBtn").classList.remove("hidden");
       }
     }
@@ -3334,52 +3452,67 @@
       document.getElementById("waShareModal").classList.add("hidden");
     }
 
-    function buildWhatsAppSummaryText(filename) {
+    function buildWhatsAppSummaryText(filename, fileTypeLabel = "PDF रिपोर्ट") {
       if (waShareContext.mode === "single" && waShareContext.code) {
         const c = MASTER_CENTERS.find(x => x.code === waShareContext.code);
         if (c) {
           const r = getEffectiveRecord(c);
-          return `*मुंगेली उपार्जन केंद्र रिपोर्ट (खरीफ 2026-27)*\n` +
+          const pCnt = Array.isArray(r.photos) ? r.photos.filter(Boolean).length : 0;
+          return `*मुंगेली उपार्जन केंद्र ${fileTypeLabel} (खरीफ 2026-27)*\n` +
             `• उपार्जन केंद्र: ${c.kendra}\n` +
             `• समिति: ${c.samiti}\n` +
-            `• अनुभाग/तहसील: ${c.anubhag} / ${c.tehsil} | शाखा: ${c.shakha}\n` +
-            `• पंजीकृत किसान: ${r.farmers} | रकबा: ${r.rakba} हे.\n` +
-            `• अनुमानित खरीदी: ${r.expectedPurchase} क्विं. | उपलब्ध क्षमता: ${r.availableCapacity} क्विं.\n` +
-            `• अतिरिक्त जगह (85%): ${r.extraNeed85} क्विं.\n` +
-            `• स्थल उपलब्धता: ${r.siteAvailable || "शेष"} | त्रिपाल योग: ${getTripalTotal(r)}\n` +
-            `📄 PDF फ़ाइल: ${filename}`;
+            `• अनुभाग / तहसील: ${c.anubhag} / ${c.tehsil}\n` +
+            `• बैंक शाखा: ${c.shakha}\n` +
+            `• पंजीकृत किसान: ${r.farmers} | कुल रकबा: ${r.rakba} हे.\n` +
+            `• 100% खरीदी मात्रा: ${r.rakba100} क्विं. | 85% मात्रा: ${r.rakba85} क्विं.\n` +
+            `• बफर लिमिट: ${r.bufferLimit || "-"} | पिछला वर्ष: ${r.lastYearPurchase || "-"}\n` +
+            `• अनुमानित खरीदी: ${r.expectedPurchase} क्विं. | अब तक: ${r.currentPurchase || "0"} क्विं.\n` +
+            `• उपलब्ध भंडारण क्षमता: ${r.availableCapacity} क्विं.\n` +
+            `• अतिरिक्त जगह (100% / 85%): ${r.extraNeed100} / ${r.extraNeed85} क्विं.\n` +
+            `• स्थल उपलब्धता: ${r.siteAvailable || "शेष"} ${r.altStatus ? "(" + r.altStatus + ")" : ""}\n` +
+            `• त्रिपाल योग: ${getTripalTotal(r)} (पूर्व:${r.tripalPrev||0}, खरीदी:${r.tripalBought||0}, आव.:${r.tripalNeed||0})\n` +
+            `• अपलोड फ़ोटो: ${pCnt}/6\n` +
+            `📎 फ़ाइल: ${filename}`;
         }
       }
       const list = getFilteredRows();
       const heading = document.getElementById("activeViewHeading")?.textContent || "मुंगेली उपार्जन केंद्र रिपोर्ट";
-      return `*${heading}*\nजिला मुंगेली (खरीफ 2026-27)\nकुल उपार्जन केंद्र: ${list.length}\n📄 PDF फ़ाइल: ${filename}`;
+      let sFrm=0, sRak=0, sR100=0, sR85=0, sCap=0, sE85=0, sTt=0, filledCnt=0;
+      list.forEach(c => {
+        const s = appState.records[c.code];
+        if (isRecordFilled(s)) filledCnt++;
+        const r = getEffectiveRecord(c);
+        sFrm += parseInt(r.farmers)||0;
+        sRak += parseFloat(r.rakba)||0;
+        sR100 += parseFloat(r.rakba100)||0;
+        sR85 += parseFloat(r.rakba85)||0;
+        sCap += parseFloat(r.availableCapacity)||0;
+        sE85 += parseFloat(r.extraNeed85)||0;
+        sTt += getTripalTotal(r);
+      });
+      return `*${heading}*\n` +
+        `जिला मुंगेली | खरीफ 2026-27\n` +
+        `• कुल केंद्र: ${list.length} (प्रविष्टि पूर्ण: ${filledCnt})\n` +
+        `• कुल पंजीकृत किसान: ${sFrm.toLocaleString("hi-IN")}\n` +
+        `• कुल रकबा: ${sRak.toFixed(2)} हेक्टेयर\n` +
+        `• 100% खरीदी मात्रा: ${sR100.toFixed(0)} क्विं.\n` +
+        `• 85% खरीदी मात्रा: ${sR85.toFixed(0)} क्विं.\n` +
+        `• कुल उपलब्ध भंडारण क्षमता: ${sCap.toFixed(0)} क्विं.\n` +
+        `• अतिरिक्त जगह आवश्यकता (85%): ${sE85.toFixed(0)} क्विं.\n` +
+        `• कुल योग त्रिपाल: ${sTt}\n` +
+        `📎 ${fileTypeLabel}: ${filename}`;
     }
 
     function executeWhatsAppDirectPdfShare() {
       closeWhatsAppShareModal();
-      const triggerShare = async (blob, filename) => {
-        try {
-          const file = new File([blob], filename, { type: "application/pdf" });
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({
-              title: filename,
-              text: buildWhatsAppSummaryText(filename),
-              files: [file]
-            });
-            return;
-          }
-        } catch (e) {
-          if (e && e.name === "AbortError") return;
-        }
-        const msg = encodeURIComponent(buildWhatsAppSummaryText(filename));
-        window.open(`https://wa.me/?text=${msg}`, "_blank");
-        showToast("✅ PDF डाउनलोड हो गया — WhatsApp में अटैच (📎) करके भेजें");
+      const onPdfReady = (blob, filename) => {
+        showToast("✅ पीडीएफ प्रीव्यू खुल गया — ऊपर '📤 पीडीएफ शेयर करें (WhatsApp)' दबाएँ!");
       };
 
       if (waShareContext.mode === "single" && waShareContext.code) {
-        downloadCenterPDFByCode(waShareContext.code, waShareContext.srNo, triggerShare);
+        downloadCenterPDFByCode(waShareContext.code, waShareContext.srNo, onPdfReady);
       } else {
-        exportCurrentFilteredPDF(triggerShare);
+        exportCurrentFilteredPDF(onPdfReady);
       }
     }
 
@@ -3390,10 +3523,18 @@
       }
       closeWhatsAppShareModal();
       const triggerNumberWa = (blob, filename) => {
-        const msg = encodeURIComponent(buildWhatsAppSummaryText(filename));
+        try {
+          const a = document.createElement("a");
+          a.href = lastExportObjectUrl || URL.createObjectURL(blob);
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => a.remove(), 300);
+        } catch (e) {}
+        const msg = encodeURIComponent(buildWhatsAppSummaryText(filename, "PDF रिपोर्ट"));
         const waUrl = rawPhone ? `https://wa.me/91${rawPhone}?text=${msg}` : `https://wa.me/?text=${msg}`;
         window.open(waUrl, "_blank");
-        showToast(rawPhone ? `✅ PDF डाउनलोड हुआ — +91${rawPhone} का WhatsApp खुल रहा है` : "✅ PDF डाउनलोड हुआ — WhatsApp खुल रहा है");
+        showToast(rawPhone ? `✅ PDF डाउनलोड हुआ — +91${rawPhone} का WhatsApp चैट खुल रहा है` : "✅ PDF डाउनलोड हुआ — WhatsApp खुल रहा है");
       };
 
       if (waShareContext.mode === "single" && waShareContext.code) {
