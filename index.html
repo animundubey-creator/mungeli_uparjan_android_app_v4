@@ -93,7 +93,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v31)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v32)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -115,7 +115,7 @@
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
         <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v31)</p>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v32)</p>
       </div>
 
       <!-- 4 Role Tabs -->
@@ -293,8 +293,8 @@
         <button type="button" onclick="openCenterPasswordModal()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-xl">
           🔑 पासवर्ड बदलें/रिसेट
         </button>
-        <button type="button" id="centerOneTimeResetBtn" onclick="oneTimeResetCenterData()" class="ml-auto bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-2 rounded-xl">
-          🔄 1-बार डेटा रीसेट (1 शेष)
+        <button type="button" id="centerOneTimeResetBtn" onclick="oneTimeResetCenterData()" class="ml-auto bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow">
+          🔄 केंद्र डेटा रीसेट
         </button>
       </div>
     </div>
@@ -636,6 +636,9 @@
         </button>
         <button onclick="openWhatsAppShareModal('filtered')" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-green-600 hover:bg-green-700 text-white shadow">
           💬 WhatsApp शेयर
+        </button>
+        <button type="button" onclick="openDataResetModal()" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-red-600 hover:bg-red-700 text-white shadow">
+          🔄 डेटा रीसेट
         </button>
       </div>
     </div>
@@ -1076,9 +1079,12 @@
         <div id="seDocsList" class="space-y-1.5"></div>
       </div>
 
-      <div class="flex gap-2 pt-1">
-        <button type="submit" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold py-2.5 rounded-xl shadow">
+      <div class="flex flex-wrap gap-2 pt-1">
+        <button type="submit" class="flex-1 min-w-[170px] bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold py-2.5 rounded-xl shadow">
           💾 सुरक्षित एवं Admin ID में सिंक करें
+        </button>
+        <button type="button" onclick="resetCenterDataFromSiteModal()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold px-3.5 py-2.5 rounded-xl shadow">
+          🔄 डेटा रीसेट
         </button>
         <button type="button" onclick="closeSiteEntryModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl">
           बंद करें
@@ -1130,6 +1136,43 @@
         <button type="button" id="mpResetBtn" onclick="resetMonitorOwnPassword()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-2.5 rounded-xl shadow">डिफ़ॉल्ट पर Reset</button>
       </div>
       <button type="button" onclick="document.getElementById('monitorPwdModal').classList.add('hidden')" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2 rounded-xl">बंद करें</button>
+    </div>
+  </div>
+
+  <!-- DEDICATED DATA RESET MODAL (CEO, SHAKHA & ADMIN IDs) -->
+  <div id="dataResetModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between border-b pb-2.5">
+        <div>
+          <h3 class="font-extrabold text-base text-red-800">🔄 उपार्जन केंद्र डेटा रीसेट नियंत्रण</h3>
+          <p class="text-[11px] text-slate-600 font-semibold mt-0.5" id="drScopeSubtitle"></p>
+        </div>
+        <button type="button" onclick="closeDataResetModal()" class="w-7 h-7 rounded-full bg-slate-100 font-bold text-xs">✕</button>
+      </div>
+
+      <!-- Single Center Data Reset -->
+      <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5 space-y-2.5">
+        <label class="block text-xs font-extrabold text-amber-950">1. किसी एक उपार्जन केंद्र का डेटा रीसेट करें</label>
+        <select id="drSingleCenterSelect" class="w-full px-3 py-2.5 rounded-xl border border-amber-300 bg-white text-xs font-bold">
+          <option value="">-- उपार्जन केंद्र चुनें --</option>
+        </select>
+        <button type="button" onclick="executeSingleCenterDataReset()" class="w-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold py-2.5 rounded-xl shadow">
+          🔄 चुने गए केंद्र का डेटा रीसेट करें
+        </button>
+      </div>
+
+      <!-- Bulk Scope Data Reset -->
+      <div class="bg-red-50/80 border border-red-200 rounded-xl p-3.5 space-y-2.5">
+        <div class="text-xs font-extrabold text-red-950" id="drBulkTitle">2. सभी केंद्रों का डेटा एक साथ रीसेट करें</div>
+        <p class="text-[11px] text-slate-600" id="drBulkDesc">इससे आपके अंतर्गत आने वाले सभी केंद्रों की भरी हुई प्रविष्टियाँ, फ़ोटो और दस्तावेज़ साफ़ होकर प्रारंभिक स्थिति में आ जाएँगे।</p>
+        <button type="button" onclick="executeBulkScopedDataReset()" class="w-full bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold py-2.5 rounded-xl shadow">
+          ⚠️ सभी केंद्रों का डेटा एक साथ रीसेट करें
+        </button>
+      </div>
+
+      <button type="button" onclick="closeDataResetModal()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2 rounded-xl">
+        बंद करें
+      </button>
     </div>
   </div>
 
@@ -1973,14 +2016,10 @@
         rb.disabled = true;
         rb.textContent = "🔒 लॉक है";
         rb.className = "ml-auto bg-slate-300 text-slate-600 text-xs font-bold px-3 py-2 rounded-xl";
-      } else if (usedReset) {
-        rb.disabled = true;
-        rb.textContent = "✓ 1-बार रीसेट उपयोगित";
-        rb.className = "ml-auto bg-slate-200 text-slate-500 text-xs font-bold px-3 py-2 rounded-xl";
       } else {
         rb.disabled = false;
-        rb.textContent = "🔄 1-बार डेटा रीसेट (1 शेष)";
-        rb.className = "ml-auto bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-2 rounded-xl";
+        rb.textContent = "🔄 केंद्र डेटा रीसेट";
+        rb.className = "ml-auto bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow";
       }
 
       renderPhotoSlots(isLocked);
@@ -2205,16 +2244,98 @@
       showToast("✅ डेटा सुरक्षित एवं CEO, शाखा व Admin ID में रियल-टाइम सिंक हो गया!");
     }
 
-    function oneTimeResetCenterData() {
-      const code = currentSession.id;
-      if (appState.locks[code] || appState.resetUsed[code]) return;
-      if (!confirm("⚠️ आपको केवल 1 बार डेटा रीसेट की अनुमति है। क्या वाकई पूरा डेटा व फ़ोटो साफ़ करें?")) return;
+    async function clearCenterRecordCompletely(code) {
+      const existing = appState.records[code];
+      if (existing && Array.isArray(existing.uploadedDocs)) {
+        for (const d of existing.uploadedDocs) {
+          if (d?.blobKey) await deleteDocBlobChunked(d.blobKey);
+        }
+      }
       delete appState.records[code];
-      appState.resetUsed[code] = true;
-      deleteNode(`records/${code}`);
-      writeNode(`resetUsed/${code}`, true);
+      delete appState.resetUsed[code];
+      await deleteNode(`records/${code}`);
+      await deleteNode(`resetUsed/${code}`);
+    }
+
+    async function oneTimeResetCenterData() {
+      const code = currentSession.id;
+      if (appState.locks[code]) return alert("🔒 Admin द्वारा यह केंद्र लॉक है।");
+      if (!confirm("⚠️ क्या वाकई इस उपार्जन केंद्र का पूरा भरा हुआ डेटा, फ़ोटो और दस्तावेज़ रीसेट (साफ़) करना चाहते हैं?")) return;
+      await clearCenterRecordCompletely(code);
       loadCenterDashboard(code);
-      showToast("✅ डेटा रीसेट हो गया — अब नई प्रविष्टि करें।");
+      showToast("✅ केंद्र का पूरा डेटा रीसेट हो गया — अब नई प्रविष्टि करें!");
+    }
+
+    function openDataResetModal() {
+      if (!currentSession || currentSession.role === "center") return;
+      const scoped = getScopedCenters();
+      const sel = document.getElementById("drSingleCenterSelect");
+      sel.innerHTML = `<option value="">-- उपार्जन केंद्र चुनें (${scoped.length} केंद्र) --</option>`;
+      scoped.forEach((c, idx) => {
+        const filled = isRecordFilled(appState.records[c.code]);
+        const opt = document.createElement("option");
+        opt.value = c.code;
+        opt.textContent = `${idx + 1}. ${c.kendraName} (${c.code}) — ${filled ? "✅ प्रविष्टि है" : "खाली"}`;
+        sel.appendChild(opt);
+      });
+
+      const roleLabel = currentSession.role === "ceo"
+        ? `अनुभाग CEO: ${currentSession.id} (${scoped.length} केंद्र)`
+        : currentSession.role === "shakha"
+          ? `बैंक शाखा: ${currentSession.id} (${scoped.length} केंद्र)`
+          : `जिला Admin: मुंगेली (${scoped.length} केंद्र)`;
+
+      document.getElementById("drScopeSubtitle").textContent = roleLabel;
+      document.getElementById("drBulkTitle").textContent = `2. ${roleLabel} — सभी केंद्रों का डेटा एक साथ रीसेट करें`;
+      document.getElementById("dataResetModal").classList.remove("hidden");
+    }
+
+    function closeDataResetModal() {
+      document.getElementById("dataResetModal")?.classList.add("hidden");
+    }
+
+    async function resetSingleCenterFromMonitor(code) {
+      const c = MASTER_CENTERS.find(x => x.code === code);
+      if (!c) return;
+      if (!confirm(`⚠️ क्या उपार्जन केंद्र "${c.kendra}" का पूरा डेटा, फ़ोटो और दस्तावेज़ रीसेट (साफ़) करना चाहते हैं?`)) return;
+      await clearCenterRecordCompletely(code);
+      renderMonitorAll();
+      showToast(`✅ केंद्र ${c.kendraName} (${code}) का डेटा रीसेट हो गया!`);
+    }
+
+    async function executeSingleCenterDataReset() {
+      const code = document.getElementById("drSingleCenterSelect")?.value;
+      if (!code) return alert("कृपया पहले सूची से उपार्जन केंद्र चुनें।");
+      await resetSingleCenterFromMonitor(code);
+      closeDataResetModal();
+    }
+
+    async function executeBulkScopedDataReset() {
+      if (!currentSession || currentSession.role === "center") return;
+      const scoped = getScopedCenters();
+      const filledList = scoped.filter(c => isRecordFilled(appState.records[c.code]));
+      if (filledList.length === 0) {
+        return showToast("आपके अंतर्गत किसी भी केंद्र में रीसेट करने योग्य डेटा नहीं है।");
+      }
+      if (!confirm(`⚠️ चेतावनी: क्या आप वाकई अपने अंतर्गत सभी ${filledList.length} प्रविष्टि वाले उपार्जन केंद्रों का डेटा, फ़ोटो व दस्तावेज़ एक साथ रीसेट (साफ़) करना चाहते हैं?`)) return;
+      showToast("⏳ सभी केंद्रों का डेटा रीसेट हो रहा है...");
+      for (const c of filledList) {
+        await clearCenterRecordCompletely(c.code);
+      }
+      closeDataResetModal();
+      renderMonitorAll();
+      showToast(`✅ सभी ${filledList.length} उपार्जन केंद्रों का डेटा रीसेट हो गया!`);
+    }
+
+    async function resetCenterDataFromSiteModal() {
+      const code = document.getElementById("se_code")?.value;
+      if (!code) return;
+      const c = MASTER_CENTERS.find(x => x.code === code);
+      if (!confirm(`⚠️ क्या उपार्जन केंद्र "${c ? c.kendra : code}" का पूरा डेटा, फ़ोटो व दस्तावेज़ रीसेट करना चाहते हैं?`)) return;
+      await clearCenterRecordCompletely(code);
+      closeSiteEntryModal();
+      renderMonitorAll();
+      showToast(`✅ केंद्र ${code} का डेटा रीसेट हो गया!`);
     }
 
     function openCenterPasswordModal() {
@@ -3797,6 +3918,7 @@
           <td class="p-2 text-center whitespace-nowrap space-x-1">
             <button onclick="openSiteEntryModal('${c.code}', ${srNo})" class="bg-emerald-700 hover:bg-emerald-800 text-white px-2 py-1 rounded font-bold shadow-sm">✏️ प्रविष्टि</button>
             <button onclick="openDetailModal('${c.code}', ${srNo})" class="bg-blue-600 text-white px-2 py-1 rounded font-bold">देखें</button>
+            <button onclick="resetSingleCenterFromMonitor('${c.code}')" class="bg-red-100 hover:bg-red-200 text-red-800 px-1.5 py-1 rounded font-bold" title="इस केंद्र का डेटा रीसेट करें">🔄</button>
             ${isAdmin ? `<button onclick="toggleSingleLock('${c.code}')" class="px-1.5 py-1 rounded font-bold ${locked ? 'bg-red-600 text-white' : 'bg-slate-200'}">${locked ? '🔒' : '🔓'}</button>` : ''}
           </td>
           ${isAdmin ? `<td class="p-2 border-l border-slate-200 text-center whitespace-nowrap space-x-1">
@@ -4098,6 +4220,7 @@
             <button onclick="downloadCenterPDFByCode('${code}', ${srNo})" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-2 rounded-lg">📄 पूरी रिपोर्ट PDF</button>
             <button onclick="openWhatsAppShareModal('single', '${code}', ${srNo})" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-3 py-2 rounded-lg">💬 WhatsApp शेयर</button>
             <button onclick="downloadCenterExcelByCode('${code}', ${srNo})" class="bg-green-700 hover:bg-green-800 text-white text-xs font-bold px-3 py-2 rounded-lg">📊 Excel</button>
+            <button onclick="adminDeleteCenterData('${code}')" class="bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold px-3 py-2 rounded-lg">🔄 डेटा रीसेट</button>
           </div>
           <button onclick="closeDetailModal()" class="ml-auto bg-slate-200 text-slate-800 text-xs font-bold px-4 py-2 rounded-lg">बंद करें</button>
         `;
@@ -4110,13 +4233,12 @@
       document.getElementById("detailModal").classList.add("hidden");
     }
 
-    function adminDeleteCenterData(code) {
-      if (!confirm(`क्या केंद्र ${code} का पूरा डेटा और फ़ोटो मिटाना चाहते हैं?`)) return;
-      delete appState.records[code];
-      deleteNode(`records/${code}`);
+    async function adminDeleteCenterData(code) {
+      if (!confirm(`क्या केंद्र ${code} का पूरा डेटा, फ़ोटो और दस्तावेज़ रीसेट (साफ़) करना चाहते हैं?`)) return;
+      await clearCenterRecordCompletely(code);
       closeDetailModal();
       renderMonitorAll();
-      showToast(`केंद्र ${code} का डेटा हटाया गया`);
+      showToast(`✅ केंद्र ${code} का डेटा रीसेट हो गया`);
     }
 
     // ADMIN CONTROLS
