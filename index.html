@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -90,7 +90,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v12)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v13)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -112,7 +112,7 @@
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
         <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v12)</p>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v13)</p>
       </div>
 
       <!-- 4 Role Tabs -->
@@ -2590,18 +2590,164 @@
       return String(str || "").replace(/[\\/:*?"<>|\s]+/g, "_").replace(/_+/g, "_").replace(/^_|_$/g, "");
     }
 
+    function applyBeautifulExcelStyles(ws, rowCount, colCount) {
+      const thinBorder = {
+        top: { style: "thin", color: { rgb: "94A3B8" } },
+        bottom: { style: "thin", color: { rgb: "94A3B8" } },
+        left: { style: "thin", color: { rgb: "94A3B8" } },
+        right: { style: "thin", color: { rgb: "94A3B8" } }
+      };
+      const medBorder = {
+        top: { style: "medium", color: { rgb: "14532D" } },
+        bottom: { style: "medium", color: { rgb: "14532D" } },
+        left: { style: "thin", color: { rgb: "14532D" } },
+        right: { style: "thin", color: { rgb: "14532D" } }
+      };
+
+      // Merge title row (row 0) and subtitle row (row 1) across all columns
+      ws["!merges"] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: colCount - 1 } },
+        { s: { r: 1, c: 0 }, e: { r: 1, c: colCount - 1 } }
+      ];
+
+      // Column widths for all 25 columns
+      ws["!cols"] = [
+        { wch: 6 },  // क्र.
+        { wch: 22 }, // समिति
+        { wch: 24 }, // उपार्जन केंद्र
+        { wch: 11 }, // अनुभाग
+        { wch: 11 }, // तहसील
+        { wch: 12 }, // बैंक शाखा
+        { wch: 11 }, // कुल किसान
+        { wch: 13 }, // कुल रकबा
+        { wch: 15 }, // 100% मात्रा
+        { wch: 15 }, // 85% मात्रा
+        { wch: 13 }, // बफर लिमिट
+        { wch: 14 }, // पिछला वर्ष
+        { wch: 15 }, // अनुमानित खरीदी
+        { wch: 14 }, // अब तक खरीदी
+        { wch: 16 }, // उपलब्ध क्षमता
+        { wch: 16 }, // अतिरिक्त 100%
+        { wch: 16 }, // अतिरिक्त 85%
+        { wch: 13 }, // स्थल उपलब्धता
+        { wch: 14 }, // अन्य स्थल स्थिति
+        { wch: 24 }, // वैकल्पिक व्यवस्था
+        { wch: 12 }, // पूर्व त्रिपाल
+        { wch: 12 }, // खरीदी त्रिपाल
+        { wch: 12 }, // आवश्यक त्रिपाल
+        { wch: 13 }, // कुल योग त्रिपाल
+        { wch: 22 }  // रिमार्क
+      ];
+
+      // Row heights
+      ws["!rows"] = [
+        { hpt: 28 }, // Title
+        { hpt: 20 }, // Subtitle
+        { hpt: 34 }  // Column Headers
+      ];
+      for (let r = 3; r < rowCount - 1; r++) {
+        ws["!rows"][r] = { hpt: 21 };
+      }
+      ws["!rows"][rowCount - 1] = { hpt: 26 }; // Total row
+
+      const numericCols = new Set([6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 20, 21, 22, 23]);
+      const centerCols = new Set([0, 3, 4, 5, 17, 18]);
+
+      for (let r = 0; r < rowCount; r++) {
+        for (let c = 0; c < colCount; c++) {
+          const addr = XLSX.utils.encode_cell({ r, c });
+          if (!ws[addr]) ws[addr] = { v: "", t: "s" };
+
+          if (r === 0) {
+            // Main Title: Deep Forest Green with White Bold text
+            ws[addr].s = {
+              font: { name: "Nirmala UI", sz: 14, bold: true, color: { rgb: "FFFFFF" } },
+              fill: { fgColor: { rgb: "14532D" } },
+              alignment: { horizontal: "center", vertical: "center", wrapText: true }
+            };
+          } else if (r === 1) {
+            // Subtitle: Soft Mint Green with Dark Green Bold text
+            ws[addr].s = {
+              font: { name: "Nirmala UI", sz: 10.5, bold: true, color: { rgb: "14532D" } },
+              fill: { fgColor: { rgb: "DCFCE7" } },
+              alignment: { horizontal: "center", vertical: "center" },
+              border: { bottom: { style: "thin", color: { rgb: "14532D" } } }
+            };
+          } else if (r === 2) {
+            // Column Headers: Rich Emerald / Teal / Amber grouped colors
+            let hdrBg = "1E3A8A"; // Deep Royal Blue default
+            if (c <= 5) hdrBg = "14532D"; // Dark Green for Identity
+            else if (c <= 9) hdrBg = "0369A1"; // Deep Sky Blue for Farmer/Rakba
+            else if (c <= 16) hdrBg = "0F766E"; // Deep Teal for Capacity/Extra Space
+            else if (c <= 19) hdrBg = "4338CA"; // Indigo for Site Status
+            else if (c <= 23) hdrBg = "B45309"; // Deep Amber for Tarpaulin
+            else hdrBg = "334155"; // Slate for Remark
+
+            ws[addr].s = {
+              font: { name: "Nirmala UI", sz: 10, bold: true, color: { rgb: "FFFFFF" } },
+              fill: { fgColor: { rgb: hdrBg } },
+              alignment: { horizontal: "center", vertical: "center", wrapText: true },
+              border: thinBorder
+            };
+          } else if (r === rowCount - 1) {
+            // Total Row: Soft Amber-Gold highlight with Bold Dark text
+            ws[addr].s = {
+              font: { name: "Nirmala UI", sz: 10.5, bold: true, color: { rgb: "14532D" } },
+              fill: { fgColor: { rgb: "FEF3C7" } },
+              alignment: {
+                horizontal: numericCols.has(c) ? "right" : "center",
+                vertical: "center",
+                wrapText: true
+              },
+              border: medBorder
+            };
+          } else {
+            // Data Rows with subtle alternating zebra striping
+            const isEven = (r % 2 === 0);
+            let bgRgb = isEven ? "F8FAFC" : "FFFFFF";
+            let txtColor = "0F172A";
+            let isBold = (c === 0 || c === 2 || c === 14 || c === 23);
+
+            // Highlight positive extra space need in soft rose
+            if ((c === 15 || c === 16) && typeof ws[addr].v === "number" && ws[addr].v > 0) {
+              txtColor = "B91C1C";
+              isBold = true;
+            }
+            if (c === 17 && ws[addr].v === "हाँ") {
+              bgRgb = "ECFDF5";
+              txtColor = "065F46";
+              isBold = true;
+            } else if (c === 17 && ws[addr].v === "नहीं") {
+              bgRgb = "FEF2F2";
+              txtColor = "991B1B";
+              isBold = true;
+            }
+
+            ws[addr].s = {
+              font: { name: "Nirmala UI", sz: 10, bold: isBold, color: { rgb: txtColor } },
+              fill: { fgColor: { rgb: bgRgb } },
+              alignment: {
+                horizontal: numericCols.has(c) ? "right" : (centerCols.has(c) ? "center" : "left"),
+                vertical: "center",
+                wrapText: true
+              },
+              border: thinBorder
+            };
+          }
+        }
+      }
+    }
+
     function downloadCenterExcelByCode(code) {
       const c = MASTER_CENTERS.find(x => x.code === code);
       if (!c) return;
-      const ws = XLSX.utils.aoa_to_sheet(buildExcelRows([c], `उपार्जन केंद्र संपूर्ण जानकारी — ${c.kendra}`));
-      ws["!cols"] = [
-        {wch:5},{wch:22},{wch:22},{wch:11},{wch:11},{wch:12},
-        {wch:14},{wch:14},{wch:14},{wch:14},{wch:16},
-        {wch:12},{wch:14},{wch:24},{wch:12},{wch:12},{wch:12},{wch:13},{wch:20}
-      ];
+      const rows = buildExcelRows([c], `उपार्जन केंद्र संपूर्ण जानकारी — ${c.kendra}`);
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      applyBeautifulExcelStyles(ws, rows.length, rows[2].length);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, c.code.slice(0, 31));
-      exportWorkbookSmart(wb, `समिति_रिपोर्ट_${safeFilePart(c.kendraName)}_${c.code}.xlsx`);
+      const cleanName = `उपार्जन केंद्र ${c.kendraName} समिति ${c.samitiName} की जानकारी.xlsx`.replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, " ").trim().normalize("NFC");
+      exportWorkbookSmart(wb, cleanName);
     }
 
     function exportSingleCenterExcel() {
@@ -2611,29 +2757,26 @@
     function exportCurrentFilteredExcel() {
       const list = getFilteredRows();
       const title = document.getElementById("activeViewHeading").textContent;
-      const ws = XLSX.utils.aoa_to_sheet(buildExcelRows(list, title));
-      ws["!cols"] = [
-        {wch:5},{wch:22},{wch:22},{wch:11},{wch:11},{wch:12},
-        {wch:14},{wch:14},{wch:14},{wch:14},{wch:16},
-        {wch:12},{wch:14},{wch:24},{wch:12},{wch:12},{wch:12},{wch:13},{wch:20}
-      ];
+      const rows = buildExcelRows(list, title);
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      applyBeautifulExcelStyles(ws, rows.length, rows[2].length);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Report");
-      const scopeTag = currentSession.role === "admin" ? "जिला_मुंगेली" : safeFilePart(currentSession.id);
-      exportWorkbookSmart(wb, `मुंगेली_उपार्जन_रिपोर्ट_${scopeTag}.xlsx`);
+      XLSX.utils.book_append_sheet(wb, ws, "मुंगेली_रिपोर्ट");
+      const cleanName = `मुंगेली उपार्जन केंद्र ${currentSession.role === "admin" ? "समस्त जिला" : currentSession.id} की जानकारी.xlsx`.replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, " ").trim().normalize("NFC");
+      exportWorkbookSmart(wb, cleanName);
     }
 
-    async function generatePdfFromHtml(reportHtml, filename, orientation = "portrait") {
-      lastPrintHtml = reportHtml;
+    async function generatePdfFromPages(pageHtmlArray, fullPrintHtml, filename, orientation = "portrait") {
+      lastPrintHtml = fullPrintHtml;
       lastPrintOrientation = orientation || "portrait";
-      openExportLoading("पीडीएफ रिपोर्ट तैयार हो रही है...", "फ़ोटो व विवरण के अनुसार 3–8 सेकंड लग सकते हैं");
+      filename = String(filename || "रिपोर्ट.pdf").normalize("NFC");
+      openExportLoading("पीडीएफ रिपोर्ट तैयार हो रही है...", `कुल ${pageHtmlArray.length} पेज तैयार हो रहे हैं, कृपया प्रतीक्षा करें...`);
 
-      if (typeof html2pdf === "undefined") {
-        // Offline fallback to print modal
+      if (typeof html2pdf === "undefined" || typeof html2canvas === "undefined") {
         document.getElementById("expSpinner").textContent = "🖨️";
         document.getElementById("expSpinner").classList.remove("animate-pulse");
         document.getElementById("expTitle").textContent = "सीधा प्रिंट विकल्प";
-        document.getElementById("expSubtitle").textContent = "PDF लाइब्रेरी लोड नहीं हुई (नेटवर्क जाँचें)। आप Chrome प्रिंट से PDF सेव कर सकते हैं।";
+        document.getElementById("expSubtitle").textContent = "PDF लाइब्रेरी लोड नहीं हुई। नीचे 'प्रिंट / PDF सेव' बटन से PDF सेव करें।";
         const act = document.getElementById("expActions");
         act.classList.remove("hidden");
         act.classList.add("flex");
@@ -2644,55 +2787,78 @@
       }
       document.getElementById("expDirectLink").classList.remove("hidden");
 
-      // Render inside viewport (behind z-50 exportModal) so html2canvas captures full content instead of a blank 3kB page
-      const wrapper = document.createElement("div");
-      wrapper.style.position = "fixed";
-      wrapper.style.left = "0";
-      wrapper.style.top = "0";
-      wrapper.style.width = orientation === "landscape" ? "1080px" : "760px";
-      wrapper.style.background = "#ffffff";
-      wrapper.style.color = "#0f172a";
-      wrapper.style.padding = "10px";
-      wrapper.style.zIndex = "45";
-      wrapper.style.pointerEvents = "none";
-      wrapper.innerHTML = reportHtml;
-      document.body.appendChild(wrapper);
+      const prevScrollY = window.scrollY;
+      window.scrollTo(0, 0);
+
+      // Render in normal document flow at top of body so html2canvas NEVER captures a blank fixed viewport
+      const stage = document.createElement("div");
+      stage.style.position = "absolute";
+      stage.style.left = "0";
+      stage.style.top = "0";
+      stage.style.width = orientation === "landscape" ? "1060px" : "760px";
+      stage.style.background = "#ffffff";
+      stage.style.color = "#0f172a";
+      stage.style.zIndex = "45";
+      document.body.appendChild(stage);
 
       try {
         if (document.fonts && document.fonts.ready) {
           await document.fonts.ready;
         }
-        // Wait for all images inside report to finish decoding
-        const imgs = Array.from(wrapper.querySelectorAll("img"));
-        await Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => { img.onload = res; img.onerror = res; })));
-        await new Promise(res => setTimeout(res, 250));
 
-        const opt = {
-          margin: [5, 5, 5, 5],
-          filename: filename,
-          image: { type: "jpeg", quality: 0.90 },
-          html2canvas: {
-            scale: 2,
+        // Get jsPDF constructor from html2pdf bundle
+        const jsPdfCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
+        if (!jsPdfCtor) throw new Error("jsPDF not available");
+
+        const doc = new jsPdfCtor({ unit: "mm", format: "a4", orientation: orientation });
+        const pageW = doc.internal.pageSize.getWidth();
+        const pageH = doc.internal.pageSize.getHeight();
+        const margin = 6;
+        const usableW = pageW - margin * 2;
+        const usableH = pageH - margin * 2;
+
+        for (let i = 0; i < pageHtmlArray.length; i++) {
+          document.getElementById("expSubtitle").textContent = `पेज ${i + 1} / ${pageHtmlArray.length} तैयार हो रहा है...`;
+          stage.innerHTML = `<div style="padding:8px;background:#ffffff;color:#0f172a;">${pageHtmlArray[i]}</div>`;
+
+          const imgs = Array.from(stage.querySelectorAll("img"));
+          await Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => { img.onload = res; img.onerror = res; })));
+          await new Promise(res => setTimeout(res, 120));
+
+          const canvas = await html2canvas(stage, {
+            scale: 1.6,
             useCORS: true,
             allowTaint: true,
             logging: false,
             backgroundColor: "#ffffff",
             scrollX: 0,
             scrollY: 0,
-            windowWidth: orientation === "landscape" ? 1100 : 780
-          },
-          jsPDF: { unit: "mm", format: "a4", orientation: orientation },
-          pagebreak: { mode: ["avoid-all", "css", "legacy"] }
-        };
-        const pdfBlob = await html2pdf().set(opt).from(wrapper).outputPdf("blob");
-        wrapper.remove();
+            windowWidth: orientation === "landscape" ? 1080 : 780
+          });
+
+          const imgData = canvas.toDataURL("image/jpeg", 0.90);
+          let renderW = usableW;
+          let renderH = (canvas.height * usableW) / canvas.width;
+          if (renderH > usableH) {
+            renderH = usableH;
+            renderW = (canvas.width * usableH) / canvas.height;
+          }
+          const offsetX = margin + (usableW - renderW) / 2;
+          if (i > 0) doc.addPage();
+          doc.addImage(imgData, "JPEG", offsetX, margin, renderW, renderH);
+        }
+
+        const pdfBlob = doc.output("blob");
+        stage.remove();
+        window.scrollTo(0, prevScrollY);
         await deliverExportedBlob(pdfBlob, filename, "application/pdf", true);
       } catch (err) {
-        wrapper.remove();
+        stage.remove();
+        window.scrollTo(0, prevScrollY);
         document.getElementById("expSpinner").textContent = "⚠️";
         document.getElementById("expSpinner").classList.remove("animate-pulse");
-        document.getElementById("expTitle").textContent = "PDF बनाने में त्रुटि";
-        document.getElementById("expSubtitle").textContent = "नीचे 'प्रिंट / PDF सेव' बटन का उपयोग करें।";
+        document.getElementById("expTitle").textContent = "सीधा प्रिंट / PDF सेव विकल्प";
+        document.getElementById("expSubtitle").textContent = "नीचे 'प्रिंट / PDF सेव (Chrome)' बटन से साफ PDF सेव करें।";
         const act = document.getElementById("expActions");
         act.classList.remove("hidden");
         act.classList.add("flex");
@@ -2700,6 +2866,10 @@
         document.getElementById("expPrintBtn").classList.remove("hidden");
         document.getElementById("expCloseBtn").classList.remove("hidden");
       }
+    }
+
+    async function generatePdfFromHtml(reportHtml, filename, orientation = "portrait") {
+      return generatePdfFromPages([reportHtml], reportHtml, filename, orientation);
     }
 
     function buildSingleCenterReportHtml(c, r, srNo) {
@@ -2837,65 +3007,85 @@
       const list = getFilteredRows();
       const title = document.getElementById("activeViewHeading").textContent;
       const genTime = new Date().toLocaleString("hi-IN");
-      let trs = "", sExp = 0, sCur = 0, sCap = 0, sTp = 0, sTb = 0, sTn = 0, sTt = 0;
-      list.forEach((c, idx) => {
+      let sExp = 0, sCur = 0, sCap = 0, sE85 = 0, sTp = 0, sTb = 0, sTn = 0, sTt = 0;
+
+      const rowHtmls = list.map((c, idx) => {
         const r = getEffectiveRecord(c);
         const exp = parseFloat(r.expectedPurchase)||0;
         const cur = parseFloat(r.currentPurchase)||0;
         const cap = parseFloat(r.availableCapacity)||0;
+        const e85 = parseFloat(r.extraNeed85)||0;
         const tp = parseInt(r.tripalPrev)||0;
         const tb = parseInt(r.tripalBought)||0;
         const tn = parseInt(r.tripalNeed)||0;
         const tt = getTripalTotal(r);
         const pCnt = Array.isArray(r.photos) ? r.photos.filter(Boolean).length : 0;
-        sExp += exp; sCur += cur; sCap += cap; sTp += tp; sTb += tb; sTn += tn; sTt += tt;
-        trs += `<tr>
-          <td style="border:1px solid #475569;padding:3px;text-align:center;">${idx + 1}</td>
+        sExp += exp; sCur += cur; sCap += cap; sE85 += e85; sTp += tp; sTb += tb; sTn += tn; sTt += tt;
+        const bg = idx % 2 === 0 ? "#ffffff" : "#f8fafc";
+        return `<tr style="background:${bg};">
+          <td style="border:1px solid #475569;padding:3px;text-align:center;font-weight:700;">${idx + 1}</td>
           <td style="border:1px solid #475569;padding:3px;"><b>${c.kendra}</b><br/><span style="font-size:7px;color:#475569;">${c.samiti}</span></td>
           <td style="border:1px solid #475569;padding:3px;">${c.anubhag} / ${c.tehsil}</td>
           <td style="border:1px solid #475569;padding:3px;">${c.shakha}</td>
-          <td style="border:1px solid #475569;padding:3px;text-align:right;">${r.expectedPurchase||"-"}</td>
-          <td style="border:1px solid #475569;padding:3px;text-align:right;">${r.currentPurchase||"-"}</td>
-          <td style="border:1px solid #475569;padding:3px;text-align:right;font-weight:700;">${r.availableCapacity||"-"}</td>
+          <td style="border:1px solid #475569;padding:3px;text-align:right;">${r.farmers} / ${Number(r.rakba).toFixed(1)}</td>
+          <td style="border:1px solid #475569;padding:3px;text-align:right;">${exp.toFixed(0)}</td>
+          <td style="border:1px solid #475569;padding:3px;text-align:right;font-weight:700;color:#065f46;">${cap.toFixed(0)}</td>
+          <td style="border:1px solid #475569;padding:3px;text-align:right;font-weight:700;color:${e85 > 0 ? '#b91c1c' : '#065f46'};">${e85.toFixed(0)}</td>
           <td style="border:1px solid #475569;padding:3px;text-align:center;">${r.siteAvailable||"-"} ${r.altStatus ? '('+r.altStatus+')' : ''}</td>
           <td style="border:1px solid #475569;padding:3px;text-align:center;">${tp}+${tb}+${tn}=<b>${tt}</b></td>
           <td style="border:1px solid #475569;padding:3px;text-align:center;">${pCnt}/6</td>
         </tr>`;
       });
-      const reportHtml = `
+
+      const theadHtml = `<thead><tr style="background:#14532d;color:#ffffff;">
+        <th style="border:1px solid #334155;padding:4px;">क्र.</th>
+        <th style="border:1px solid #334155;padding:4px;">उपार्जन केंद्र / समिति</th>
+        <th style="border:1px solid #334155;padding:4px;">अनुभाग / तहसील</th>
+        <th style="border:1px solid #334155;padding:4px;">शाखा</th>
+        <th style="border:1px solid #334155;padding:4px;">किसान / रकबा</th>
+        <th style="border:1px solid #334155;padding:4px;">अनुमानित खरीदी</th>
+        <th style="border:1px solid #334155;padding:4px;">उपलब्ध क्षमता</th>
+        <th style="border:1px solid #334155;padding:4px;">अतिरिक्त (85%)</th>
+        <th style="border:1px solid #334155;padding:4px;">स्थल उपलब्धता</th>
+        <th style="border:1px solid #334155;padding:4px;">त्रिपाल योग</th>
+        <th style="border:1px solid #334155;padding:4px;">फ़ोटो</th>
+      </tr></thead>`;
+
+      const totalRowHtml = `<tr style="background:#fef3c7;font-weight:800;color:#14532d;">
+        <td colspan="5" style="border:1px solid #475569;padding:4px;text-align:center;">कुल योग (${list.length} केंद्र)</td>
+        <td style="border:1px solid #475569;padding:4px;text-align:right;">${sExp.toFixed(0)}</td>
+        <td style="border:1px solid #475569;padding:4px;text-align:right;">${sCap.toFixed(0)}</td>
+        <td style="border:1px solid #475569;padding:4px;text-align:right;">${sE85.toFixed(0)}</td>
+        <td style="border:1px solid #475569;padding:4px;"></td>
+        <td style="border:1px solid #475569;padding:4px;text-align:center;">${sTp}+${sTb}+${sTn}=${sTt}</td>
+        <td style="border:1px solid #475569;padding:4px;"></td>
+      </tr>`;
+
+      const fullPrintHtml = `
         <div style="font-family:'Noto Sans Devanagari',sans-serif;color:#0f172a;background:#ffffff;">
           <h2 style="text-align:center;font-size:14px;font-weight:800;margin:0;color:#14532d;">${title}</h2>
           <p style="text-align:center;font-size:9.5px;margin:2px 0 8px;color:#334155;">जिला मुंगेली | खरीफ वर्ष 2026-27 | कुल केंद्र: ${list.length} | दिनांक: ${genTime}</p>
-          <table style="width:100%;border-collapse:collapse;font-size:8px;">
-            <thead><tr style="background:#14532d;color:#ffffff;">
-              <th style="border:1px solid #334155;padding:3px;">क्र.</th>
-              <th style="border:1px solid #334155;padding:3px;">उपार्जन केंद्र / समिति</th>
-              <th style="border:1px solid #334155;padding:3px;">अनुभाग / तहसील</th>
-              <th style="border:1px solid #334155;padding:3px;">शाखा</th>
-              <th style="border:1px solid #334155;padding:3px;">संभावित खरीदी</th>
-              <th style="border:1px solid #334155;padding:3px;">अब तक खरीदी</th>
-              <th style="border:1px solid #334155;padding:3px;">भंडारण क्षमता</th>
-              <th style="border:1px solid #334155;padding:3px;">स्थल उपलब्धता</th>
-              <th style="border:1px solid #334155;padding:3px;">त्रिपाल (पू+ख+आ=योग)</th>
-              <th style="border:1px solid #334155;padding:3px;">फ़ोटो</th>
-            </tr></thead>
-            <tbody>${trs}
-              <tr style="background:#ecfdf5;font-weight:800;">
-                <td colspan="4" style="border:1px solid #475569;padding:4px;text-align:center;">कुल योग</td>
-                <td style="border:1px solid #475569;padding:4px;text-align:right;">${sExp.toFixed(2)}</td>
-                <td style="border:1px solid #475569;padding:4px;text-align:right;">${sCur.toFixed(2)}</td>
-                <td style="border:1px solid #475569;padding:4px;text-align:right;">${sCap.toFixed(2)}</td>
-                <td style="border:1px solid #475569;padding:4px;"></td>
-                <td style="border:1px solid #475569;padding:4px;text-align:center;">${sTp}+${sTb}+${sTn}=${sTt}</td>
-                <td style="border:1px solid #475569;padding:4px;"></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      `;
-      const scopeTag = currentSession.role === "admin" ? "जिला_मुंगेली" : safeFilePart(currentSession.id);
+          <table style="width:100%;border-collapse:collapse;font-size:8.5px;">${theadHtml}<tbody>${rowHtmls.join("")}${totalRowHtml}</tbody></table>
+        </div>`;
+
+      // Paginate into clean 22-row chunks for guaranteed non-blank PDF rendering
+      const chunkSize = 22;
+      const pages = [];
+      const totalPages = Math.max(1, Math.ceil(rowHtmls.length / chunkSize));
+      for (let p = 0; p < totalPages; p++) {
+        const slice = rowHtmls.slice(p * chunkSize, (p + 1) * chunkSize).join("");
+        const isLast = (p === totalPages - 1);
+        pages.push(`
+          <div style="font-family:'Noto Sans Devanagari',sans-serif;color:#0f172a;background:#ffffff;">
+            <h2 style="text-align:center;font-size:14px;font-weight:800;margin:0;color:#14532d;">${title}</h2>
+            <p style="text-align:center;font-size:9.5px;margin:2px 0 6px;color:#334155;">जिला मुंगेली | खरीफ वर्ष 2026-27 | पेज ${p + 1} / ${totalPages} | दिनांक: ${genTime}</p>
+            <table style="width:100%;border-collapse:collapse;font-size:8.5px;">${theadHtml}<tbody>${slice}${isLast ? totalRowHtml : ""}</tbody></table>
+          </div>
+        `);
+      }
+
       const cleanListName = `मुंगेली उपार्जन केंद्र ${currentSession.role === "admin" ? "समस्त जिला" : currentSession.id} की जानकारी.pdf`.replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, " ").trim().normalize("NFC");
-      generatePdfFromHtml(reportHtml, cleanListName, "landscape");
+      generatePdfFromPages(pages, fullPrintHtml, cleanListName, "landscape");
     }
 
     window.addEventListener("DOMContentLoaded", init);
