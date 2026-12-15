@@ -93,7 +93,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v30)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v31)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -115,7 +115,7 @@
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
         <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v30)</p>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v31)</p>
       </div>
 
       <!-- 4 Role Tabs -->
@@ -644,8 +644,8 @@
     <div class="glass-card rounded-2xl p-3.5 shadow border-l-4 border-indigo-600 space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 class="text-xs sm:text-sm font-extrabold text-indigo-950" id="monQuickDocTitle">📎 उपार्जन केंद्र पूरा PDF / इमेज अपलोड एवं ऑटो-डेटा फीड</h3>
-          <p class="text-[11px] text-slate-600" id="monQuickDocSub">ब्लॉक/केंद्र का इमेज या PDF अपलोड करते ही सिस्टम जानकारी रीड करके संबंधित उपार्जन केंद्र का डेटा स्वयं फीड कर देगा</p>
+          <h3 class="text-xs sm:text-sm font-extrabold text-indigo-950" id="monQuickDocTitle">📎 PDF / इमेज को साफ Excel में कन्वर्ट कर संबंधित उपार्जन केंद्र में डेटा भरें</h3>
+          <p class="text-[11px] text-slate-600" id="monQuickDocSub">PDF या इमेज अपलोड करते ही पहले साफ-सुथरी Excel (.xlsx) बनेगी और सही गणना के साथ संबंधित उपार्जन केंद्रों में डेटा भरेगा</p>
         </div>
         <span id="monQuickDocBadge" class="bg-indigo-100 text-indigo-900 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">मेरे केंद्र</span>
       </div>
@@ -668,7 +668,12 @@
         </button>
         <button type="button" onclick="triggerQuickMonitorDocUpload('both')"
           class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow">
-          🤖 इमेज/PDF रीड कर डेटा स्वयं फीड करें
+          📊 PDF/इमेज → Excel कन्वर्ट व डेटा भरें
+        </button>
+        <button type="button" onclick="repairAllCorruptedCenterRecords(true)"
+          class="bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold px-3 py-2 rounded-xl border border-amber-300"
+          title="उपलब्ध भंडारण क्षमता व अतिरिक्त जगह 100%/85% की गलत एंट्री सुधारें">
+          🛠️ गलत डेटा सुधारें
         </button>
         <button type="button" onclick="resetQuickMonitorDocs()"
           class="bg-red-100 hover:bg-red-200 text-red-800 text-xs font-extrabold px-3 py-2 rounded-xl border border-red-200">
@@ -1229,12 +1234,12 @@
   <!-- UNIVERSAL PDF / IMAGE UPLOAD INPUT (MOBILE & DESKTOP) -->
   <input type="file" id="universalDocFileInput" accept="application/pdf,image/*,.pdf,.jpg,.jpeg,.png,.webp" multiple class="hidden" onchange="handleUniversalDocFileChange(event)" />
 
-  <!-- AUTO-OCR & AUTO-FEED DATA REVIEW MODAL -->
-  <div id="autoFeedModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+  <!-- AUTO-OCR, CLEAN EXCEL CONVERTER & VERIFIED AUTO-FEED MODAL -->
+  <div id="autoFeedModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-2 sm:p-3">
+    <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="bg-gradient-to-r from-emerald-900 to-teal-900 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
         <div>
-          <h3 class="text-sm sm:text-base font-extrabold" id="afTitle">🤖 इमेज / PDF रीडर एवं ऑटो-डेटा फीड</h3>
+          <h3 class="text-sm sm:text-base font-extrabold" id="afTitle">📊 PDF / इमेज → साफ Excel कन्वर्टर एवं उपार्जन केंद्र डेटा फीड</h3>
           <p class="text-[11px] text-emerald-100" id="afSub">दस्तावेज़ से जानकारी पढ़ी जा रही है...</p>
         </div>
         <button type="button" onclick="closeAutoFeedModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold text-xs">✕</button>
@@ -1242,27 +1247,42 @@
 
       <!-- Progress Bar -->
       <div id="afProgressBox" class="p-5 space-y-3 text-center">
-        <div class="text-3xl animate-bounce">🔍</div>
-        <p class="text-xs sm:text-sm font-extrabold text-slate-800" id="afProgressText">इमेज / PDF से हिंदी व अंग्रेज़ी जानकारी रीड की जा रही है...</p>
+        <div class="text-3xl animate-bounce">📊</div>
+        <p class="text-xs sm:text-sm font-extrabold text-slate-800" id="afProgressText">PDF / इमेज को साफ Excel में कन्वर्ट किया जा रहा है...</p>
         <div class="w-full max-w-md mx-auto bg-slate-200 rounded-full h-3 overflow-hidden">
           <div id="afProgressBar" class="bg-emerald-600 h-3 rounded-full transition-all duration-200" style="width: 15%"></div>
         </div>
-        <p class="text-[11px] text-slate-500">कृपया कुछ सेकंड प्रतीक्षा करें — डेटा पढ़कर संबंधित उपार्जन केंद्र में स्वयं फीड हो जाएगा</p>
+        <p class="text-[11px] text-slate-500">कृपया कुछ सेकंड प्रतीक्षा करें — पहले साफ Excel बनेगी और फिर संबंधित उपार्जन केंद्रों में डेटा भरेगा</p>
       </div>
 
-      <!-- Extracted & Auto-Fed Results -->
-      <div id="afResultBox" class="hidden flex-1 overflow-y-auto p-4 space-y-3 text-xs">
-        <div id="afStatusBanner" class="p-3 rounded-xl border font-bold"></div>
+      <!-- Extracted Clean Excel + Editable Center Verification Table -->
+      <div id="afResultBox" class="hidden flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-50 border border-emerald-300 rounded-xl p-3">
+          <div id="afStatusBanner" class="font-extrabold text-emerald-950 flex-1 min-w-[220px]"></div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button type="button" id="afDownloadConvertedExcelBtn" onclick="downloadLastConvertedExcel()"
+              class="bg-green-700 hover:bg-green-800 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow">
+              📥 कन्वर्टेड Excel (.xlsx) डाउनलोड करें
+            </button>
+            <button type="button" id="afApplyVerifiedBtn" onclick="applyVerifiedAutoFeedRows()"
+              class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow">
+              💾 सत्यापित कर केंद्रों में डेटा भरें
+            </button>
+          </div>
+        </div>
+
         <div id="afCentersContainer" class="space-y-2.5"></div>
+
         <details class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
-          <summary class="cursor-pointer font-bold text-slate-700 text-[11px]">📄 दस्तावेज़ से पढ़ा गया पूरा टेक्स्ट देखें (OCR Text)</summary>
+          <summary class="cursor-pointer font-bold text-slate-700 text-[11px]">📄 दस्तावेज़ से पढ़ा गया पूरा टेक्स्ट देखें (OCR / PDF Text)</summary>
           <pre id="afRawText" class="mt-2 whitespace-pre-wrap text-[10.5px] text-slate-700 bg-white p-2.5 rounded-lg border max-h-48 overflow-y-auto font-mono"></pre>
         </details>
       </div>
 
-      <div id="afFooter" class="hidden bg-slate-50 border-t px-4 py-2.5 flex flex-wrap items-center justify-end gap-2 shrink-0">
-        <button type="button" onclick="closeAutoFeedModal()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow">
-          ✅ ठीक है (डैशबोर्ड देखें)
+      <div id="afFooter" class="hidden bg-slate-50 border-t px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <span class="text-[11px] text-slate-600 font-semibold">💡 यदि किसी केंद्र की उपलब्ध क्षमता बदलनी हो तो ऊपर तालिका में सुधार कर <b>"💾 सत्यापित कर केंद्रों में डेटा भरें"</b> दबाएँ।</span>
+        <button type="button" onclick="closeAutoFeedModal()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow">
+          ✅ बंद करें
         </button>
       </div>
     </div>
@@ -1589,6 +1609,7 @@
           appState.resetUsed = data.resetUsed || {};
           appState.sharedAllCentersDocs = Array.isArray(data.sharedAllCentersDocs) ? data.sharedAllCentersDocs : [];
           appState.records = data.records || {};
+          sanitizeAllRecordsInMemory();
           saveLocalCache();
           refreshActiveScreen();
         }
@@ -1747,9 +1768,108 @@
       });
     }
 
-    // ==================== CENTER DASHBOARD ====================
+    // ==================== CENTER DASHBOARD & DATA SANITIZATION ====================
+    function isLikelyCodeNumber(val) {
+      if (val === null || val === undefined || val === "") return false;
+      const n = Number(val);
+      if (isNaN(n) || !Number.isInteger(n)) return false;
+      const s = String(Math.abs(n));
+      // 6 to 9 digit Samiti/Kendra codes starting with 400 or 630 (e.g. 4000404, 40004104, 630024)
+      if (s.length >= 6 && s.length <= 9 && (s.startsWith("400") || s.startsWith("630"))) return true;
+      return false;
+    }
+
+    function isValidQuantity(val, maxAllowed = 250000) {
+      if (val === null || val === undefined || val === "") return false;
+      const n = parseFloat(val);
+      if (isNaN(n) || n < 0 || n > maxAllowed) return false;
+      if (isLikelyCodeNumber(n)) return false;
+      return true;
+    }
+
+    function sanitizeSavedRecordForCenter(c, saved) {
+      if (!saved || typeof saved !== "object") return { changed: false, rec: saved };
+      let changed = false;
+      const rec = { ...saved };
+
+      if (rec.farmers !== undefined && rec.farmers !== "" && !isValidQuantity(rec.farmers, 15000)) {
+        delete rec.farmers; changed = true;
+      }
+      if (rec.rakba !== undefined && rec.rakba !== "" && !isValidQuantity(rec.rakba, 25000)) {
+        delete rec.rakba; changed = true;
+      }
+      if (rec.rakba100 !== undefined && rec.rakba100 !== "" && !isValidQuantity(rec.rakba100, 250000)) {
+        delete rec.rakba100; changed = true;
+      }
+      if (rec.rakba85 !== undefined && rec.rakba85 !== "" && !isValidQuantity(rec.rakba85, 250000)) {
+        delete rec.rakba85; changed = true;
+      }
+      if (rec.bufferLimit !== undefined && rec.bufferLimit !== "" && !isValidQuantity(rec.bufferLimit, 50000)) {
+        delete rec.bufferLimit; changed = true;
+      }
+      if (rec.lastYearPurchase !== undefined && rec.lastYearPurchase !== "" && !isValidQuantity(rec.lastYearPurchase, 250000)) {
+        delete rec.lastYearPurchase; changed = true;
+      }
+      if (rec.expectedPurchase !== undefined && rec.expectedPurchase !== "" && !isValidQuantity(rec.expectedPurchase, 250000)) {
+        delete rec.expectedPurchase; changed = true;
+      }
+      if (rec.currentPurchase !== undefined && rec.currentPurchase !== "" && !isValidQuantity(rec.currentPurchase, 250000)) {
+        delete rec.currentPurchase; changed = true;
+      }
+      if (rec.availableCapacity !== undefined && rec.availableCapacity !== "" && !isValidQuantity(rec.availableCapacity, 250000)) {
+        delete rec.availableCapacity; changed = true;
+      }
+
+      const effR100 = (rec.rakba100 !== undefined && rec.rakba100 !== "") ? parseFloat(rec.rakba100) : c.rakba100;
+      const effR85 = (rec.rakba85 !== undefined && rec.rakba85 !== "") ? parseFloat(rec.rakba85) : c.rakba85;
+      const effCap = (rec.availableCapacity !== undefined && rec.availableCapacity !== "") ? parseFloat(rec.availableCapacity) : c.availableCapacity;
+      const calcE100 = Number(((effR100 || 0) - (effCap || 0)).toFixed(2));
+      const calcE85 = Number(((effR85 || 0) - (effCap || 0)).toFixed(2));
+
+      if (rec.extraNeed100 !== undefined && Math.abs((parseFloat(rec.extraNeed100) || 0) - calcE100) > 0.05) {
+        rec.extraNeed100 = calcE100; changed = true;
+      }
+      if (rec.extraNeed85 !== undefined && Math.abs((parseFloat(rec.extraNeed85) || 0) - calcE85) > 0.05) {
+        rec.extraNeed85 = calcE85; changed = true;
+      }
+      return { changed, rec };
+    }
+
+    function sanitizeAllRecordsInMemory() {
+      let fixedCodes = [];
+      MASTER_CENTERS.forEach(c => {
+        if (appState.records[c.code]) {
+          const { changed, rec } = sanitizeSavedRecordForCenter(c, appState.records[c.code]);
+          if (changed) {
+            appState.records[c.code] = rec;
+            fixedCodes.push(c.code);
+          }
+        }
+      });
+      return fixedCodes;
+    }
+
+    async function repairAllCorruptedCenterRecords(notify = true) {
+      const fixedCodes = sanitizeAllRecordsInMemory();
+      saveLocalCache();
+      for (const code of fixedCodes) {
+        await writeNode(`records/${code}`, appState.records[code]);
+      }
+      if (currentSession?.role === "center") {
+        loadCenterDashboard(currentSession.id);
+      } else {
+        renderMonitorAll();
+      }
+      if (notify) {
+        showToast(fixedCodes.length > 0
+          ? `✅ ${fixedCodes.length} केंद्रों की उपलब्ध क्षमता व अतिरिक्त जगह 100%/85% सुधार कर सिंक कर दी गई!`
+          : "✅ सभी केंद्रों की उपलब्ध भंडारण क्षमता व अतिरिक्त जगह 100%/85% पहले से सही है!");
+      }
+    }
+
     function getEffectiveRecord(c) {
-      const saved = appState.records[c.code] || {};
+      const rawSaved = appState.records[c.code] || {};
+      const { rec: saved } = sanitizeSavedRecordForCenter(c, rawSaved);
       const farmers = (saved.farmers !== undefined && saved.farmers !== "") ? saved.farmers : c.farmers;
       const rakba = (saved.rakba !== undefined && saved.rakba !== "") ? saved.rakba : c.rakba;
       const rakba100 = (saved.rakba100 !== undefined && saved.rakba100 !== "") ? saved.rakba100 : c.rakba100;
@@ -2632,7 +2752,11 @@
       await runAutoReadAndFeedPipeline([{ docObj: doc, dataUrl }], code === "SHARED_ALL" ? null : code);
     }
 
-    // ==================== SMART OCR (TESSERACT HIN+ENG) & PDF TEXT EXTRACTOR ====================
+    // ==================== SMART OCR, CLEAN EXCEL CONVERTER & ARITHMETIC-VERIFIED AUTO-FEED ====================
+    let lastConvertedExcelWb = null;
+    let lastConvertedExcelFilename = "कन्वर्टेड_उपार्जन_डेटा.xlsx";
+    let pendingVerifiedAutoFeedRows = [];
+
     function normalizeDevanagariDigits(str) {
       if (!str) return "";
       const devMap = { "०": "0", "१": "1", "२": "2", "३": "3", "४": "4", "५": "5", "६": "6", "७": "7", "८": "8", "९": "9" };
@@ -2674,8 +2798,8 @@
       const upscaledUrl = await new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
-          const minW = 1600;
-          const scale = img.width < minW ? Math.min(2.2, minW / (img.width || minW)) : 1;
+          const minW = 1800;
+          const scale = img.width < minW ? Math.min(2.4, minW / (img.width || minW)) : 1;
           const canvas = document.createElement("canvas");
           canvas.width = Math.round((img.width || 1200) * scale);
           canvas.height = Math.round((img.height || 900) * scale);
@@ -2725,11 +2849,11 @@
         }
         const sortedYs = Object.keys(linesByY).map(Number).sort((a, b) => b - a);
         let pageText = sortedYs.map(y =>
-          linesByY[y].sort((a, b) => a.x - b.x).map(i => i.str).join(" ")
+          linesByY[y].sort((a, b) => a.x - b.x).map(i => i.str).join(" | ")
         ).join("\n");
 
-        if (pageText.replace(/\s+/g, "").length < 30 && typeof window.Tesseract !== "undefined") {
-          const viewport = page.getViewport({ scale: 2.0 });
+        if (pageText.replace(/[\s|]+/g, "").length < 30 && typeof window.Tesseract !== "undefined") {
+          const viewport = page.getViewport({ scale: 2.2 });
           const canvas = document.createElement("canvas");
           canvas.width = viewport.width;
           canvas.height = viewport.height;
@@ -2748,78 +2872,60 @@
 
     function extractNumbersFromLine(line) {
       const norm = normalizeDevanagariDigits(line).replace(/(\d),(\d)/g, "$1$2");
-      const matches = norm.match(/-?\d+(?:\.\d+)?/g) || [];
-      return matches.map(m => parseFloat(m)).filter(n => !isNaN(n));
+      // Strip out Samiti/Kendra slash codes like /40004104, /4000404, /630024 BEFORE extracting numbers!
+      const withoutSlashCodes = norm.replace(/\/\s*(?:400|630)\d{3,6}/g, " ");
+      const matches = withoutSlashCodes.match(/-?\d+(?:\.\d+)?/g) || [];
+      return matches
+        .map(m => parseFloat(m))
+        .filter(n => !isNaN(n) && !isLikelyCodeNumber(n));
     }
 
     function parseLabeledFieldsFromText(text, centerObj) {
-      const norm = normalizeDevanagariDigits(text).replace(/(\d),(\d)/g, "$1$2");
+      const norm = normalizeDevanagariDigits(text)
+        .replace(/(\d),(\d)/g, "$1$2")
+        .replace(/\/\s*(?:400|630)\d{3,6}/g, " ");
       const extracted = {};
 
-      const grabNum = (patterns) => {
+      const grabNum = (patterns, maxAllowed = 250000) => {
         for (const pat of patterns) {
           const m = norm.match(pat);
           if (m && m[1] !== undefined) {
             const val = parseFloat(m[1]);
-            if (!isNaN(val)) return val;
+            if (isValidQuantity(val, maxAllowed)) return val;
           }
         }
         return null;
       };
 
-      const farmers = grabNum([
-        /(?:कुल\s*)?(?:पंजीकृत\s*)?किसान[^\d\n]{0,25}(\d+)/i,
-        /farmers[^\d\n]{0,20}(\d+)/i
-      ]);
-      if (farmers !== null && farmers > 0 && farmers < 20000) extracted.farmers = Math.round(farmers);
+      const farmers = grabNum([/(?:कुल\s*)?(?:पंजीकृत\s*)?किसान[^\d\n]{0,25}(\d+)/i], 15000);
+      if (farmers !== null && farmers > 0) extracted.farmers = Math.round(farmers);
 
-      const rakba = grabNum([
-        /(?:कुल\s*)?रकबा[^\d\n]{0,25}(\d+(?:\.\d+)?)/i,
-        /rakba[^\d\n]{0,20}(\d+(?:\.\d+)?)/i
-      ]);
-      if (rakba !== null && rakba > 0 && rakba < 50000) extracted.rakba = rakba;
+      const rakba = grabNum([/(?:कुल\s*)?रकबा[^\d\n]{0,25}(\d+(?:\.\d+)?)/i], 25000);
+      if (rakba !== null && rakba > 0) extracted.rakba = rakba;
 
-      const r100 = grabNum([
-        /100\s*%[^\d\n]{0,35}(\d+(?:\.\d+)?)/i,
-        /कुल\s*खरीदी\s*मात्रा[^\d\n]{0,30}(\d+(?:\.\d+)?)/i
-      ]);
+      const r100 = grabNum([/100\s*%[^\d\n]{0,35}(\d+(?:\.\d+)?)/i, /कुल\s*खरीदी\s*मात्रा[^\d\n]{0,30}(\d+(?:\.\d+)?)/i]);
       if (r100 !== null && r100 > 0) extracted.rakba100 = r100;
 
-      const r85 = grabNum([
-        /85\s*%[^\d\n]{0,35}(\d+(?:\.\d+)?)/i
-      ]);
+      const r85 = grabNum([/85\s*%[^\d\n]{0,35}(\d+(?:\.\d+)?)/i]);
       if (r85 !== null && r85 > 0) extracted.rakba85 = r85;
 
-      const buf = grabNum([
-        /बफर\s*(?:लिमिट)?[^\d\n]{0,25}(\d+(?:\.\d+)?)/i,
-        /buffer[^\d\n]{0,20}(\d+(?:\.\d+)?)/i
-      ]);
-      if (buf !== null && buf >= 0) extracted.bufferLimit = buf;
+      const buf = grabNum([/बफर\s*(?:लिमिट)?[^\d\n]{0,25}(\d+(?:\.\d+)?)/i], 50000);
+      if (buf !== null) extracted.bufferLimit = buf;
 
-      const lastYr = grabNum([
-        /पिछले\s*(?:वर्ष|साल)[^\d\n]{0,30}(\d+(?:\.\d+)?)/i,
-        /last\s*year[^\d\n]{0,25}(\d+(?:\.\d+)?)/i
-      ]);
-      if (lastYr !== null && lastYr >= 0) extracted.lastYearPurchase = lastYr;
+      const lastYr = grabNum([/पिछले\s*(?:वर्ष|साल)[^\d\n]{0,30}(\d+(?:\.\d+)?)/i]);
+      if (lastYr !== null) extracted.lastYearPurchase = lastYr;
 
-      const exp = grabNum([
-        /(?:संभावित|अनुमानित)\s*खरीदी[^\d\n]{0,30}(\d+(?:\.\d+)?)/i,
-        /expected[^\d\n]{0,25}(\d+(?:\.\d+)?)/i
-      ]);
-      if (exp !== null && exp >= 0) extracted.expectedPurchase = exp;
+      const exp = grabNum([/(?:संभावित|अनुमानित)\s*खरीदी[^\d\n]{0,30}(\d+(?:\.\d+)?)/i]);
+      if (exp !== null) extracted.expectedPurchase = exp;
 
-      const cur = grabNum([
-        /अब\s*तक[^\d\n]{0,30}(\d+(?:\.\d+)?)/i,
-        /वर्तमान\s*खरीदी[^\d\n]{0,25}(\d+(?:\.\d+)?)/i
-      ]);
-      if (cur !== null && cur >= 0) extracted.currentPurchase = cur;
+      const cur = grabNum([/अब\s*तक[^\d\n]{0,30}(\d+(?:\.\d+)?)/i, /वर्तमान\s*खरीदी[^\d\n]{0,25}(\d+(?:\.\d+)?)/i]);
+      if (cur !== null) extracted.currentPurchase = cur;
 
       const cap = grabNum([
         /(?:उपलब्ध\s*जगह\s*में\s*)?भंडारण\s*क्षमता[^\d\n]{0,30}(\d+(?:\.\d+)?)/i,
-        /उपलब्ध\s*(?:भंडारण\s*)?क्षमता[^\d\n]{0,25}(\d+(?:\.\d+)?)/i,
-        /available\s*capacity[^\d\n]{0,25}(\d+(?:\.\d+)?)/i
+        /उपलब्ध\s*(?:भंडारण\s*)?क्षमता[^\d\n]{0,25}(\d+(?:\.\d+)?)/i
       ]);
-      if (cap !== null && cap >= 0) extracted.availableCapacity = cap;
+      if (cap !== null) extracted.availableCapacity = cap;
 
       const siteMatch = norm.match(/(?:स्थल|जगह)\s*(?:की\s*)?उपलब्धता[^\n]{0,35}(हाँ|हा|नहीं|नही|yes|no)/i);
       if (siteMatch) {
@@ -2833,25 +2939,25 @@
       const altArrMatch = norm.match(/वैकल्पिक\s*(?:स्थल\s*)?(?:व्यवस्था|विवरण)?\s*[:\-]\s*([^\n]{2,120})/i);
       if (altArrMatch && altArrMatch[1].trim() !== "-") extracted.altArrangement = altArrMatch[1].trim();
 
-      const lvl = grabNum([/समतलीकरण[^\d\n]{0,25}(\d+(?:\.\d+)?)/i]);
+      const lvl = grabNum([/समतलीकरण[^\d\n]{0,25}(\d+(?:\.\d+)?)/i], 10000000);
       if (lvl !== null) extracted.newSiteLevelingCost = lvl;
 
-      const fnc = grabNum([/(?:फेंसिंग|फेसिंग|fencing)[^\d\n]{0,25}(\d+(?:\.\d+)?)/i]);
+      const fnc = grabNum([/(?:फेंसिंग|फेसिंग|fencing)[^\d\n]{0,25}(\d+(?:\.\d+)?)/i], 10000000);
       if (fnc !== null) extracted.newSiteFencingCost = fnc;
 
-      const othCost = grabNum([/अन्य\s*व्यवस्था\s*(?:लागत|राशि)?[^\d\n]{0,25}(\d+(?:\.\d+)?)/i]);
+      const othCost = grabNum([/अन्य\s*व्यवस्था\s*(?:लागत|राशि)?[^\d\n]{0,25}(\d+(?:\.\d+)?)/i], 10000000);
       if (othCost !== null) extracted.newSiteOtherCost = othCost;
 
       const othDescMatch = norm.match(/अन्य\s*व्यवस्था\s*(?:का\s*)?विवरण\s*[:\-]\s*([^\n]{2,120})/i);
       if (othDescMatch && othDescMatch[1].trim() !== "-") extracted.newSiteOtherDesc = othDescMatch[1].trim();
 
-      const tPrev = grabNum([/पूर्व\s*(?:वर्ष\s*(?:के\s*)?)?त्रिपाल[^\d\n]{0,20}(\d+)/i]);
+      const tPrev = grabNum([/पूर्व\s*(?:वर्ष\s*(?:के\s*)?)?त्रिपाल[^\d\n]{0,20}(\d+)/i], 5000);
       if (tPrev !== null) extracted.tripalPrev = Math.round(tPrev);
 
-      const tBgt = grabNum([/(?:वर्तमान\s*(?:में\s*)?)?खरीदी\s*(?:गई\s*)?त्रिपाल[^\d\n]{0,20}(\d+)/i]);
+      const tBgt = grabNum([/(?:वर्तमान\s*(?:में\s*)?)?खरीदी\s*(?:गई\s*)?त्रिपाल[^\d\n]{0,20}(\d+)/i], 5000);
       if (tBgt !== null) extracted.tripalBought = Math.round(tBgt);
 
-      const tNeed = grabNum([/अतिरिक्त\s*आवश्यकता[^\d\n]{0,20}(\d+)/i, /आवश्यक\s*त्रिपाल[^\d\n]{0,20}(\d+)/i]);
+      const tNeed = grabNum([/अतिरिक्त\s*आवश्यकता[^\d\n]{0,20}(\d+)/i, /आवश्यक\s*त्रिपाल[^\d\n]{0,20}(\d+)/i], 5000);
       if (tNeed !== null) extracted.tripalNeed = Math.round(tNeed);
 
       const remMatch = norm.match(/(?:रिमार्क|विशेष\s*टिप्पणी|remark)\s*[:\-]\s*([^\n]{2,140})/i);
@@ -2860,6 +2966,7 @@
       return extracted;
     }
 
+    // Smart arithmetic-verified parser for multi-center block tables (e.g. Pathariya block sheet)
     function parseMultiCenterTableFromText(text, candidateCenters) {
       const normText = normalizeDevanagariDigits(text);
       const lines = normText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -2874,20 +2981,26 @@
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
         const nextLine = lines[i + 1] || "";
-        const combinedLine = `${line} ${nextLine}`;
         const normLine = normalizeHindiName(line);
 
         if (normLine.includes("कुलयोग") || normLine.startsWith("योग")) continue;
 
         let matchedCenter = null;
 
-        // 1. Match by 8-digit center code first
-        const codeMatch = line.match(/\b((?:400|630)\d{5})\b/);
+        // 1. Match by 7 or 8 digit center code (e.g. 40004104 or 4000404)
+        const codeMatch = line.match(/\b((?:400|630)\d{4,5})\b/);
         if (codeMatch) {
-          matchedCenter = candidateCenters.find(c => c.code === codeMatch[1]) || null;
+          const rawCode = codeMatch[1];
+          matchedCenter = candidateCenters.find(c => c.code === rawCode) || null;
+          if (!matchedCenter && rawCode.length === 7) {
+            // Handle 7-digit OCR/sheet typo like 4000404 -> 40004104
+            const prefix = rawCode.slice(0, 5);
+            const suffix = rawCode.slice(5);
+            matchedCenter = candidateCenters.find(c => c.code.startsWith(prefix) && c.code.endsWith(suffix)) || null;
+          }
         }
 
-        // 2. Otherwise match by Hindi Kendra Name
+        // 2. Match by Hindi Kendra Name
         if (!matchedCenter && normLine.length >= 3) {
           for (const item of enriched) {
             if (item.normKendra.length >= 3 && normLine.includes(item.normKendra)) {
@@ -2899,60 +3012,87 @@
 
         if (!matchedCenter) continue;
 
-        const nextHasCenter = /\b(?:400|630)\d{5}\b/.test(nextLine) ||
+        const nextHasCenter = /\b(?:400|630)\d{4,5}\b/.test(nextLine) ||
           enriched.some(it => it.normKendra.length >= 3 && normalizeHindiName(nextLine).includes(it.normKendra));
-        const rowSource = nextHasCenter ? line : combinedLine;
+        const rowSource = nextHasCenter ? line : `${line} ${nextLine}`;
 
         const rawNums = extractNumbersFromLine(rowSource);
+        // Remove leading serial number (1..120)
         const dataNums = rawNums.filter((n, idx) => {
           if (idx === 0 && Number.isInteger(n) && n >= 1 && n <= 120) return false;
-          const s = String(Math.trunc(n));
-          if (s.length === 8 && (s.startsWith("400") || s.startsWith("630"))) return false;
-          if (s.length === 6 && (s.startsWith("400") || s.startsWith("630"))) return false;
           return true;
         });
 
         const patch = {};
+        const effRef = getEffectiveRecord(matchedCenter);
 
-        if (dataNums.length >= 4) {
-          let ptr = 0;
-          if (Number.isInteger(dataNums[ptr]) && dataNums[ptr] >= 20 && dataNums[ptr] <= 10000) {
-            patch.farmers = dataNums[ptr++];
-          }
-          if (ptr < dataNums.length && dataNums[ptr] > 10 && dataNums[ptr] < 10000) {
-            patch.rakba = dataNums[ptr++];
-          }
-          if (ptr < dataNums.length && dataNums[ptr] >= 1000) {
-            patch.rakba100 = dataNums[ptr++];
-          }
-          if (ptr < dataNums.length && dataNums[ptr] >= 1000) {
-            patch.rakba85 = dataNums[ptr++];
-          }
-          if (ptr < dataNums.length && dataNums[ptr] >= 1000 && dataNums[ptr] <= 25000) {
-            patch.bufferLimit = dataNums[ptr++];
-          }
-          if (ptr < dataNums.length && dataNums[ptr] >= 0) {
-            patch.lastYearPurchase = dataNums[ptr++];
-          }
-          if (ptr < dataNums.length && dataNums[ptr] >= 500) {
-            patch.expectedPurchase = dataNums[ptr++];
-          }
-          if (ptr < dataNums.length && dataNums[ptr] >= 500) {
-            patch.availableCapacity = dataNums[ptr++];
-          }
-        } else if (dataNums.length >= 1) {
-          const bigNums = dataNums.filter(n => n >= 500);
-          if (bigNums.length === 1) {
-            patch.availableCapacity = bigNums[0];
-          } else if (bigNums.length >= 2) {
-            patch.expectedPurchase = bigNums[0];
-            patch.availableCapacity = bigNums[1];
+        // STEP A: Identify rakba100 & rakba85 by checking ~85% ratio (rakba85 ≈ rakba100 * 0.85)
+        let r100Idx = -1;
+        for (let k = 0; k < dataNums.length - 1; k++) {
+          const a = dataNums[k];
+          const b = dataNums[k + 1];
+          if (a >= 2000 && a <= 200000 && b > 0 && Math.abs(b - a * 0.85) <= Math.max(5, a * 0.015)) {
+            patch.rakba100 = a;
+            patch.rakba85 = b;
+            r100Idx = k;
+            // Check preceding numbers for farmers & rakba
+            if (k >= 1 && dataNums[k - 1] > 10 && dataNums[k - 1] < 10000) {
+              patch.rakba = dataNums[k - 1];
+            }
+            if (k >= 2 && Number.isInteger(dataNums[k - 2]) && dataNums[k - 2] >= 20 && dataNums[k - 2] <= 10000) {
+              patch.farmers = dataNums[k - 2];
+            }
+            break;
           }
         }
 
-        if (/(?:^|\s)(हाँ|हा|yes)(?:\s|$)/i.test(rowSource)) {
+        // STEP B: Identify availableCapacity using arithmetic verification against extraNeed100 / extraNeed85!
+        // In the table, columns after r85 are typically: [bufferLimit, lastYearPurchase, expectedPurchase, availableCapacity, extraNeed100, extraNeed85]
+        const refR100 = patch.rakba100 || parseFloat(effRef.rakba100) || 0;
+        const refR85 = patch.rakba85 || parseFloat(effRef.rakba85) || 0;
+        const searchStart = r100Idx !== -1 ? r100Idx + 2 : 0;
+        const tailNums = dataNums.slice(searchStart);
+
+        let capFound = false;
+        // Look for a triplet [cap, extra100, extra85] where refR100 - cap ≈ extra100!
+        for (let t = 0; t < tailNums.length - 1; t++) {
+          const candCap = tailNums[t];
+          const candE100 = tailNums[t + 1];
+          if (candCap >= 1000 && candCap <= 200000 && Math.abs((refR100 - candCap) - candE100) <= 5) {
+            patch.availableCapacity = candCap;
+            capFound = true;
+            // Map preceding tail numbers before candCap: [bufferLimit?, lastYearPurchase?, expectedPurchase?]
+            const beforeCap = tailNums.slice(0, t);
+            if (beforeCap.length >= 3) {
+              if (beforeCap[0] >= 1000 && beforeCap[0] <= 30000) patch.bufferLimit = beforeCap[0];
+              if (beforeCap[1] >= 0 && beforeCap[1] <= 200000) patch.lastYearPurchase = beforeCap[1];
+              if (beforeCap[2] >= 1000 && beforeCap[2] <= 200000) patch.expectedPurchase = beforeCap[2];
+            } else if (beforeCap.length === 2) {
+              if (beforeCap[0] >= 1000 && beforeCap[0] <= 30000) patch.bufferLimit = beforeCap[0];
+              if (beforeCap[1] >= 1000 && beforeCap[1] <= 200000) patch.expectedPurchase = beforeCap[1];
+            } else if (beforeCap.length === 1) {
+              if (beforeCap[0] >= 1000 && beforeCap[0] <= 200000) patch.expectedPurchase = beforeCap[0];
+            }
+            break;
+          }
+        }
+
+        // Fallback if extraNeed columns weren't present in the uploaded sheet
+        if (!capFound && tailNums.length > 0) {
+          if (tailNums.length >= 4) {
+            if (tailNums[0] >= 1000 && tailNums[0] <= 30000) patch.bufferLimit = tailNums[0];
+            if (tailNums[1] >= 0 && tailNums[1] <= 200000) patch.lastYearPurchase = tailNums[1];
+            if (tailNums[2] >= 1000 && tailNums[2] <= 200000) patch.expectedPurchase = tailNums[2];
+            if (tailNums[3] >= 1000 && tailNums[3] <= 200000) patch.availableCapacity = tailNums[3];
+          } else if (tailNums.length === 1 && tailNums[0] >= 1000 && tailNums[0] <= 200000) {
+            patch.availableCapacity = tailNums[0];
+          }
+        }
+
+        // Detect Site Availability (हाँ / नहीं)
+        if (/(?:^|\s|\|)(हाँ|हा|yes)(?:\s|$|\|)/i.test(rowSource)) {
           patch.siteAvailable = "हाँ";
-        } else if (/(?:^|\s)(नहीं|नही|no)(?:\s|$)/i.test(rowSource)) {
+        } else if (/(?:^|\s|\|)(नहीं|नही|no)(?:\s|$|\|)/i.test(rowSource)) {
           patch.siteAvailable = "नहीं";
         }
         if (/अपूर्ण/.test(rowSource)) patch.altStatus = "अपूर्ण";
@@ -2972,6 +3112,95 @@
       return Object.values(resultsMap);
     }
 
+    // Build a clean Excel workbook directly from the extracted PDF/Image centers
+    function buildConvertedExcelWorkbook(rowsList, sourceLabel) {
+      const centersForExcel = rowsList.map(r => r.center);
+      // Temporarily overlay extracted fields so buildExcelRows formats a clean, styled workbook
+      const backupRecords = {};
+      rowsList.forEach(item => {
+        backupRecords[item.center.code] = appState.records[item.center.code];
+        appState.records[item.center.code] = {
+          ...(appState.records[item.center.code] || {}),
+          ...item.merged
+        };
+      });
+      const excelRows = buildExcelRows(centersForExcel, `PDF/इमेज से कन्वर्टेड स्वच्छ डेटा — ${sourceLabel}`);
+      // Restore backup until committed
+      rowsList.forEach(item => {
+        if (backupRecords[item.center.code] === undefined) delete appState.records[item.center.code];
+        else appState.records[item.center.code] = backupRecords[item.center.code];
+      });
+
+      const ws = XLSX.utils.aoa_to_sheet(excelRows);
+      applyBeautifulExcelStyles(ws, excelRows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "कन्वर्टेड_डेटा");
+      return wb;
+    }
+
+    function downloadLastConvertedExcel() {
+      if (!lastConvertedExcelWb) {
+        return alert("पहले PDF या इमेज अपलोड करें।");
+      }
+      exportWorkbookSmart(lastConvertedExcelWb, lastConvertedExcelFilename);
+    }
+
+    function onAfTableCellEdit(idx, field, val) {
+      const item = pendingVerifiedAutoFeedRows[idx];
+      if (!item) return;
+      if (field === "siteAvailable" || field === "remark") {
+        item.merged[field] = val;
+      } else {
+        const num = parseFloat(val);
+        if (!isNaN(num) && isValidQuantity(num, 250000)) {
+          item.merged[field] = num;
+        }
+      }
+      const r100 = parseFloat(item.merged.rakba100) || 0;
+      const r85 = parseFloat(item.merged.rakba85) || 0;
+      const cap = parseFloat(item.merged.availableCapacity) || 0;
+      item.merged.extraNeed100 = Number((r100 - cap).toFixed(2));
+      item.merged.extraNeed85 = Number((r85 - cap).toFixed(2));
+
+      const e100Cell = document.getElementById(`af_e100_${idx}`);
+      const e85Cell = document.getElementById(`af_e85_${idx}`);
+      if (e100Cell) {
+        e100Cell.textContent = item.merged.extraNeed100.toFixed(2);
+        e100Cell.className = `p-1.5 border text-right font-mono font-extrabold ${item.merged.extraNeed100 > 0 ? 'text-rose-700' : 'text-emerald-700'}`;
+      }
+      if (e85Cell) {
+        e85Cell.textContent = item.merged.extraNeed85.toFixed(2);
+        e85Cell.className = `p-1.5 border text-right font-mono font-extrabold ${item.merged.extraNeed85 > 0 ? 'text-orange-700' : 'text-emerald-700'}`;
+      }
+      lastConvertedExcelWb = buildConvertedExcelWorkbook(pendingVerifiedAutoFeedRows, lastConvertedExcelFilename.replace(/\.xlsx$/i, ""));
+    }
+
+    async function applyVerifiedAutoFeedRows() {
+      if (!pendingVerifiedAutoFeedRows.length) return;
+      let savedCnt = 0;
+      for (const item of pendingVerifiedAutoFeedRows) {
+        const c = item.center;
+        if (currentSession?.role === "center" && appState.locks[c.code]) continue;
+        const { rec: cleanRec } = sanitizeSavedRecordForCenter(c, item.merged);
+        const r100 = parseFloat(cleanRec.rakba100 ?? c.rakba100) || 0;
+        const r85 = parseFloat(cleanRec.rakba85 ?? c.rakba85) || 0;
+        const cap = parseFloat(cleanRec.availableCapacity ?? c.availableCapacity) || 0;
+        cleanRec.extraNeed100 = Number((r100 - cap).toFixed(2));
+        cleanRec.extraNeed85 = Number((r85 - cap).toFixed(2));
+        cleanRec.updatedAt = new Date().toLocaleString("hi-IN");
+
+        appState.records[c.code] = cleanRec;
+        await writeNode(`records/${c.code}`, cleanRec);
+        savedCnt++;
+      }
+      if (currentSession?.role === "center") {
+        loadCenterDashboard(currentSession.id);
+      } else {
+        renderMonitorAll();
+      }
+      showToast(`✅ ${savedCnt} उपार्जन केंद्रों में सत्यापित डेटा सुरक्षित व सिंक हो गया!`);
+    }
+
     async function runAutoReadAndFeedPipeline(items, targetSingleCode = null) {
       const modal = document.getElementById("autoFeedModal");
       const progBox = document.getElementById("afProgressBox");
@@ -2980,13 +3209,13 @@
       const bar = document.getElementById("afProgressBar");
       const progTxt = document.getElementById("afProgressText");
 
-      document.getElementById("afTitle").textContent = "🤖 इमेज / PDF रीडर एवं ऑटो-डेटा फीड";
-      document.getElementById("afSub").textContent = `${items.length} फ़ाइल से जानकारी पढ़ी जा रही है...`;
+      document.getElementById("afTitle").textContent = "📊 PDF / इमेज → साफ Excel कन्वर्टर एवं उपार्जन केंद्र डेटा फीड";
+      document.getElementById("afSub").textContent = `${items.length} फ़ाइल से जानकारी पढ़कर Excel में बदला जा रहा है...`;
       progBox.classList.remove("hidden");
       resBox.classList.add("hidden");
       foot.classList.add("hidden");
       bar.style.width = "10%";
-      progTxt.textContent = "OCR इंजन तैयार किया जा रहा है...";
+      progTxt.textContent = "Step 1: PDF / इमेज रीड किया जा रहा है...";
       modal.classList.remove("hidden");
 
       const candidateCenters = targetSingleCode
@@ -2994,17 +3223,17 @@
         : getScopedCenters();
 
       let allExtractedText = "";
-      const fedSummary = [];
+      pendingVerifiedAutoFeedRows = [];
 
       try {
         for (let idx = 0; idx < items.length; idx++) {
           const { docObj, dataUrl } = items[idx];
-          progTxt.textContent = `फ़ाइल ${idx + 1}/${items.length} ("${docObj.name}") पढ़ी जा रही है...`;
+          progTxt.textContent = `Step 1: फ़ाइल ${idx + 1}/${items.length} ("${docObj.name}") को Excel में कन्वर्ट किया जा रहा है...`;
 
           const text = docObj.type === "pdf"
             ? await extractTextFromPdfDataUrl(dataUrl, (pct) => {
                 bar.style.width = `${Math.max(12, pct)}%`;
-                progTxt.textContent = `📄 "${docObj.name}" पढ़ा जा रहा है (${pct}%)...`;
+                progTxt.textContent = `📄 "${docObj.name}" से टेबल रीडिंग (${pct}%)...`;
               })
             : await extractTextFromImageDataUrl(dataUrl, (pct) => {
                 bar.style.width = `${Math.max(12, pct)}%`;
@@ -3013,10 +3242,7 @@
 
           allExtractedText += `\n=== ${docObj.name} ===\n` + text;
 
-          // Try multi-center block table parsing first (e.g. Pathariya block sheet)
           let matches = parseMultiCenterTableFromText(text, candidateCenters);
-
-          // If single center was targeted and table parser returned nothing, parse labeled key-value fields
           if (matches.length === 0 && targetSingleCode && candidateCenters.length === 1) {
             const c = candidateCenters[0];
             const labeled = parseLabeledFieldsFromText(text, c);
@@ -3025,45 +3251,36 @@
             }
           }
 
-          // Auto-feed every matched center record into appState & Firebase
           for (const m of matches) {
             const c = m.center;
-            if (currentSession?.role === "center" && appState.locks[c.code]) continue;
-
             const existing = appState.records[c.code] || {};
             const eff = getEffectiveRecord(c);
-            const merged = { ...existing, ...m.fields };
+            const merged = { ...eff, ...existing, ...m.fields };
+            const { rec: cleanMerged } = sanitizeSavedRecordForCenter(c, merged);
 
-            const r100 = parseFloat(merged.rakba100 !== undefined ? merged.rakba100 : eff.rakba100) || 0;
-            const r85 = parseFloat(merged.rakba85 !== undefined ? merged.rakba85 : eff.rakba85) || 0;
-            const cap = parseFloat(merged.availableCapacity !== undefined ? merged.availableCapacity : eff.availableCapacity) || 0;
-            merged.extraNeed100 = Number((r100 - cap).toFixed(2));
-            merged.extraNeed85 = Number((r85 - cap).toFixed(2));
+            const r100 = parseFloat(cleanMerged.rakba100 ?? c.rakba100) || 0;
+            const r85 = parseFloat(cleanMerged.rakba85 ?? c.rakba85) || 0;
+            const cap = parseFloat(cleanMerged.availableCapacity ?? c.availableCapacity) || 0;
+            cleanMerged.rakba100 = r100;
+            cleanMerged.rakba85 = r85;
+            cleanMerged.availableCapacity = cap;
+            cleanMerged.extraNeed100 = Number((r100 - cap).toFixed(2));
+            cleanMerged.extraNeed85 = Number((r85 - cap).toFixed(2));
+            cleanMerged.autoFedFrom = `${docObj.name} (${new Date().toLocaleString("hi-IN")})`;
 
-            if (merged.newSiteLevelingCost !== undefined || merged.newSiteFencingCost !== undefined || merged.newSiteOtherCost !== undefined) {
-              merged.newSiteTotalCost = (parseFloat(merged.newSiteLevelingCost) || 0) +
-                (parseFloat(merged.newSiteFencingCost) || 0) +
-                (parseFloat(merged.newSiteOtherCost) || 0);
-            }
-            if (merged.tripalPrev !== undefined || merged.tripalBought !== undefined || merged.tripalNeed !== undefined) {
-              merged.tripalTotal = (parseInt(merged.tripalPrev) || 0) +
-                (parseInt(merged.tripalBought) || 0) +
-                (parseInt(merged.tripalNeed) || 0);
-            }
-
-            merged.autoFedFrom = `${docObj.name} (${new Date().toLocaleString("hi-IN")})`;
-            merged.updatedAt = new Date().toLocaleString("hi-IN");
-
-            appState.records[c.code] = merged;
-            await writeNode(`records/${c.code}`, merged);
-            fedSummary.push({ center: c, fields: m.fields, merged });
+            pendingVerifiedAutoFeedRows.push({ center: c, fields: m.fields, merged: cleanMerged });
           }
         }
 
-        if (currentSession?.role === "center") {
-          loadCenterDashboard(currentSession.id);
+        // Step 1 Deliverable: Build Clean Excel Workbook from extracted rows
+        const baseLabel = (items[0]?.docObj?.name || "उपार्जन_रिपोर्ट").replace(/\.[^.]+$/, "");
+        lastConvertedExcelFilename = `${baseLabel}_कन्वर्टेड.xlsx`.replace(/[\\/:*?"<>|]+/g, "").trim();
+        if (pendingVerifiedAutoFeedRows.length > 0) {
+          lastConvertedExcelWb = buildConvertedExcelWorkbook(pendingVerifiedAutoFeedRows, baseLabel);
+          // Step 2: Automatically save verified clean records into respective centers
+          await applyVerifiedAutoFeedRows();
         } else {
-          renderMonitorAll();
+          lastConvertedExcelWb = null;
         }
 
         progBox.classList.add("hidden");
@@ -3075,59 +3292,73 @@
         const container = document.getElementById("afCentersContainer");
         container.innerHTML = "";
 
-        if (fedSummary.length > 0) {
-          banner.className = "p-3 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-950 font-extrabold";
-          banner.textContent = `✅ सफलता! दस्तावेज़ से ${fedSummary.length} उपार्जन केंद्रों की जानकारी रीड करके डेटा स्वयं फीड एवं सिंक कर दिया गया है:`;
+        const dlBtn = document.getElementById("afDownloadConvertedExcelBtn");
+        const applyBtn = document.getElementById("afApplyVerifiedBtn");
 
-          const fieldLabels = {
-            farmers: "कुल किसान",
-            rakba: "कुल रकबा (हे.)",
-            rakba100: "100% खरीदी (क्विं.)",
-            rakba85: "85% खरीदी (क्विं.)",
-            bufferLimit: "बफर लिमिट",
-            lastYearPurchase: "पिछले वर्ष खरीदी",
-            expectedPurchase: "संभावित खरीदी",
-            currentPurchase: "अब तक खरीदी",
-            availableCapacity: "उपलब्ध भंडारण क्षमता",
-            siteAvailable: "स्थल उपलब्धता",
-            altStatus: "अन्य स्थल स्थिति",
-            altArrangement: "वैकल्पिक व्यवस्था",
-            newSiteLevelingCost: "समतलीकरण लागत (₹)",
-            newSiteFencingCost: "फेंसिंग लागत (₹)",
-            newSiteOtherCost: "अन्य व्यवस्था लागत (₹)",
-            newSiteOtherDesc: "अन्य व्यवस्था विवरण",
-            tripalPrev: "पूर्व त्रिपाल",
-            tripalBought: "खरीदी त्रिपाल",
-            tripalNeed: "आवश्यक त्रिपाल",
-            remark: "रिमार्क"
-          };
+        if (pendingVerifiedAutoFeedRows.length > 0) {
+          dlBtn?.classList.remove("hidden");
+          applyBtn?.classList.remove("hidden");
+          banner.innerHTML = `✅ Step 1: साफ Excel (.xlsx) तैयार हो गई है!<br/>✅ Step 2: ${pendingVerifiedAutoFeedRows.length} उपार्जन केंद्रों में उपलब्ध भंडारण क्षमता व अतिरिक्त जगह (100% एवं 85%) सहित डेटा भर दिया गया है:`;
 
-          fedSummary.forEach((item, idx) => {
-            const tags = Object.entries(item.fields).map(([k, v]) =>
-              `<span class="inline-block bg-white border border-emerald-200 rounded-lg px-2 py-0.5 text-[11px] font-bold text-slate-800 mr-1 mb-1">${fieldLabels[k] || k}: <b class="text-emerald-800">${v}</b></span>`
-            ).join("");
+          let tableHtml = `
+            <div class="overflow-x-auto border border-slate-300 rounded-xl">
+              <table class="w-full text-left border-collapse text-[11px]">
+                <thead class="bg-emerald-950 text-white whitespace-nowrap">
+                  <tr>
+                    <th class="p-2 border-r border-emerald-800">क्र.</th>
+                    <th class="p-2 border-r border-emerald-800">उपार्जन केंद्र (ID)</th>
+                    <th class="p-2 border-r border-emerald-800 text-right">किसान</th>
+                    <th class="p-2 border-r border-emerald-800 text-right">रकबा (हे.)</th>
+                    <th class="p-2 border-r border-emerald-800 text-right">100% खरीदी</th>
+                    <th class="p-2 border-r border-emerald-800 text-right">85% खरीदी</th>
+                    <th class="p-2 border-r border-emerald-800 text-right">संभावित खरीदी</th>
+                    <th class="p-2 border-r border-emerald-800 text-right bg-emerald-800">उपलब्ध भंडारण क्षमता</th>
+                    <th class="p-2 border-r border-emerald-800 text-right">अतिरिक्त जगह (100%)</th>
+                    <th class="p-2 border-r border-emerald-800 text-right">अतिरिक्त जगह (85%)</th>
+                    <th class="p-2 text-center">स्थल उपलब्धता</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 bg-white">
+          `;
 
-            const card = document.createElement("div");
-            card.className = "bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5";
-            card.innerHTML = `
-              <div class="font-extrabold text-emerald-950 text-xs">${idx + 1}. ${item.center.kendra} (${item.center.anubhag} • शाखा: ${item.center.shakha})</div>
-              <div>${tags}</div>
+          pendingVerifiedAutoFeedRows.forEach((item, idx) => {
+            const m = item.merged;
+            tableHtml += `
+              <tr class="hover:bg-emerald-50/40">
+                <td class="p-1.5 border font-bold text-center">${idx + 1}</td>
+                <td class="p-1.5 border font-extrabold text-slate-900 whitespace-nowrap">${item.center.kendra}</td>
+                <td class="p-1 border text-right"><input type="number" value="${m.farmers || 0}" onchange="onAfTableCellEdit(${idx}, 'farmers', this.value)" class="w-16 px-1.5 py-1 border rounded text-right font-mono font-bold" /></td>
+                <td class="p-1 border text-right"><input type="number" step="0.001" value="${m.rakba || 0}" onchange="onAfTableCellEdit(${idx}, 'rakba', this.value)" class="w-20 px-1.5 py-1 border rounded text-right font-mono" /></td>
+                <td class="p-1 border text-right"><input type="number" step="0.01" value="${m.rakba100 || 0}" onchange="onAfTableCellEdit(${idx}, 'rakba100', this.value)" class="w-24 px-1.5 py-1 border rounded text-right font-mono font-bold" /></td>
+                <td class="p-1 border text-right"><input type="number" step="0.01" value="${m.rakba85 || 0}" onchange="onAfTableCellEdit(${idx}, 'rakba85', this.value)" class="w-24 px-1.5 py-1 border rounded text-right font-mono font-bold text-blue-800" /></td>
+                <td class="p-1 border text-right"><input type="number" step="0.01" value="${m.expectedPurchase || 0}" onchange="onAfTableCellEdit(${idx}, 'expectedPurchase', this.value)" class="w-24 px-1.5 py-1 border rounded text-right font-mono" /></td>
+                <td class="p-1 border text-right bg-emerald-50"><input type="number" step="0.01" value="${m.availableCapacity || 0}" onchange="onAfTableCellEdit(${idx}, 'availableCapacity', this.value)" class="w-24 px-1.5 py-1 border-2 border-emerald-500 rounded text-right font-mono font-extrabold text-emerald-950 bg-white" /></td>
+                <td id="af_e100_${idx}" class="p-1.5 border text-right font-mono font-extrabold ${m.extraNeed100 > 0 ? 'text-rose-700' : 'text-emerald-700'}">${Number(m.extraNeed100).toFixed(2)}</td>
+                <td id="af_e85_${idx}" class="p-1.5 border text-right font-mono font-extrabold ${m.extraNeed85 > 0 ? 'text-orange-700' : 'text-emerald-700'}">${Number(m.extraNeed85).toFixed(2)}</td>
+                <td class="p-1 border text-center">
+                  <select onchange="onAfTableCellEdit(${idx}, 'siteAvailable', this.value)" class="px-1.5 py-1 border rounded font-bold text-xs">
+                    <option value="" ${!m.siteAvailable ? 'selected' : ''}>-</option>
+                    <option value="हाँ" ${m.siteAvailable === 'हाँ' ? 'selected' : ''}>✅ हाँ</option>
+                    <option value="नहीं" ${m.siteAvailable === 'नहीं' ? 'selected' : ''}>❌ नहीं</option>
+                  </select>
+                </td>
+              </tr>
             `;
-            container.appendChild(card);
           });
-          showToast(`✅ ${fedSummary.length} केंद्रों का डेटा स्वतः फीड व सिंक हो गया!`);
+
+          tableHtml += `</tbody></table></div>`;
+          container.innerHTML = tableHtml;
         } else {
-          banner.className = "p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 font-bold";
-          banner.innerHTML = `⚠️ फ़ाइल सुरक्षित अपलोड हो गई है, लेकिन इस इमेज/PDF में आपके अनुभाग (${currentSession?.id || ""}) के केंद्रों के स्पष्ट आंकड़े स्वतः पहचान में नहीं आए। नीचे "पढ़ा गया पूरा टेक्स्ट" जाँचें या "✏️ प्रविष्टि" बटन से सीधे भरें।`;
+          dlBtn?.classList.add("hidden");
+          applyBtn?.classList.add("hidden");
+          banner.innerHTML = `⚠️ फ़ाइल सुरक्षित अपलोड हो गई है, लेकिन इसमें आपके अनुभाग (${currentSession?.id || ""}) के केंद्रों की स्पष्ट पंक्तियाँ नहीं मिलीं। नीचे पढ़ा गया टेक्स्ट जाँचें या "✏️ प्रविष्टि" बटन से सीधे भरें।`;
         }
       } catch (err) {
         progBox.classList.add("hidden");
         resBox.classList.remove("hidden");
         foot.classList.remove("hidden");
         document.getElementById("afRawText").textContent = allExtractedText.trim() || String(err?.message || err);
-        const banner = document.getElementById("afStatusBanner");
-        banner.className = "p-3 rounded-xl border border-red-300 bg-red-50 text-red-900 font-bold";
-        banner.textContent = `⚠️ फ़ाइल अपलोड हो गई है, किंतु ऑटो-रीडिंग में त्रुटि आई: ${err?.message || err}`;
+        document.getElementById("afStatusBanner").textContent = `⚠️ फ़ाइल अपलोड हो गई है, किंतु कन्वर्जन में त्रुटि आई: ${err?.message || err}`;
       }
     }
 
@@ -3135,7 +3366,7 @@
       document.getElementById("autoFeedModal")?.classList.add("hidden");
     }
 
-    function refreshDocsEverywhere(code, context) {
+        function refreshDocsEverywhere(code, context) {
       if (currentSession?.role === "center") {
         renderSharedDocsOnCenterDashboard();
         if (currentSession.id === code) {
