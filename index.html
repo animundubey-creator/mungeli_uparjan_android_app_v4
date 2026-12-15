@@ -15,7 +15,6 @@
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -92,7 +91,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v20)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v21)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -114,7 +113,7 @@
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
         <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v20)</p>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v21)</p>
       </div>
 
       <!-- 4 Role Tabs -->
@@ -2693,74 +2692,16 @@
       pa.innerHTML = "";
     }
 
-    async function injectA4PrintSetupIntoXlsx(wbArrayBuffer, sheetName, orientation = "landscape") {
-      if (typeof JSZip === "undefined") return wbArrayBuffer;
-      try {
-        const zip = await JSZip.loadAsync(wbArrayBuffer);
-        const sheetPath = "xl/worksheets/sheet1.xml";
-        if (zip.file(sheetPath)) {
-          let xml = await zip.file(sheetPath).async("string");
-
-          // 1. Ensure <sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>
-          if (xml.includes("<sheetPr")) {
-            if (!xml.includes("fitToPage")) {
-              xml = xml.replace(/<sheetPr([^>]*)>/, '<sheetPr$1><pageSetUpPr fitToPage="1"/>');
-            }
-          } else {
-            xml = xml.replace(/(<worksheet[^>]*>)/, '$1<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>');
-          }
-
-          // 2. Remove any existing printOptions / pageMargins / pageSetup / headerFooter to avoid duplicate tags
-          xml = xml.replace(/<printOptions[^>]*\/>/g, "");
-          xml = xml.replace(/<pageMargins[^>]*\/>/g, "");
-          xml = xml.replace(/<pageSetup[^>]*\/>/g, "");
-          xml = xml.replace(/<headerFooter[\s\S]*?<\/headerFooter>/g, "");
-
-          // 3. Inject A4 (paperSize="9"), Fit 1 page wide x auto pages tall, centered horizontally, tight margins & footer page numbers
-          const printXml =
-            '<printOptions horizontalCentered="1" gridLines="1"/>' +
-            '<pageMargins left="0.2" right="0.2" top="0.3" bottom="0.35" header="0.15" footer="0.15"/>' +
-            `<pageSetup paperSize="9" orientation="${orientation}" fitToWidth="1" fitToHeight="0" useFirstPageNumber="1"/>` +
-            '<headerFooter><oddFooter>&amp;Lजिला मुंगेली - उपार्जन केंद्र रिपोर्ट&amp;Rपेज &amp;P / &amp;N</oddFooter></headerFooter>';
-
-          xml = xml.replace("</worksheet>", printXml + "</worksheet>");
-          zip.file(sheetPath, xml);
-        }
-
-        // 4. Repeat Header Rows 1 to 4 on every printed A4 page via Print_Titles in workbook.xml
-        const wbPath = "xl/workbook.xml";
-        if (zip.file(wbPath) && sheetName) {
-          let wbXml = await zip.file(wbPath).async("string");
-          const escapedSheet = String(sheetName).replace(/'/g, "''");
-          const defTag = `<definedName name="_xlnm.Print_Titles" localSheetId="0">'${escapedSheet}'!$1:$4</definedName>`;
-          if (wbXml.includes("<definedNames>")) {
-            if (!wbXml.includes("_xlnm.Print_Titles")) {
-              wbXml = wbXml.replace("</definedNames>", defTag + "</definedNames>");
-            }
-          } else {
-            wbXml = wbXml.replace("</sheets>", `</sheets><definedNames>${defTag}</definedNames>`);
-          }
-          zip.file(wbPath, wbXml);
-        }
-
-        return await zip.generateAsync({ type: "arraybuffer", compression: "DEFLATE" });
-      } catch (e) {
-        console.warn("A4 XML patch skipped:", e);
-        return wbArrayBuffer;
-      }
-    }
-
-    function exportWorkbookSmart(wb, filename, sheetName = "Report", orientation = "landscape") {
+    function exportWorkbookSmart(wb, filename) {
       if (typeof XLSX === "undefined") {
         return alert("Excel लाइब्रेरी लोड नहीं हुई है। कृपया इंटरनेट चालू रखकर पेज रिफ्रेश करें।");
       }
-      openExportLoading("Excel फ़ाइल तैयार हो रही है...", "A4 पेज सेटअप और सटीक एलाइनमेंट लागू हो रहा है...");
+      openExportLoading("Excel फ़ाइल तैयार हो रही है...", filename);
       setTimeout(async () => {
         try {
-          const rawOut = XLSX.write(wb, { bookType: "xlsx", type: "array" });
-          const finalOut = await injectA4PrintSetupIntoXlsx(rawOut, sheetName, orientation);
+          const wbout = XLSX.write(wb, { bookType: "xlsx", type: "array" });
           const mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-          const blob = new Blob([finalOut], { type: mime });
+          const blob = new Blob([wbout], { type: mime });
           await deliverExportedBlob(blob, filename, mime, false);
         } catch (err) {
           closeExportModal();
@@ -2809,8 +2750,8 @@
         { s: { r: 2, c: 20 }, e: { r: 2, c: 23 } }
       ];
 
-      // AutoFilter on Row 4 (sub-header row)
-      ws["!autofilter"] = { ref: XLSX.utils.encode_range({ s: { r: 3, c: 0 }, e: { r: rowCount - 2, c: colCount - 1 } }) };
+      // Native clean print margins (100% compatible with Excel, WPS Office & Android)
+      ws["!margins"] = { left: 0.25, right: 0.25, top: 0.35, bottom: 0.35, header: 0.2, footer: 0.2 };
 
       // Dynamic Tight Auto-Fit Column Widths (eliminates excess blank space after text in cells)
       const colBounds = [
@@ -2993,7 +2934,7 @@
       const sName = c.code.slice(0, 31);
       XLSX.utils.book_append_sheet(wb, ws, sName);
       const cleanName = `उपार्जन केंद्र ${c.kendraName} समिति ${c.samitiName} की जानकारी.xlsx`.replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, " ").trim().normalize("NFC");
-      exportWorkbookSmart(wb, cleanName, sName, "landscape");
+      exportWorkbookSmart(wb, cleanName);
     }
 
     function exportSingleCenterExcel() {
@@ -3010,7 +2951,7 @@
       const sName = "मुंगेली_रिपोर्ट";
       XLSX.utils.book_append_sheet(wb, ws, sName);
       const cleanName = `मुंगेली उपार्जन केंद्र ${currentSession.role === "admin" ? "समस्त जिला" : currentSession.id} की जानकारी.xlsx`.replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, " ").trim().normalize("NFC");
-      exportWorkbookSmart(wb, cleanName, sName, "landscape");
+      exportWorkbookSmart(wb, cleanName);
     }
 
     function loadExternalScriptOnce(url) {
