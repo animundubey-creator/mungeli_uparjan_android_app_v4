@@ -95,7 +95,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v34)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v35)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -117,7 +117,7 @@
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
         <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v34)</p>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v35)</p>
       </div>
 
       <!-- 4 Role Tabs -->
@@ -559,7 +559,7 @@
             </button>
             <button type="button" id="centerDocUploadBtn" onclick="triggerDocUpload('center', 'both')"
               class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow">
-              🤖 इमेज/PDF रीड कर ऑटो-फीड
+              📄 इमेज→PDF कन्वर्ट व हिंदी विवरण फीड
             </button>
             <button type="button" id="centerDocResetBtn" onclick="resetCenterDocs(currentSession.id, 'center')"
               class="bg-red-100 hover:bg-red-200 text-red-800 text-xs font-extrabold px-3 py-2 rounded-xl border border-red-200">
@@ -658,8 +658,8 @@
     <div class="glass-card rounded-2xl p-3.5 shadow border-l-4 border-indigo-600 space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 class="text-xs sm:text-sm font-extrabold text-indigo-950" id="monQuickDocTitle">📎 PDF / इमेज को साफ Excel में कन्वर्ट कर संबंधित उपार्जन केंद्र में डेटा भरें</h3>
-          <p class="text-[11px] text-slate-600" id="monQuickDocSub">PDF या इमेज अपलोड करते ही पहले साफ-सुथरी Excel (.xlsx) बनेगी और सही गणना के साथ संबंधित उपार्जन केंद्रों में डेटा भरेगा</p>
+          <h3 class="text-xs sm:text-sm font-extrabold text-indigo-950" id="monQuickDocTitle">📎 इमेज → PDF कन्वर्टर एवं शुद्ध हिंदी विवरण ऑटो-डेटा फीड</h3>
+          <p class="text-[11px] text-slate-600" id="monQuickDocSub">इमेज अपलोड करते ही वह पहले PDF में कन्वर्ट होगी, फिर PDF से शुद्ध हिंदी विवरण पढ़कर संबंधित उपार्जन केंद्र के विवरण में उसी रूप में ऐड हो जाएगा</p>
         </div>
         <span id="monQuickDocBadge" class="bg-indigo-100 text-indigo-900 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">मेरे केंद्र</span>
       </div>
@@ -682,7 +682,7 @@
         </button>
         <button type="button" onclick="triggerQuickMonitorDocUpload('both')"
           class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow">
-          📊 PDF/इमेज → Excel कन्वर्ट व डेटा भरें
+          📄 इमेज→PDF कन्वर्ट व हिंदी विवरण ऐड करें
         </button>
         <button type="button" onclick="repairAllCorruptedCenterRecords(true)"
           class="bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold px-3 py-2 rounded-xl border border-amber-300"
@@ -1302,27 +1302,31 @@
     <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="bg-gradient-to-r from-emerald-900 to-teal-900 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
         <div>
-          <h3 class="text-sm sm:text-base font-extrabold" id="afTitle">📊 PDF / इमेज → साफ Excel कन्वर्टर एवं उपार्जन केंद्र डेटा फीड</h3>
-          <p class="text-[11px] text-emerald-100" id="afSub">दस्तावेज़ से जानकारी पढ़ी जा रही है...</p>
+          <h3 class="text-sm sm:text-base font-extrabold" id="afTitle">📄 इमेज → PDF कन्वर्टर एवं शुद्ध हिंदी विवरण ऑटो-फीड</h3>
+          <p class="text-[11px] text-emerald-100" id="afSub">इमेज को PDF में बदलकर शुद्ध हिंदी विवरण पढ़ा जा रहा है...</p>
         </div>
         <button type="button" onclick="closeAutoFeedModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold text-xs">✕</button>
       </div>
 
       <!-- Progress Bar -->
       <div id="afProgressBox" class="p-5 space-y-3 text-center">
-        <div class="text-3xl animate-bounce">📊</div>
-        <p class="text-xs sm:text-sm font-extrabold text-slate-800" id="afProgressText">PDF / इमेज को साफ Excel में कन्वर्ट किया जा रहा है...</p>
+        <div class="text-3xl animate-bounce">📄</div>
+        <p class="text-xs sm:text-sm font-extrabold text-slate-800" id="afProgressText">इमेज को PDF में कन्वर्ट कर शुद्ध हिंदी विवरण पढ़ा जा रहा है...</p>
         <div class="w-full max-w-md mx-auto bg-slate-200 rounded-full h-3 overflow-hidden">
           <div id="afProgressBar" class="bg-emerald-600 h-3 rounded-full transition-all duration-200" style="width: 15%"></div>
         </div>
-        <p class="text-[11px] text-slate-500">कृपया कुछ सेकंड प्रतीक्षा करें — पहले साफ Excel बनेगी और फिर संबंधित उपार्जन केंद्रों में डेटा भरेगा</p>
+        <p class="text-[11px] text-slate-500">कृपया कुछ सेकंड प्रतीक्षा करें — पहले इमेज से PDF बनेगी, फिर PDF से शुद्ध हिंदी विवरण संबंधित उपार्जन केंद्रों में ऐड होगा</p>
       </div>
 
-      <!-- Extracted Clean Excel + Editable Center Verification Table -->
+      <!-- Extracted Clean PDF & Excel + Editable Center Verification Table -->
       <div id="afResultBox" class="hidden flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 text-xs">
         <div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-50 border border-emerald-300 rounded-xl p-3">
           <div id="afStatusBanner" class="font-extrabold text-emerald-950 flex-1 min-w-[220px]"></div>
           <div class="flex flex-wrap gap-2 shrink-0">
+            <button type="button" id="afDownloadConvertedPdfBtn" onclick="downloadLastConvertedPdf()"
+              class="hidden bg-rose-700 hover:bg-rose-800 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow">
+              📥 कन्वर्टेड PDF डाउनलोड करें
+            </button>
             <button type="button" id="afDownloadConvertedExcelBtn" onclick="downloadLastConvertedExcel()"
               class="bg-green-700 hover:bg-green-800 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow">
               📥 कन्वर्टेड Excel (.xlsx) डाउनलोड करें
@@ -2801,6 +2805,76 @@
       });
     }
 
+    let lastConvertedPdfBlob = null;
+    let lastConvertedPdfFilename = "कन्वर्टेड_दस्तावेज़.pdf";
+
+    async function convertImageDataUrlToPdfDataUrl(imageDataUrl, originalFileName) {
+      const { jsPdfCtor } = await ensurePdfLibsLoaded();
+      if (!jsPdfCtor) {
+        throw new Error("PDF बनाने की लाइब्रेरी लोड नहीं हुई। कृपया इंटरनेट कनेक्शन जाँचें।");
+      }
+
+      const rendered = await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 2400;
+          let w = img.width || 1200;
+          let h = img.height || 1600;
+          if (w > maxDim || h > maxDim) {
+            const ratio = Math.min(maxDim / w, maxDim / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve({
+            jpegUrl: canvas.toDataURL("image/jpeg", 0.94),
+            width: w,
+            height: h
+          });
+        };
+        img.onerror = () => reject(new Error("इमेज पढ़ने में त्रुटि हुई।"));
+        img.src = imageDataUrl;
+      });
+
+      const orientation = rendered.width > rendered.height ? "landscape" : "portrait";
+      const doc = new jsPdfCtor({ unit: "mm", format: "a4", orientation });
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      const margin = 4;
+      const maxW = pageW - margin * 2;
+      const maxH = pageH - margin * 2;
+
+      let drawW = maxW;
+      let drawH = (rendered.height * maxW) / rendered.width;
+      if (drawH > maxH) {
+        drawH = maxH;
+        drawW = (rendered.width * maxH) / rendered.height;
+      }
+      const offsetX = margin + (maxW - drawW) / 2;
+      const offsetY = margin + (maxH - drawH) / 2;
+      doc.addImage(rendered.jpegUrl, "JPEG", offsetX, offsetY, drawW, drawH);
+
+      const baseName = String(originalFileName || "इमेज_दस्तावेज़").replace(/\.[^.]+$/, "").trim();
+      const pdfFileName = `${baseName}.pdf`;
+      const pdfBlob = doc.output("blob");
+      const pdfDataUrl = doc.output("datauristring");
+
+      return { pdfDataUrl, pdfBlob, pdfFileName };
+    }
+
+    function downloadLastConvertedPdf() {
+      if (!lastConvertedPdfBlob) {
+        return alert("अभी कोई कन्वर्टेड PDF उपलब्ध नहीं है।");
+      }
+      deliverExportedBlob(lastConvertedPdfBlob, lastConvertedPdfFilename, "application/pdf", false);
+    }
+
     async function handleUniversalDocFileChange(e) {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
@@ -2819,10 +2893,11 @@
 
       const slotsLeft = MAX_DOCS_PER_BUCKET - currentDocs.length;
       const toProcess = files.slice(0, slotsLeft);
-      showToast("⏳ पूरा PDF / पूरा इमेज अपलोड हो रहा है...");
+      showToast("⏳ फ़ाइल प्रोसेस हो रही है (इमेज होने पर स्वतः PDF में कन्वर्ट होगी)...");
 
       let addedCount = 0;
       const uploadedItemsForOcr = [];
+      lastConvertedPdfBlob = null;
 
       for (const file of toProcess) {
         const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
@@ -2846,29 +2921,44 @@
         }
 
         try {
-          const fullDataUrl = await readFileAsDataUrl(file);
-          const approxKB = Math.max(1, Math.round(file.size / 1024));
+          let finalDataUrl = await readFileAsDataUrl(file);
+          let finalName = file.name;
+          let convertedFromImg = false;
+
+          // Step 1: If an Image is uploaded, automatically convert it into a crisp PDF first!
+          if (isImg) {
+            showToast(`🔄 इमेज "${file.name}" को PDF में कन्वर्ट किया जा रहा है...`);
+            const conv = await convertImageDataUrlToPdfDataUrl(finalDataUrl, file.name);
+            finalDataUrl = conv.pdfDataUrl;
+            finalName = conv.pdfFileName;
+            lastConvertedPdfBlob = conv.pdfBlob;
+            lastConvertedPdfFilename = conv.pdfFileName;
+            convertedFromImg = true;
+          }
+
+          const approxKB = Math.max(1, Math.round((finalDataUrl.length * 0.75) / 1024));
           const docId = "doc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
           const blobKey = `${code}_${docId}`;
 
-          await saveDocBlobChunked(blobKey, fullDataUrl, file.name);
+          await saveDocBlobChunked(blobKey, finalDataUrl, finalName);
 
           const docObj = {
             id: docId,
             blobKey,
-            name: file.name,
-            type: isPdf ? "pdf" : "image",
-            mime: file.type || (isPdf ? "application/pdf" : "image/jpeg"),
+            name: finalName,
+            type: "pdf",
+            mime: "application/pdf",
             sizeKB: approxKB,
             isFullQuality: true,
+            convertedFromImage: convertedFromImg ? file.name : "",
             uploadedBy: getCurrentActorLabel(),
             uploadedAt: new Date().toLocaleString("hi-IN")
           };
           currentDocs.push(docObj);
-          uploadedItemsForOcr.push({ docObj, dataUrl: fullDataUrl });
+          uploadedItemsForOcr.push({ docObj, dataUrl: finalDataUrl });
           addedCount++;
         } catch (err) {
-          alert(`फ़ाइल "${file.name}" अपलोड करने में समस्या हुई: ` + (err?.message || ""));
+          alert(`फ़ाइल "${file.name}" अपलोड / PDF कन्वर्ट करने में समस्या हुई: ` + (err?.message || ""));
         }
       }
 
@@ -2886,7 +2976,7 @@
         }
         refreshDocsEverywhere(code, context);
 
-        // Automatically read uploaded Image/PDF and auto-feed extracted data
+        // Step 2: Always read the PDF (direct PDF or image-converted PDF) and add pure Hindi विवरण into respective centers!
         if (uploadedItemsForOcr.length > 0) {
           await runAutoReadAndFeedPipeline(uploadedItemsForOcr, isSharedAll ? null : code);
         }
@@ -3096,10 +3186,29 @@
 
       for (let p = 1; p <= pdf.numPages; p++) {
         if (typeof onProgress === "function") {
-          onProgress(Math.round(((p - 1) / pdf.numPages) * 100), `PDF पेज ${p}/${pdf.numPages}`);
+          onProgress(Math.round(((p - 1) / pdf.numPages) * 100), `PDF पेज ${p}/${pdf.numPages} पढ़ा जा रहा है...`);
         }
         const page = await pdf.getPage(p);
+        const viewport1x = page.getViewport({ scale: 1.0 });
+        const pageWidth = viewport1x.width || 800;
         const content = await page.getTextContent();
+
+        // Detect exact X coordinate of the "विवरण" column header if present in digital Unicode PDF
+        let vivaranColMinX = null;
+        for (const item of content.items) {
+          const txt = String(item.str || "").trim();
+          if (txt === "विवरण" || txt.startsWith("विवरण")) {
+            const x = item.transform?.[4] || 0;
+            if (x > pageWidth * 0.45) {
+              vivaranColMinX = x - 24;
+              break;
+            }
+          }
+        }
+        if (vivaranColMinX === null) {
+          vivaranColMinX = pageWidth * 0.58;
+        }
+
         const linesByY = {};
         for (const item of content.items) {
           const y = Math.round((item.transform?.[5] || 0) / 6) * 6;
@@ -3107,12 +3216,20 @@
           linesByY[y].push({ x: item.transform?.[4] || 0, str: item.str });
         }
         const sortedYs = Object.keys(linesByY).map(Number).sort((a, b) => b - a);
-        let pageText = sortedYs.map(y =>
-          linesByY[y].sort((a, b) => a.x - b.x).map(i => i.str).join(" | ")
-        ).join("\n");
+        let pageText = sortedYs.map(y => {
+          const rowItems = linesByY[y].sort((a, b) => a.x - b.x);
+          const fullLine = rowItems.map(i => i.str).join(" | ");
+          const vivItems = rowItems.filter(i => i.x >= vivaranColMinX).map(i => i.str).join(" ").trim();
+          const cleanViv = cleanPureHindiVivaran(vivItems);
+          return cleanViv && cleanViv !== "विवरण"
+            ? `${fullLine} __VIV__:${cleanViv}`
+            : fullLine;
+        }).join("\n");
 
-        if (pageText.replace(/[\s|]+/g, "").length < 30 && typeof window.Tesseract !== "undefined") {
-          const viewport = page.getViewport({ scale: 2.2 });
+        // If scanned PDF or PDF converted from an uploaded image (little/no embedded Unicode text), run high-res Hindi OCR
+        const strippedLen = pageText.replace(/__VIV__:[^\n]*/g, "").replace(/[\s|]+/g, "").length;
+        if (strippedLen < 30 && typeof window.Tesseract !== "undefined") {
+          const viewport = page.getViewport({ scale: 2.3 });
           const canvas = document.createElement("canvas");
           canvas.width = viewport.width;
           canvas.height = viewport.height;
@@ -3120,7 +3237,7 @@
           const imgData = canvas.toDataURL("image/png");
           pageText = await extractTextFromImageDataUrl(imgData, (pct) => {
             if (typeof onProgress === "function") {
-              onProgress(Math.round(((p - 1 + pct / 100) / pdf.numPages) * 100), `स्कैन PDF पेज ${p}/${pdf.numPages}`);
+              onProgress(Math.round(((p - 1 + pct / 100) / pdf.numPages) * 100), `PDF पेज ${p}/${pdf.numPages} हिंदी रीडिंग (${pct}%)...`);
             }
           });
         }
@@ -3130,7 +3247,8 @@
     }
 
     function extractNumbersFromLine(line) {
-      const norm = normalizeDevanagariDigits(line).replace(/(\d),(\d)/g, "$1$2");
+      const withoutVivTag = String(line || "").replace(/__VIV__:[^\n]*/g, " ");
+      const norm = normalizeDevanagariDigits(withoutVivTag).replace(/(\d),(\d)/g, "$1$2");
       const withoutSlashCodes = norm.replace(/\/\s*(?:400|630)\d{3,6}/g, " ");
       const matches = withoutSlashCodes.match(/-?\d+(?:\.\d+)?/g) || [];
       return matches
@@ -3140,15 +3258,30 @@
 
     function extractCleanHindiVivaranFromRow(rowText, matchedCenter) {
       if (!rowText) return "";
+
+      // 1. If digital PDF X-coordinate tagging captured exact __VIV__: tags for this row, combine them verbatim!
+      const vivTags = [];
+      const tagRegex = /__VIV__:([^\n_]+(?:_[^\n_]+)*)/g;
+      let tm;
+      while ((tm = tagRegex.exec(rowText)) !== null) {
+        const piece = cleanPureHindiVivaran(tm[1]);
+        if (piece && piece !== "विवरण" && !vivTags.includes(piece)) {
+          vivTags.push(piece);
+        }
+      }
+      if (vivTags.length > 0) {
+        return vivTags.join(" ");
+      }
+
       let s = normalizeDevanagariDigits(rowText);
 
-      // 1. If explicit "विवरण :" label is present, capture its text directly
+      // 2. If explicit "विवरण :" label is present, capture its text directly
       const explicitLabel = s.match(/विवरण\s*[:\-]\s*([^\n]{2,300})/i);
       if (explicitLabel && explicitLabel[1].trim() && explicitLabel[1].trim() !== "-") {
         return cleanPureHindiVivaran(explicitLabel[1]);
       }
 
-      // 2. Remove center name, samiti name, anubhag, tehsil, shakha, and standalone हाँ / नहीं tokens
+      // 3. Remove center name, samiti name, anubhag, tehsil, shakha, and standalone हाँ / नहीं tokens
       const tokensToStrip = [
         matchedCenter.kendraName,
         matchedCenter.samitiName,
@@ -3264,7 +3397,7 @@
       const mainText = parts[0] || "";
       const rightColText = parts[1] || "";
 
-      // Extract clean pure-Hindi lines from the dedicated right-column OCR pass (if available)
+      // Extract clean pure-Hindi lines from the dedicated right-column OCR pass (used for scanned/image-converted PDFs)
       const rightColHindiLines = rightColText
         .split(/\r?\n/)
         .map(l => cleanPureHindiVivaran(l))
@@ -3281,9 +3414,10 @@
       }));
 
       const findCenterInLine = (ln) => {
-        const normLn = normalizeHindiName(ln);
+        const cleanLn = ln.replace(/__VIV__:[^\n]*/g, " ");
+        const normLn = normalizeHindiName(cleanLn);
         if (normLn.includes("कुलयोग") || normLn.startsWith("योग") || normLn.includes("उपार्जनकेन्द्रकानाम")) return null;
-        const codeMatch = ln.match(/\b((?:400|630)\d{4,5})\b/);
+        const codeMatch = cleanLn.match(/\b((?:400|630)\d{4,5})\b/);
         if (codeMatch) {
           const rawCode = codeMatch[1];
           let found = candidateCenters.find(c => c.code === rawCode) || null;
@@ -3313,7 +3447,7 @@
         const rowLines = [line];
         for (let j = i + 1; j < Math.min(lines.length, i + 4); j++) {
           const candLn = lines[j];
-          const normCand = normalizeHindiName(candLn);
+          const normCand = normalizeHindiName(candLn.replace(/__VIV__:[^\n]*/g, " "));
           if (normCand.includes("कुलयोग") || normCand.startsWith("योग") || normCand.startsWith("---पेज")) break;
           if (findCenterInLine(candLn)) break;
           rowLines.push(candLn);
@@ -3386,25 +3520,30 @@
           }
         }
 
+        const rowWithoutVivTag = rowSource.replace(/__VIV__:[^\n]*/g, " ");
+
         // STEP C: Detect Site Availability (हाँ / नहीं)
-        if (/(?:^|\s|\|)(हाँ|हा|yes)(?:\s|$|\|)/i.test(rowSource)) {
+        if (/(?:^|\s|\|)(हाँ|हा|yes)(?:\s|$|\|)/i.test(rowWithoutVivTag)) {
           patch.siteAvailable = "हाँ";
-        } else if (/(?:^|\s|\|)(नहीं|नही|no)(?:\s|$|\|)/i.test(rowSource)) {
+        } else if (/(?:^|\s|\|)(नहीं|नही|no)(?:\s|$|\|)/i.test(rowWithoutVivTag)) {
           patch.siteAvailable = "नहीं";
         }
-        if (/अपूर्ण/.test(rowSource)) patch.altStatus = "अपूर्ण";
-        else if (/पूर्ण/.test(rowSource)) patch.altStatus = "पूर्ण";
+        if (/अपूर्ण/.test(rowWithoutVivTag)) patch.altStatus = "अपूर्ण";
+        else if (/पूर्ण/.test(rowWithoutVivTag)) patch.altStatus = "पूर्ण";
 
-        // STEP D: Pure Devanagari Hindi "विवरण" (prefer dedicated Hindi-only right-column OCR, fallback to cleaned row Hindi)
-        const hindiFromRightCol = rightColHindiLines[matchedRowCounter] || "";
+        // STEP D: Pure Devanagari Hindi "विवरण" (exact from digital PDF __VIV__ tag or scanned PDF Hindi-only pass)
         const hindiFromRow = extractCleanHindiVivaranFromRow(rowSource, matchedCenter);
-        const bestPureHindi = hindiFromRightCol.length >= hindiFromRow.length ? hindiFromRightCol : hindiFromRow;
+        const hindiFromRightCol = rightColHindiLines[matchedRowCounter] || "";
+        const bestPureHindi = rowSource.includes("__VIV__:")
+          ? hindiFromRow
+          : (hindiFromRightCol.length >= hindiFromRow.length ? hindiFromRightCol : hindiFromRow);
+
         if (bestPureHindi) {
           patch.vivaran = bestPureHindi;
         }
         matchedRowCounter++;
 
-        const remTail = rowSource.match(/(?:रिमार्क|टिप्पणी)\s*[:\-]?\s*([^\n]{2,100})/i);
+        const remTail = rowWithoutVivTag.match(/(?:रिमार्क|टिप्पणी)\s*[:\-]?\s*([^\n]{2,100})/i);
         if (remTail) patch.remark = remTail[1].trim();
 
         if (Object.keys(patch).length > 0) {
@@ -3579,7 +3718,13 @@
             const merged = { ...eff, ...existing, ...m.fields };
             const { rec: cleanMerged } = sanitizeSavedRecordForCenter(c, merged);
 
-            cleanMerged.vivaran = cleanPureHindiVivaran(cleanMerged.vivaran || "");
+            const prevViv = cleanPureHindiVivaran(existing.vivaran || "");
+            const newViv = cleanPureHindiVivaran(m.fields.vivaran || "");
+            if (prevViv && newViv && !prevViv.includes(newViv)) {
+              cleanMerged.vivaran = `${prevViv} | ${newViv}`;
+            } else {
+              cleanMerged.vivaran = newViv || prevViv || "";
+            }
             const r100 = parseFloat(cleanMerged.rakba100 ?? c.rakba100) || 0;
             const r85 = parseFloat(cleanMerged.rakba85 ?? c.rakba85) || 0;
             const cap = parseFloat(cleanMerged.availableCapacity ?? c.availableCapacity) || 0;
@@ -3614,13 +3759,21 @@
         const container = document.getElementById("afCentersContainer");
         container.innerHTML = "";
 
+        const pdfDlBtn = document.getElementById("afDownloadConvertedPdfBtn");
         const dlBtn = document.getElementById("afDownloadConvertedExcelBtn");
         const applyBtn = document.getElementById("afApplyVerifiedBtn");
+
+        if (pdfDlBtn) {
+          pdfDlBtn.classList.toggle("hidden", !lastConvertedPdfBlob);
+        }
 
         if (pendingVerifiedAutoFeedRows.length > 0) {
           dlBtn?.classList.remove("hidden");
           applyBtn?.classList.remove("hidden");
-          banner.innerHTML = `✅ Step 1: साफ Excel (.xlsx) तैयार हो गई है!<br/>✅ Step 2: ${pendingVerifiedAutoFeedRows.length} उपार्जन केंद्रों में उपलब्ध भंडारण क्षमता व अतिरिक्त जगह (100% एवं 85%) सहित डेटा भर दिया गया है:`;
+          const pdfNote = lastConvertedPdfBlob
+            ? `✅ Step 1: अपलोड की गई इमेज को PDF (<b>${lastConvertedPdfFilename}</b>) में कन्वर्ट कर लिया गया है!<br/>`
+            : `✅ Step 1: PDF दस्तावेज़ सफलतापूर्वक पढ़ा गया!<br/>`;
+          banner.innerHTML = `${pdfNote}✅ Step 2: ${pendingVerifiedAutoFeedRows.length} उपार्जन केंद्रों के <b>विवरण</b> कॉलम में शुद्ध हिंदी जानकारी उसी रूप में ऐड कर दी गई है:`;
 
           let tableHtml = `
             <div class="overflow-x-auto border border-slate-300 rounded-xl">
