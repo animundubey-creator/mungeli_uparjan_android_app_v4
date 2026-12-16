@@ -95,7 +95,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v36)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v37)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -117,7 +117,7 @@
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
         <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v36)</p>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v37)</p>
       </div>
 
       <!-- 4 Role Tabs -->
@@ -460,7 +460,17 @@
             <span class="text-[10px] font-bold text-teal-800 bg-teal-100 px-2 py-0.5 rounded-full">हिंदी विवरण कॉलम</span>
           </div>
           <textarea id="f_vivaran" rows="2" placeholder="अपलोड किए गए PDF या इमेज का विवरण यहाँ साफ-सुथरा हिंदी में स्वतः भरेगा (आप संपादन भी कर सकते हैं)..."
-            class="editable-field w-full px-3 py-2 rounded-xl border border-teal-300 bg-white text-sm font-medium"></textarea>
+            class="editable-field w-full px-3 py-2 rounded-xl border border-teal-300 bg-white text-sm font-bold text-teal-950"></textarea>
+          <div class="flex flex-wrap gap-1 pt-1">
+            <button type="button" onclick="appendVivaranChipToField('f_vivaran', 'पर्याप्त।')" class="editable-field bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10.5px] font-bold px-2 py-0.5 rounded">पर्याप्त।</button>
+            <button type="button" onclick="appendVivaranChipToField('f_vivaran', 'स्थान उपलब्ध है।')" class="editable-field bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10.5px] font-bold px-2 py-0.5 rounded">स्थान उपलब्ध है।</button>
+            <button type="button" onclick="appendVivaranChipToField('f_vivaran', 'स्थान कम है।')" class="editable-field bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10.5px] font-bold px-2 py-0.5 rounded">स्थान कम है।</button>
+            <button type="button" onclick="appendVivaranChipToField('f_vivaran', 'समतलीकरण कराना पड़ेगा।')" class="editable-field bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10.5px] font-bold px-2 py-0.5 rounded">समतलीकरण कराना पड़ेगा।</button>
+            <button type="button" onclick="appendVivaranChipToField('f_vivaran', 'मिट्टी पटवाना पड़ेगा।')" class="editable-field bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10.5px] font-bold px-2 py-0.5 rounded">मिट्टी पटवाना पड़ेगा।</button>
+            <button type="button" onclick="appendVivaranChipToField('f_vivaran', 'बेजा कब्जा हटवाना पड़ेगा।')" class="editable-field bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10.5px] font-bold px-2 py-0.5 rounded">बेजा कब्जा हटवाना पड़ेगा।</button>
+            <button type="button" onclick="appendVivaranChipToField('f_vivaran', 'अन्य स्थान उपलब्ध है।')" class="editable-field bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10.5px] font-bold px-2 py-0.5 rounded">अन्य स्थान उपलब्ध है।</button>
+            <button type="button" onclick="appendVivaranChipToField('f_vivaran', '', true)" class="editable-field bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-[10.5px] font-bold px-2 py-0.5 rounded">✕ साफ़ करें</button>
+          </div>
         </div>
 
         <div>
@@ -1060,9 +1070,23 @@
 
       <!-- Vivaran (Details in Hindi) -->
       <div class="bg-teal-50/70 border border-teal-200 rounded-xl p-3 space-y-1.5">
-        <label class="block text-xs font-extrabold text-teal-950">3. विवरण (PDF / इमेज से स्वतः भरा हिंदी विवरण)</label>
-        <textarea id="se_vivaran" rows="2" placeholder="केंद्र का विवरण साफ-सुथरा हिंदी में दर्ज करें..."
-          class="w-full px-3 py-2 rounded-xl border border-teal-300 bg-white text-xs font-medium"></textarea>
+        <label class="block text-xs font-extrabold text-teal-950">3. विवरण (शुद्ध देवनागरी हिंदी विवरण)</label>
+        <textarea id="se_vivaran" rows="2" placeholder="केंद्र का विवरण शुद्ध हिंदी में दर्ज करें या नीचे बटन चुनें..."
+          class="w-full px-3 py-2 rounded-xl border border-teal-300 bg-white text-xs font-bold text-teal-950"></textarea>
+        <div class="flex flex-wrap gap-1 pt-0.5">
+          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'पर्याप्त।')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10px] font-bold px-1.5 py-0.5 rounded">पर्याप्त।</button>
+          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'स्थान उपलब्ध है।')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10px] font-bold px-1.5 py-0.5 rounded">स्थान उपलब्ध है।</button>
+          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'स्थान कम है।')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10px] font-bold px-1.5 py-0.5 rounded">स्थान कम है।</button>
+          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'समतलीकरण कराना पड़ेगा।')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10px] font-bold px-1.5 py-0.5 rounded">समतलीकरण कराना पड़ेगा।</button>
+          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'मिट्टी पटवाना पड़ेगा।')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10px] font-bold px-1.5 py-0.5 rounded">मिट्टी पटवाना पड़ेगा।</button>
+          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'बेजा कब्जा हटवाना पड़ेगा।')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10px] font-bold px-1.5 py-0.5 rounded">बेजा कब्जा हटवाना पड़ेगा।</button>
+          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'अन्य स्थान उपलब्ध है।')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10px] font-bold px-1.5 py-0.5 rounded">अन्य स्थान उपलब्ध है।</button>
+          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'स्थान उपलब्ध का चयन हो गया है।')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10px] font-bold px-1.5 py-0.5 rounded">स्थान उपलब्ध का चयन हो गया है।</button>
+          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'इस सप्ताह तक भर जायेगा।')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10px] font-bold px-1.5 py-0.5 rounded">इस सप्ताह तक भर जायेगा।</button>
+          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'क्षमता 30,000')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10px] font-bold px-1.5 py-0.5 rounded">क्षमता 30,000</button>
+          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'क्षमता 40,000')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10px] font-bold px-1.5 py-0.5 rounded">क्षमता 40,000</button>
+          <button type="button" onclick="appendVivaranChipToField('se_vivaran', '', true)" class="bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-[10px] font-bold px-1.5 py-0.5 rounded">✕</button>
+        </div>
       </div>
 
       <!-- Remark -->
@@ -3084,22 +3108,146 @@
       "क्षमता 40,000"
     ];
 
+    function appendVivaranChipToField(fieldId, phrase, clearAll = false) {
+      const el = document.getElementById(fieldId);
+      if (!el) return;
+      if (clearAll || phrase === "") {
+        el.value = phrase;
+      } else {
+        const cur = (el.value || "").trim();
+        if (!cur) el.value = phrase;
+        else if (!cur.includes(phrase.replace(/।$/, ""))) {
+          el.value = `${cur} / ${phrase}`;
+        }
+      }
+      el.focus();
+    }
+
+    // ==================== KRUTI DEV 010 / DEVLYS 010 -> UNICODE DEVANAGARI CONVERTER ====================
+    const KRUTI_CHAR_MAP = [
+      ["Q+Z", "फ़र्"], ["sas", "से"], ["aa", "ा"], [")Z", "र्)"], ["ZZ", "Z"],
+      ["‘", "‘"], ["’", "’"], ["“", "“"], ["”", "”"],
+      ["(", "।"], [")", "द्ध"], ["*", "द्ध"], ["+", "्"],
+      [":", "ः"], [";", "य"], ["<", "ढ"], ["=", "त्र"], [">", "झ"], ["?", "घ्"], ["@", "/"],
+      ["A", "।"], ["B", "ठ"], ["C", "ब्"], ["D", "क्"], ["E", "म्"], ["F", "थ्"], ["G", "ळ"],
+      ["H", "भ्"], ["I", "प्"], ["J", "श्र"], ["K", "ज्ञ"], ["L", "स्"], ["M", "स्"], ["N", "छ"],
+      ["O", "व्"], ["P", "च्"], ["Q", "फ"], ["R", "त्"], ["S", "ै"], ["T", "ज्"], ["U", "न्"],
+      ["V", "न्"], ["W", "ै"], ["X", "ग्"], ["Y", "ल्"], ["Z", "र्"],
+      ["[", "ख्"], ["\\", "?"], ["]", ","], ["^", "‘"], ["_", "घ"], ["`", "़"],
+      ["a", "ं"], ["b", "इ"], ["c", "ब"], ["d", "क"], ["e", "म"], ["f", "ि"], ["g", "ह"],
+      ["h", "ी"], ["i", "प"], ["j", "र"], ["k", "ा"], ["l", "स"], ["m", "उ"], ["n", "द"],
+      ["o", "व"], ["p", "च"], ["q", "ु"], ["r", "त"], ["s", "े"], ["t", "ज"], ["u", "न"],
+      ["v", "अ"], ["w", "ू"], ["x", "ग"], ["y", "ल"], ["z", "श्"],
+      ["{", "क्ष्"], ["|", "द्य"], ["}", "द्व"], ["~", "॥"],
+      ["¤", "र्"], ["¥", "र्"], ["§", "ह्"], ["¨", "ह्र"], ["©", "ह्न"], ["ª", "ह्म"],
+      ["«", "ह्य"], ["¬", "ह्ल"], ["®", "ह्व"], ["°", "ङ्क"], ["±", "ङ्ख"], ["²", "ङ्ग"],
+      ["³", "ङ्घ"], ["´", "ङ्म"], ["µ", "ञ्च"], ["¶", "ञ्झ"], ["·", "ञ्"], ["¸", "ट्ट"],
+      ["¹", "ट्ठ"], ["º", "ड्ड"], ["»", "ड्ढ"], ["¼", "("], ["½", ")"], ["¾", "="],
+      ["¿", "रू"], ["À", "्र"], ["Á", "्र"], ["Â", "द्म"], ["Ã", "द्य"], ["Ä", "द्व"],
+      ["Å", "हृ"], ["Æ", "श्व"], ["Ç", "श्र"], ["È", "क्क"], ["É", "क्त"], ["Ê", "क्र"],
+      ["Ë", "क्ल"], ["Ì", "क्ष"], ["Í", "त्र"], ["Î", "ज्ञ"], ["Ï", "ष्ट"], ["Ð", "ष्ठ"],
+      ["Ñ", "स्न"], ["Ò", "ह्न"], ["Ó", "ह्ण"], ["Ô", "ह्म"], ["Õ", "ह्य"], ["Ö", "ह्र"],
+      ["×", "ह्ल"], ["Ø", "ह्व"], ["Ù", "त्त्"], ["Ú", "त्र्"], ["Û", "द्र"], ["Ü", "ध्र"],
+      ["Ý", "प्र"], ["Þ", "ब्र"], ["ß", "भ्र"], ["à", "म्र"], ["á", "व्र"], ["â", "स्र"],
+      ["ã", "ह्र"], ["ä", "क्ष्"], ["å", "त्र्"], ["æ", "ज्ञ्"], ["ç", "श्र्"], ["è", "क्"],
+      ["é", "ख्"], ["ê", "ग्"], ["ë", "घ्"], ["ì", "च्"], ["í", "ज्"], ["î", "झ्"],
+      ["ï", "ञ्"], ["ð", "ट्"], ["ñ", "ठ्"], ["ò", "ड्"], ["ó", "ढ्"], ["ô", "ण्"],
+      ["õ", "त्"], ["ö", "थ्"], ["÷", "द्"], ["ø", "ध्"], ["ù", "न्"], ["ú", "प्"],
+      ["û", "फ्"], ["ü", "ब्"], ["ý", "भ्"], ["þ", "म्"], ["ÿ", "य्"]
+    ];
+
+    function looksLikeKrutiDevText(str) {
+      if (!str) return false;
+      const s = String(str).trim();
+      if (!s || /[\u0900-\u097F]/.test(s)) return false;
+      // Common Kruti Dev 010 Hindi word tokens
+      return /(i;kZIr|LFkku|miyC\/k|ler\s*yhdj\.k|djkuk|iMsxk|feV~Vh|iVokuk|cstk|dCtk|gVokuk|vU;|p;u|lIrkg|\{kerk|lferh|mikftZr|dsUnz|HkaMkj\.k|vfrfjDr|gS|gSa|dh|dk|ds|esa|;ksx|dqy|eqaxsyh|iFkjfj;k|yksjeh)/.test(s);
+    }
+
+    function krutiDevToUnicode(raw) {
+      if (!raw) return "";
+      let s = String(raw);
+      for (const [k, u] of KRUTI_CHAR_MAP) {
+        s = s.split(k).join(u);
+      }
+      // Fix half-consonant + ा -> full consonant
+      s = s.replace(/([क-हक़-य़])्ा/g, "$1");
+      // Fix स्वर combinations
+      s = s.replace(/अा/g, "आ")
+           .replace(/आे/g, "ओ")
+           .replace(/आै/g, "औ")
+           .replace(/अे/g, "ए")
+           .replace(/अै/g, "ऐ")
+           .replace(/इZ/g, "ई")
+           .replace(/उु/g, "ऊ")
+           .replace(/एे/g, "ऐ");
+      // Move short-i matra (ि) after the consonant/conjunct cluster
+      s = s.replace(/ि((?:[क-हक़-य़]्)*[क-हक़-य़])/g, "$1ि");
+      // Move reph (र्) to the end of the following syllable cluster
+      s = s.replace(/र्((?:[क-हक़-य़]्)*[क-हक़-य़][ािीुूृेैोौ]?[ंँः]?)/g, "$1र्");
+      // Clean leftover half-virama before matras
+      s = s.replace(/्([ािीुूृेैोौ])/g, "$1");
+      return s;
+    }
+
+    // Known Hindi Procurement Vocabulary & Valid Domain Words (prevents broken OCR font soup!)
+    const VALID_HINDI_DOMAIN_WORDS = new Set([
+      "पर्याप्त", "स्थान", "उपलब्ध", "है", "हैं", "कम", "समतलीकरण", "कराना", "पड़ेगा", "पडेगा",
+      "मिट्टी", "पटवाना", "बेजा", "कब्जा", "हटवाना", "अन्य", "चयन", "हो", "गया", "गयी", "गई",
+      "इस", "सप्ताह", "तक", "भर", "जायेगा", "जाएगा", "क्षमता", "गोदाम", "चबूतरा", "फेंसिंग",
+      "शेड", "निर्माण", "आवश्यक", "आवश्यकता", "कार्य", "प्रगति", "पर", "पूर्ण", "अपूर्ण", "उपयुक्त",
+      "समिति", "केंद्र", "केन्द्र", "उपार्जन", "अतिरिक्त", "जगह", "की", "का", "के", "में", "से",
+      "को", "ने", "नहीं", "नही", "हाँ", "हा", "या", "एवं", "तथा", "द्वारा", "हेतु", "अनुसार",
+      "वर्तमान", "बफर", "लिमिट", "खरीदी", "मात्रा", "क्विंटल", "मुरुम", "सड़क", "पहुँच", "मार्ग",
+      "पानी", "बिजली", "कांटा", "तौल", "बारदाना", "त्रिपाल", "व्यवस्था", "प्रस्तावित", "लंबित",
+      "चयनित", "वैकल्पिक", "नया", "नई", "पुराना", "बड़ा", "छोटा", "ठीक", "सही", "शेष", "कुल",
+      "योग", "दिया", "लिया", "किया", "जाना", "होना", "रहा", "रही", "रहे", "था", "थी", "थे",
+      "और", "व", "भी", "ही", "तो", "यदि", "अतः", "इसलिए", "पूर्व", "बाद", "पहले", "अभी",
+      "जमीन", "भूमि", "शासकीय", "निजी", "परिसर", "भवन", "मंडी", "उपमंडी", "फड़", "पक्का", "कच्चा"
+    ]);
+
+    function isAuthenticHindiWord(word) {
+      if (!word) return false;
+      const w = word.trim();
+      if (!w) return false;
+      // Reject any word starting with a halant (्) or dependent vowel matra (ा-ौ, ं, ः, ँ, ़) — impossible in Hindi!
+      if (/^[\u0900-\u0903\u093A-\u094F\u0951-\u0957\u0962-\u0963]/.test(w)) return false;
+      // Reject words with 2+ halants (broken consonant soup like भ्नकुह्शानबकलणन्भदी)
+      const halantCount = (w.match(/\u094D/g) || []).length;
+      if (halantCount >= 2) return false;
+      // Reject words with excessive length without spaces (OCR line-merge hallucination)
+      if (w.length > 13 && !VALID_HINDI_DOMAIN_WORDS.has(w)) return false;
+      // Must contain at least one Devanagari consonant or independent vowel
+      if (!/[\u0904-\u0939\u0958-\u0961]/.test(w)) return false;
+      return true;
+    }
+
     function cleanPureHindiVivaran(rawText) {
       if (!rawText) return "";
       let s = normalizeDevanagariDigits(String(rawText));
 
+      // Strip internal tags & Samiti/Kendra codes
       s = s.replace(/__[A-Z]+__:[^\s]*/g, " ");
       s = s.replace(/\/\s*(?:400|630)\d{3,6}/g, " ");
       s = s.replace(/\b(?:400|630)\d{3,6}\b/g, " ");
-      s = s.replace(/[A-Za-z]+/g, " ");
-      s = s.replace(/[\[\]\{\}_=~^@#$%*\\<>?;:'"&|]+/g, " ");
 
-      // Preserve numbers attached to "क्षमता" (e.g. "40,000 क्षमता" or "क्षमता 30,000"), strip other standalone table numbers
+      // If legacy Kruti Dev 010 text is detected, convert it to pure Unicode Devanagari first!
+      if (looksLikeKrutiDevText(s)) {
+        s = krutiDevToUnicode(s);
+      }
+
+      // Remove Private Use Area / broken glyph replacement symbols & Latin characters
+      s = s.replace(/[\uE000-\uF8FF\uFFFD]+/g, " ");
+      s = s.replace(/[A-Za-z]+/g, " ");
+      s = s.replace(/[\[\]\{\}_=~^@#$%*\\<>?;:'"&|“”‘’]+/g, " ");
+
+      // Preserve numbers attached to "क्षमता" (e.g. "40,000 क्षमता" or "क्षमता 30,000")
       s = s.replace(/(?<!क्षमता\s*)(?:^|\s)\d+(?:,\d+)*(?:\.\d+)?(?!\s*क्षमता)(?=\s|$)/g, " ");
 
       s = s.replace(/\s+/g, " ").trim();
-      s = s.replace(/^[\s\-\.\,\/\(\)]+|[\s\-\,\/\(\)]+$/g, "").trim();
+      s = s.replace(/^[\s\-\.\,\/\(\)।]+|[\s\-\,\/\(\)]+$/g, "").trim();
 
+      // Normalize common Hindi spelling variations
       const replacements = [
         [/पर्या[प्फप][्ता]*/g, "पर्याप्त"],
         [/समतली\s*करण/g, "समतलीकरण"],
@@ -3118,7 +3266,36 @@
         s = s.replace(pat, rep);
       }
 
-      s = s.replace(/(?:^|\s)[\u0905-\u0939](?=\s|$)/g, " ").replace(/\s+/g, " ").trim();
+      // Filter word-by-word: keep only structurally valid Hindi words & numbers attached to क्षमता
+      const rawTokens = s.split(/\s+/);
+      const validTokens = [];
+      let knownWordHits = 0;
+
+      for (const tok of rawTokens) {
+        const cleanTok = tok.replace(/^[,\.\/\(\)\-।]+|[,\.\/\(\)\-।]+$/g, "");
+        if (!cleanTok) continue;
+        if (/^\d+(?:,\d+)*$/.test(cleanTok)) {
+          validTokens.push(tok);
+          continue;
+        }
+        // Single-letter valid Hindi particles (व, न, या, से, में, को, का, की, के, है, हो, भर, कम, इस, पर, तक)
+        const baseClean = cleanTok.replace(/।$/, "");
+        if (VALID_HINDI_DOMAIN_WORDS.has(baseClean)) {
+          validTokens.push(tok);
+          knownWordHits++;
+          continue;
+        }
+        // Reject isolated single consonants like "क" or "उ"
+        if (baseClean.length <= 1) continue;
+        if (isAuthenticHindiWord(baseClean)) {
+          validTokens.push(tok);
+        }
+      }
+
+      // Require at least 1 recognized Hindi word (prevents random OCR syllable hallucinations like "कैक्रणा" or "धशनार"!)
+      if (knownWordHits === 0) return "";
+
+      s = validTokens.join(" ").replace(/\s+/g, " ").trim();
       s = s.replace(/^[\s\-\.\,\/\(\)]+|[\s\-\,\/\(\)]+$/g, "").trim();
 
       const devChars = (s.match(/[\u0900-\u097F]/g) || []).length;
@@ -3268,8 +3445,20 @@
           linesByY[bucketY].push({ x: item.transform?.[4] || 0, y: rawY, str: item.str });
         }
         const sortedYs = Object.keys(linesByY).map(Number).sort((a, b) => b - a);
+        const pdfStyles = content.styles || {};
+        const decodePdfItemStr = (item) => {
+          const rawStr = String(item.str || "");
+          const fInfo = pdfStyles[item.fontName] || {};
+          const fFamily = String(fInfo.fontFamily || item.fontName || "").toLowerCase();
+          const isLegacyHindiFont = /kruti|devlys|chanakya|walkman|k010|d010|agra|kundli/.test(fFamily);
+          if (isLegacyHindiFont || looksLikeKrutiDevText(rawStr)) {
+            return krutiDevToUnicode(rawStr);
+          }
+          return rawStr;
+        };
+
         let pageText = sortedYs.map(by => {
-          const rowItems = linesByY[by].sort((a, b) => a.x - b.x);
+          const rowItems = linesByY[by].sort((a, b) => a.x - b.x).map(it => ({ ...it, str: decodePdfItemStr(it) }));
           const normY = pageOffset + (1 - Math.max(0, Math.min(pageHeight, by)) / pageHeight);
           const fullLine = rowItems.map(i => i.str).join(" | ");
           const vivItems = rowItems.filter(i => i.x >= vivaranColMinX).map(i => i.str).join(" ").trim();
@@ -4179,7 +4368,7 @@
       return (parseFloat(r.newSiteLevelingCost) || 0) + (parseFloat(r.newSiteFencingCost) || 0) + (parseFloat(r.newSiteOtherCost) || 0);
     }
 
-    function openSiteEntryModal(code, displaySr) {
+    function openSiteEntryModal(code, displaySr, focusVivaran = false) {
       const c = MASTER_CENTERS.find(x => x.code === code);
       if (!c) return;
       const r = getEffectiveRecord(c);
@@ -4203,6 +4392,9 @@
       calcSeTotalCost();
       renderUploadedDocsList(code, "seDocsList", "seDocCountBadge", false);
       document.getElementById("siteEntryModal").classList.remove("hidden");
+      if (focusVivaran) {
+        setTimeout(() => document.getElementById("se_vivaran")?.focus(), 80);
+      }
     }
 
     function closeSiteEntryModal() {
@@ -4382,10 +4574,10 @@
             }
             ${r.remark ? `<div class="text-[9px] text-slate-600 max-w-[120px] truncate mt-0.5" title="${r.remark}">📝 ${r.remark}</div>` : ''}
           </td>
-          <td class="p-2 align-top max-w-[220px]">
+          <td class="p-2 align-top max-w-[230px] cursor-pointer" onclick="openSiteEntryModal('${c.code}', ${srNo}, true)" title="विवरण लिखने या सुधारने के लिए क्लिक करें">
             ${r.vivaran
-              ? `<div class="text-[11px] font-semibold text-teal-950 bg-teal-50/70 border border-teal-200 rounded-lg px-2 py-1 leading-snug whitespace-pre-wrap break-words" title="${r.vivaran}">${r.vivaran}</div>`
-              : '<span class="text-slate-400">-</span>'
+              ? `<div class="text-[11px] font-bold text-teal-950 bg-teal-50/80 hover:bg-teal-100 border border-teal-300 rounded-lg px-2 py-1 leading-snug whitespace-pre-wrap break-words">${r.vivaran}</div>`
+              : '<span class="inline-block text-[10px] text-teal-700 bg-teal-50/60 hover:bg-teal-100 border border-dashed border-teal-300 rounded px-2 py-0.5 font-semibold">+ विवरण जोड़ें</span>'
             }
           </td>
           <td class="p-2 text-right font-mono">
