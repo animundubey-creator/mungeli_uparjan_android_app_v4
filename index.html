@@ -95,7 +95,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v49)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v50)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -117,7 +117,7 @@
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
         <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v49)</p>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v50)</p>
       </div>
 
       <!-- 4 Role Tabs -->
@@ -5847,12 +5847,16 @@
     }
 
     function enforcePureDevanagariPdfFilename(rawName) {
-      let base = String(rawName || "प्रविष्टि पूर्ण उपार्जन केंद्रों की सूची - जिला मुंगेली - खरीफ 2026-27").normalize("NFC");
+      let base = String(rawName || "प्रविष्टि पूर्ण उपार्जन केंद्रों की सूची - जिला मुंगेली").normalize("NFC");
       base = base.replace(/\.pdf$/i, "");
-      let cleanHi = base.replace(/[^\u0900-\u097F0-9\s\-]/g, " ");
-      cleanHi = cleanHi.replace(/\s+/g, " ").replace(/(\s*-\s*){2,}/g, " - ").replace(/^[-\s]+|[-\s]+$/g, "").trim();
+      // Remove forbidden filesystem/URL characters and keep clean Devanagari, digits, spaces, and single hyphens
+      let cleanHi = base.replace(/[\/\\:*?"<>|]+/g, " ").replace(/[^\u0900-\u097F0-9\s\-]/g, " ");
+      cleanHi = cleanHi.replace(/\s+/g, " ").replace(/(\s*-\s*)+/g, " - ").replace(/^[\s\-]+|[\s\-]+$/g, "").trim();
       if (!cleanHi) {
-        cleanHi = "प्रविष्टि पूर्ण उपार्जन केंद्रों की सूची - जिला मुंगेली - खरीफ 2026-27";
+        cleanHi = "प्रविष्टि पूर्ण उपार्जन केंद्रों की सूची - जिला मुंगेली";
+      }
+      if (cleanHi.length > 96) {
+        cleanHi = cleanHi.slice(0, 96).replace(/[\s\-]+$/g, "").trim();
       }
       return `${cleanHi}.pdf`;
     }
