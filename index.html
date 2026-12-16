@@ -95,7 +95,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v50)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v51)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -117,7 +117,7 @@
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
         <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v50)</p>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v51)</p>
       </div>
 
       <!-- 4 Role Tabs -->
@@ -5134,16 +5134,17 @@
       const fileTypeLabel = isPdf ? "PDF रिपोर्ट" : "Excel रिपोर्ट";
       const fullSummary = buildWhatsAppSummaryText(lastExportFilename, fileTypeLabel);
 
-      // Direct native file share with clean Unicode Devanagari (NFC) filename
+      // Direct native file share: clean non-mojibake filename for WebView/WhatsApp + pure Hindi title in message
       try {
-        const unicodeHindiFileName = isPdf
-          ? enforcePureDevanagariPdfFilename(lastExportFilename)
-          : String(lastExportFilename || "उपार्जन केंद्र रिपोर्ट.xlsx").normalize("NFC");
+        const hindiTitleOnly = isPdf
+          ? enforcePureDevanagariPdfFilename(lastExportFilename).replace(/\.pdf$/i, "")
+          : String(lastExportFilename || "उपार्जन केंद्र रिपोर्ट.xlsx").replace(/\.xlsx$/i, "").normalize("NFC");
+        const webViewSafeFileName = buildWebViewSafeFileName(hindiTitleOnly, isPdf ? "pdf" : "xlsx");
         const blobToShare = isPdf ? await buildValidPdfBlobForShare(lastExportBlob) : lastExportBlob;
-        const file = new File([blobToShare], unicodeHindiFileName, { type: lastExportMime });
+        const file = new File([blobToShare], webViewSafeFileName, { type: lastExportMime });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
-            title: unicodeHindiFileName,
+            title: hindiTitleOnly,
             text: fullSummary,
             files: [file]
           });
@@ -5859,6 +5860,46 @@
         cleanHi = cleanHi.slice(0, 96).replace(/[\s\-]+$/g, "").trim();
       }
       return `${cleanHi}.pdf`;
+    }
+
+
+    function buildWebViewSafeFileName(hindiTitle, ext) {
+      const cleanHi = enforcePureDevanagariPdfFilename(hindiTitle || "Uparjan_Kendra_Report").replace(/\.pdf$/i, "");
+      const wordMap = {
+        "प्रविष्टि": "Pravishti", "पूर्ण": "Poorna", "उपार्जन": "Uparjan", "केंद्रों": "Kendron", "केंद्र": "Kendra",
+        "की": "Ki", "सूची": "Soochi", "जिला": "Jila", "मुंगेली": "Mungeli", "खरीफ": "Kharif",
+        "समिति": "Samiti", "जानकारी": "Jankari", "रिपोर्ट": "Report", "अनुभाग": "Anubhag", "शाखा": "Shakha",
+        "सभी": "Sabhi", "स्थल": "Sthal", "उपलब्ध": "Uplabdh", "अनुपलब्ध": "Anuplabdh", "हाँ": "Haan", "नहीं": "Nahin",
+        "त्रिपाल": "Tripal", "फ़ोटो": "Photo", "शेष": "Shesh", "एकजाई": "Ekjai", "सारांश": "Saransh"
+      };
+      const charMap = {
+        "अ": "A", "आ": "Aa", "इ": "I", "ई": "Ee", "उ": "U", "ऊ": "Oo", "ए": "E", "ऐ": "Ai", "ओ": "O", "औ": "Au",
+        "क": "Ka", "ख": "Kha", "ग": "Ga", "घ": "Gha", "ङ": "Nga",
+        "च": "Cha", "छ": "Chha", "ज": "Ja", "झ": "Jha", "ञ": "Nya",
+        "ट": "Ta", "ठ": "Tha", "ड": "Da", "ढ": "Dha", "ण": "Na",
+        "त": "Ta", "थ": "Tha", "द": "Da", "ध": "Dha", "न": "Na",
+        "प": "Pa", "फ": "Pha", "ब": "Ba", "भ": "Bha", "म": "Ma",
+        "य": "Ya", "र": "Ra", "ल": "La", "व": "Va", "श": "Sha", "ष": "Sha", "स": "Sa", "ह": "Ha",
+        "क्ष": "Ksha", "त्र": "Tra", "ज्ञ": "Gya", "श्र": "Shra",
+        "०": "0", "१": "1", "२": "2", "३": "3", "४": "4", "५": "5", "६": "6", "७": "7", "८": "8", "९": "9",
+        "0": "0", "1": "1", "2": "2", "3": "3", "4": "4", "5": "5", "6": "6", "7": "7", "8": "8", "9": "9"
+      };
+      const tokens = cleanHi.split(/\s+/).filter(Boolean);
+      const outTokens = [];
+      for (const tok of tokens) {
+        if (tok === "-") continue;
+        if (wordMap[tok]) {
+          outTokens.push(wordMap[tok]);
+        } else {
+          let s = "";
+          for (const ch of tok) {
+            if (charMap[ch]) s += charMap[ch];
+          }
+          if (s) outTokens.push(s);
+        }
+      }
+      const base = (outTokens.join("_").replace(/_+/g, "_").replace(/^_+|_+$/g, "") || "Mungeli_Uparjan_Report").slice(0, 64);
+      return `${base}.${ext || "pdf"}`;
     }
 
     async function buildValidPdfBlobForShare(rawBlob) {
