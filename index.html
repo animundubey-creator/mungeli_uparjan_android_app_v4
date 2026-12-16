@@ -95,7 +95,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v45)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v46)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -117,7 +117,7 @@
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
         <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v45)</p>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v46)</p>
       </div>
 
       <!-- 4 Role Tabs -->
@@ -5134,16 +5134,15 @@
       const fileTypeLabel = isPdf ? "PDF रिपोर्ट" : "Excel रिपोर्ट";
       const fullSummary = buildWhatsAppSummaryText(lastExportFilename, fileTypeLabel);
 
-      // Direct native file share (runs synchronously inside user click so Android attaches the REAL PDF/Excel file to WhatsApp!)
+      // Direct native file share with default PURE DEVANAGARI HINDI (.pdf) filename
       try {
-        const hindiDisplayTitle = isPdf
-          ? enforcePureDevanagariPdfFilename(lastExportFilename).replace(/\.pdf$/i, "")
-          : String(lastExportFilename || "रिपोर्ट.xlsx").replace(/\.xlsx$/i, "").normalize("NFC");
-        const androidSafeFileName = buildAndroidSafeExportFilename(hindiDisplayTitle, isPdf ? "pdf" : "xlsx");
-        const file = new File([lastExportBlob], androidSafeFileName, { type: lastExportMime });
+        const pureHindiFileName = isPdf
+          ? enforcePureDevanagariPdfFilename(lastExportFilename)
+          : String(lastExportFilename || "उपार्जन केंद्र रिपोर्ट.xlsx").normalize("NFC");
+        const file = new File([lastExportBlob], pureHindiFileName, { type: lastExportMime });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
-            title: hindiDisplayTitle,
+            title: pureHindiFileName,
             text: fullSummary,
             files: [file]
           });
@@ -5849,7 +5848,6 @@
     function enforcePureDevanagariPdfFilename(rawName) {
       let base = String(rawName || "उपार्जन केंद्र रिपोर्ट").normalize("NFC");
       base = base.replace(/\.pdf$/i, "");
-      // Keep ONLY pure Devanagari Hindi characters (\u0900-\u097F), Hindi digits (\u0966-\u096F), spaces and hyphens
       let pureHi = base.replace(/[^\u0900-\u097F\s\-]/g, " ");
       pureHi = pureHi.replace(/\s+/g, " ").replace(/(\s*-\s*){2,}/g, " - ").replace(/^[-\s]+|[-\s]+$/g, "").trim();
       if (!pureHi || !/[\u0904-\u0961]/.test(pureHi)) {
@@ -5860,31 +5858,6 @@
 
     function buildPureHindiPdfFilename(baseHindiTitle) {
       return enforcePureDevanagariPdfFilename(baseHindiTitle);
-    }
-
-    function buildAndroidSafeExportFilename(hindiBase, ext) {
-      const cleanHindi = enforcePureDevanagariPdfFilename(hindiBase || "Uparjan_Report").replace(/\.pdf$/i, "");
-      const map = {
-        "अ": "A", "आ": "Aa", "इ": "I", "ई": "Ee", "उ": "U", "ऊ": "Oo", "ए": "E", "ऐ": "Ai", "ओ": "O", "औ": "Au",
-        "क": "Ka", "ख": "Kha", "ग": "Ga", "घ": "Gha", "ङ": "Nga",
-        "च": "Cha", "छ": "Chha", "ज": "Ja", "झ": "Jha", "ञ": "Nya",
-        "ट": "Ta", "ठ": "Tha", "ड": "Da", "ढ": "Dha", "ण": "Na",
-        "त": "Ta", "थ": "Tha", "द": "Da", "ध": "Dha", "न": "Na",
-        "प": "Pa", "फ": "Pha", "ब": "Ba", "भ": "Bha", "म": "Ma",
-        "य": "Ya", "र": "Ra", "ल": "La", "व": "Va", "श": "Sha", "ष": "Sha", "स": "Sa", "ह": "Ha",
-        "क्ष": "Ksha", "त्र": "Tra", "ज्ञ": "Gya", "श्र": "Shra",
-        "०": "0", "१": "1", "२": "2", "३": "3", "४": "4", "५": "5", "६": "6", "७": "7", "८": "8", "९": "9",
-        "0": "0", "1": "1", "2": "2", "3": "3", "4": "4", "5": "5", "6": "6", "7": "7", "8": "8", "9": "9"
-      };
-      // Build readable Hindi-phonetic clean ASCII filename so Android Intent/WhatsApp NEVER produces `à¤...`
-      let out = "";
-      for (const ch of cleanHindi) {
-        if (map[ch]) out += map[ch];
-        else if (ch === " " || ch === "-") out += "_";
-      }
-      out = out.replace(/_+/g, "_").replace(/^_+|_+$/g, "").slice(0, 64);
-      if (!out) out = "Mungeli_Uparjan_Report";
-      return `${out}.${ext || "pdf"}`;
     }
 
     function downloadCenterPDFByCode(code, displaySr, onBlobReady = null) {
