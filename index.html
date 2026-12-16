@@ -95,7 +95,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v42)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v43)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -117,7 +117,7 @@
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
         <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v42)</p>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v43)</p>
       </div>
 
       <!-- 4 Role Tabs -->
@@ -5134,7 +5134,8 @@
 
       // Direct native file share (runs synchronously inside user click so Android attaches the REAL PDF/Excel file to WhatsApp!)
       try {
-        const file = new File([lastExportBlob], lastExportFilename, { type: lastExportMime });
+        const safeHindiName = String(lastExportFilename || "उपार्जन केंद्र रिपोर्ट.pdf").normalize("NFC");
+        const file = new File([lastExportBlob], safeHindiName, { type: lastExportMime });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
             title: lastExportFilename,
@@ -5840,12 +5841,21 @@
       `;
     }
 
+    function buildPureHindiPdfFilename(baseHindiTitle) {
+      let s = String(baseHindiTitle || "उपार्जन केंद्र रिपोर्ट").normalize("NFC");
+      s = s.replace(/[\/:*?"<>|]+/g, " - ");
+      s = s.replace(/[^ऀ-ॿ0-9A-Za-z\s\-]/g, " ");
+      s = s.replace(/\s+/g, " ").replace(/(\s*-\s*){2,}/g, " - ").replace(/^[-\s]+|[-\s]+$/g, "").trim();
+      if (!s) s = "उपार्जन केंद्र रिपोर्ट";
+      return `${s}.pdf`;
+    }
+
     function downloadCenterPDFByCode(code, displaySr, onBlobReady = null) {
       const c = MASTER_CENTERS.find(x => x.code === code);
       if (!c) return;
       const r = getEffectiveRecord(c);
       const reportHtml = buildSingleCenterReportHtml(c, r, displaySr || c.sr);
-      const cleanName = `उपार्जन केंद्र ${c.kendraName} समिति ${c.samitiName} की जानकारी.pdf`.replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, " ").trim().normalize("NFC");
+      const cleanName = buildPureHindiPdfFilename(`उपार्जन केंद्र ${c.kendraName} समिति ${c.samitiName} की जानकारी`);
       generatePdfFromHtml(reportHtml, cleanName, "portrait", onBlobReady);
     }
 
@@ -5952,7 +5962,14 @@
         `);
       }
 
-      const cleanListName = `मुंगेली उपार्जन केंद्र ${currentSession.role === "admin" ? "समस्त जिला" : currentSession.id} की जानकारी.pdf`.replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, " ").trim().normalize("NFC");
+      const scopeHindi = currentSession.role === "admin"
+        ? "समस्त जिला मुंगेली"
+        : currentSession.role === "ceo"
+          ? `अनुभाग ${currentSession.id}`
+          : currentSession.role === "shakha"
+            ? `बैंक शाखा ${currentSession.id}`
+            : `केंद्र ${currentSession.id}`;
+      const cleanListName = buildPureHindiPdfFilename(`${title} - ${scopeHindi}`);
       generatePdfFromPages(pages, fullPrintHtml, cleanListName, "landscape", onBlobReady);
     }
 
