@@ -95,7 +95,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v52)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v53)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -117,7 +117,7 @@
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
         <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v52)</p>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v53)</p>
       </div>
 
       <!-- 4 Role Tabs -->
@@ -5547,7 +5547,7 @@
       }
       const pagesMarkup = imgs.map((im, i) => `
         <div style="page-break-after:${i < imgs.length - 1 ? 'always' : 'auto'};text-align:center;margin-bottom:8px;">
-          <img src="${im.src}" alt="Page ${i + 1}" style="width:100%;height:auto;display:block;margin:0 auto;" />
+          <img src="${im.src}" alt="Page ${i + 1}" style="width:100%;height:auto;display:block;margin:0 auto;filter:contrast(1.18) brightness(0.96);" />
         </div>
       `).join("");
       lastPrintHtml = pagesMarkup;
@@ -5971,19 +5971,19 @@
         const pCnt = Array.isArray(r.photos) ? r.photos.filter(Boolean).length : 0;
         sExp += exp; sCur += cur; sCap += cap; sE85 += e85; sTp += tp; sTb += tb; sTn += tn; sTt += tt;
         const bg = idx % 2 === 0 ? "#ffffff" : "#f8fafc";
-        return `<tr style="background:${bg};">
-          <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;vertical-align:middle;font-weight:700;">${idx + 1}</td>
-          <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;vertical-align:middle;line-height:1.25;"><b>${c.kendra}</b><br/><span style="font-size:7.5px;color:#475569;">${c.samiti}</span></td>
-          <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;vertical-align:middle;">${c.anubhag} / ${c.tehsil}</td>
-          <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;vertical-align:middle;">${c.shakha}</td>
-          <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;vertical-align:middle;white-space:nowrap;">${r.farmers} / ${Number(r.rakba).toFixed(1)}</td>
-          <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;vertical-align:middle;white-space:nowrap;">${exp.toFixed(0)}</td>
-          <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;vertical-align:middle;font-weight:700;color:#065f46;white-space:nowrap;">${cap.toFixed(0)}</td>
-          <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;vertical-align:middle;font-weight:700;color:${e85 > 0 ? '#b91c1c' : '#065f46'};white-space:nowrap;">${e85.toFixed(0)}</td>
-          <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;vertical-align:middle;">${r.siteAvailable||"-"} ${r.altStatus ? '('+r.altStatus+')' : ''}</td>
-          <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;vertical-align:middle;line-height:1.25;">${r.vivaran || "-"}</td>
-          <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;vertical-align:middle;white-space:nowrap;">${tp}+${tb}+${tn}=<b>${tt}</b></td>
-          <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;vertical-align:middle;white-space:nowrap;">${pCnt}/6</td>
+        return `<tr style="background:${bg};color:#000000;">
+          <td style="border:1px solid #1e293b;padding:4px 4px;text-align:center;vertical-align:middle;font-weight:800;color:#000000;">${idx + 1}</td>
+          <td style="border:1px solid #1e293b;padding:4px 4px;text-align:center;vertical-align:middle;line-height:1.25;color:#000000;"><b style="color:#000000;">${c.kendra}</b><br/><span style="font-size:9px;font-weight:700;color:#1e293b;">${c.samiti}</span></td>
+          <td style="border:1px solid #1e293b;padding:4px 4px;text-align:center;vertical-align:middle;font-weight:700;color:#000000;">${c.anubhag} / ${c.tehsil}</td>
+          <td style="border:1px solid #1e293b;padding:4px 4px;text-align:center;vertical-align:middle;font-weight:700;color:#000000;">${c.shakha}</td>
+          <td style="border:1px solid #1e293b;padding:4px 4px;text-align:center;vertical-align:middle;font-weight:700;color:#000000;white-space:nowrap;">${r.farmers} / ${Number(r.rakba).toFixed(1)}</td>
+          <td style="border:1px solid #1e293b;padding:4px 4px;text-align:center;vertical-align:middle;font-weight:700;color:#000000;white-space:nowrap;">${exp.toFixed(0)}</td>
+          <td style="border:1px solid #1e293b;padding:4px 4px;text-align:center;vertical-align:middle;font-weight:800;color:#052e16;white-space:nowrap;">${cap.toFixed(0)}</td>
+          <td style="border:1px solid #1e293b;padding:4px 4px;text-align:center;vertical-align:middle;font-weight:800;color:${e85 > 0 ? '#7f1d1d' : '#052e16'};white-space:nowrap;">${e85.toFixed(0)}</td>
+          <td style="border:1px solid #1e293b;padding:4px 4px;text-align:center;vertical-align:middle;font-weight:800;color:#000000;">${r.siteAvailable||"-"} ${r.altStatus ? '('+r.altStatus+')' : ''}</td>
+          <td style="border:1px solid #1e293b;padding:4px 4px;text-align:center;vertical-align:middle;font-weight:700;color:#000000;line-height:1.25;">${r.vivaran || "-"}</td>
+          <td style="border:1px solid #1e293b;padding:4px 4px;text-align:center;vertical-align:middle;font-weight:700;color:#000000;white-space:nowrap;">${tp}+${tb}+${tn}=<b style="color:#000000;">${tt}</b></td>
+          <td style="border:1px solid #1e293b;padding:4px 4px;text-align:center;vertical-align:middle;font-weight:800;color:#000000;white-space:nowrap;">${pCnt}/6</td>
         </tr>`;
       });
 
@@ -6030,9 +6030,9 @@
 
       const fullPrintHtml = `
         <div style="font-family:'Noto Sans Devanagari',sans-serif;color:#0f172a;background:#ffffff;">
-          <h2 style="text-align:center;font-size:14px;font-weight:800;margin:0;color:#14532d;">${title}</h2>
+          <h2 style="text-align:center;font-size:16px;font-weight:900;margin:0;color:#052e16;">${title}</h2>
           <p style="text-align:center;font-size:9.5px;margin:2px 0 8px;color:#334155;">जिला मुंगेली | खरीफ वर्ष 2026-27 | कुल केंद्र: ${list.length} | दिनांक: ${genTime}</p>
-          <table style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:9px;word-wrap:break-word;">${theadHtml}<tbody>${rowHtmls.join("")}${totalRowHtml}</tbody></table>
+          <table style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:11px;font-weight:700;color:#000000;word-wrap:break-word;">${theadHtml}<tbody>${rowHtmls.join("")}${totalRowHtml}</tbody></table>
         </div>`;
 
       // Paginate into clean 22-row chunks for guaranteed non-blank PDF rendering
@@ -6044,9 +6044,9 @@
         const isLast = (p === totalPages - 1);
         pages.push(`
           <div style="font-family:'Noto Sans Devanagari',sans-serif;color:#0f172a;background:#ffffff;">
-            <h2 style="text-align:center;font-size:14px;font-weight:800;margin:0;color:#14532d;">${title}</h2>
-            <p style="text-align:center;font-size:9.5px;margin:2px 0 6px;color:#334155;">जिला मुंगेली | खरीफ वर्ष 2026-27 | पेज ${p + 1} / ${totalPages} | दिनांक: ${genTime}</p>
-            <table style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:9px;word-wrap:break-word;">${theadHtml}<tbody>${slice}${isLast ? totalRowHtml : ""}</tbody></table>
+            <h2 style="text-align:center;font-size:16px;font-weight:900;margin:0;color:#052e16;">${title}</h2>
+            <p style="text-align:center;font-size:11px;font-weight:700;margin:3px 0 7px;color:#000000;">जिला मुंगेली | खरीफ वर्ष 2026-27 | पेज ${p + 1} / ${totalPages} | दिनांक: ${genTime}</p>
+            <table style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:11px;font-weight:700;color:#000000;word-wrap:break-word;">${theadHtml}<tbody>${slice}${isLast ? totalRowHtml : ""}</tbody></table>
           </div>
         `);
       }
