@@ -95,7 +95,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v39)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v40)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -117,7 +117,7 @@
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
         <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v39)</p>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v40)</p>
       </div>
 
       <!-- 4 Role Tabs -->
@@ -459,7 +459,7 @@
             <label class="block text-xs font-extrabold text-teal-950">9(a). विवरण (शुद्ध देवनागरी हिंदी विवरण)</label>
             <span class="text-[10px] font-bold text-teal-800 bg-teal-100 px-2 py-0.5 rounded-full">हिंदी विवरण कॉलम</span>
           </div>
-          <textarea id="f_vivaran" rows="2" placeholder="केंद्र का विवरण शुद्ध हिंदी में दर्ज करें या नीचे बटन चुनें..."
+          <textarea id="f_vivaran" rows="2" oninput="this.value = normalizeStandardHindiVivaran(this.value)" placeholder="केंद्र का विवरण शुद्ध हिंदी में दर्ज करें या नीचे बटन चुनें..."
             class="editable-field w-full px-3 py-2 rounded-xl border border-teal-300 bg-white text-sm font-bold text-teal-950"></textarea>
           <div class="flex flex-wrap gap-1 pt-1">
             <button type="button" onclick="appendVivaranChipToField('f_vivaran', 'पर्याप्त।')" class="editable-field bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10.5px] font-bold px-2 py-0.5 rounded">पर्याप्त।</button>
@@ -924,7 +924,7 @@
       <!-- Pure Devanagari Hindi Vivaran Editor (Exact requested layout) -->
       <div class="bg-teal-50/70 border border-teal-200 rounded-xl p-3 space-y-2">
         <label class="block text-xs font-extrabold text-teal-950">विवरण (शुद्ध देवनागरी हिंदी विवरण)</label>
-        <textarea id="se_vivaran" rows="3" placeholder="केंद्र का विवरण शुद्ध हिंदी में दर्ज करें या नीचे बटन चुनें..."
+        <textarea id="se_vivaran" rows="3" oninput="this.value = normalizeStandardHindiVivaran(this.value)" placeholder="केंद्र का विवरण शुद्ध हिंदी में दर्ज करें या नीचे बटन चुनें..."
           class="w-full px-3 py-2 rounded-xl border border-teal-300 bg-white text-sm font-bold text-teal-950 focus:ring-2 focus:ring-teal-600"></textarea>
         <div class="flex flex-wrap gap-1.5 pt-0.5">
           <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'पर्याप्त।')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[11px] font-bold px-2 py-1 rounded-lg">पर्याप्त।</button>
@@ -1740,10 +1740,9 @@
         rec.extraNeed85 = calcE85; changed = true;
       }
       if (rec.vivaran !== undefined && rec.vivaran !== "") {
-        const cleanedViv = typeof cleanPureHindiVivaran === "function" ? cleanPureHindiVivaran(rec.vivaran) : rec.vivaran;
-        if (cleanedViv !== rec.vivaran) {
-          if (cleanedViv) rec.vivaran = cleanedViv;
-          else delete rec.vivaran;
+        const stdViv = normalizeStandardHindiVivaran(rec.vivaran).replace(/(?:\s*\/\s*)+$/, "").trim();
+        if (stdViv !== rec.vivaran) {
+          rec.vivaran = stdViv;
           changed = true;
         }
       }
@@ -2102,7 +2101,7 @@
         newSiteOtherCost: parseFloat(document.getElementById("f_newsite_other_cost").value) || 0,
         newSiteTotalCost: (parseFloat(document.getElementById("f_newsite_leveling").value) || 0) + (parseFloat(document.getElementById("f_newsite_fencing").value) || 0) + (parseFloat(document.getElementById("f_newsite_other_cost").value) || 0),
         newSiteOtherDesc: document.getElementById("f_newsite_other_desc").value.trim(),
-        vivaran: document.getElementById("f_vivaran").value.trim().replace(/\s*\/\s*/g, " / ").replace(/(?:\s*\/\s*)+$/, "").trim(),
+        vivaran: normalizeStandardHindiVivaran(document.getElementById("f_vivaran").value || "").replace(/(?:\s*\/\s*)+$/, "").trim(),
         siteSelection: document.getElementById("f_site_selection").value,
         remark: document.getElementById("f_remark").value.trim(),
         tripalPrev: prevT,
@@ -2924,13 +2923,29 @@
       "क्षमता 40,000"
     ];
 
-    function formatVivaranWithOblique(existingText, addedPhrase) {
-      const cleanAdded = String(addedPhrase || "").trim().replace(/^[\/\s]+|[\/\s]+$/g, "");
-      if (!cleanAdded) return String(existingText || "").trim();
+    function normalizeStandardHindiVivaran(rawText) {
+      if (!rawText) return "";
+      let s = String(rawText);
+      // Fix repeated "स" prefixes before "स्थान" (e.g., "ससस्थान", "सससस्थान", "स स्थान") -> "स्थान"
+      s = s.replace(/(?:^|([\s\/।]))स+(?=स्थान)/g, (_, prefix) => (prefix || "") + "स्थान");
+      // Fix "सस" or "ससस" accidental prefix before any standard Hindi word
+      s = s.replace(/(?:^|([\s\/।]))स{2,}(?=[अ-ह])/g, (_, prefix) => (prefix || ""));
+      // Normalize oblique spacing cleanly
+      s = s.replace(/\s*\/\s*/g, " / ");
+      s = s.replace(/[ \t]+/g, " ");
+      return s;
+    }
 
-      const parts = String(existingText || "")
+    function formatVivaranWithOblique(existingText, addedPhrase) {
+      const cleanAdded = normalizeStandardHindiVivaran(addedPhrase)
+        .replace(/^[\/\s]+|[\/\s]+$/g, "")
+        .trim();
+      if (!cleanAdded) return normalizeStandardHindiVivaran(existingText).trim();
+
+      const normalizedExisting = normalizeStandardHindiVivaran(existingText);
+      const parts = normalizedExisting
         .split(/\s*\/\s*/)
-        .map(p => p.trim())
+        .map(p => normalizeStandardHindiVivaran(p).replace(/(?:\s*\/\s*)+$/, "").trim())
         .filter(Boolean);
 
       const addedCore = cleanAdded.replace(/।$/, "").trim();
@@ -2938,7 +2953,7 @@
       if (!alreadyExists) {
         parts.push(cleanAdded);
       }
-      // Every entry ends with oblique (/) so every added item is separated by " / " and ends with " / "
+      // Every added item is separated by " / " and ends with " / "
       return parts.join(" / ") + " / ";
     }
 
@@ -4208,7 +4223,7 @@
 
       const vivEl = document.getElementById("se_vivaran");
       if (vivEl) {
-        const existingClean = (r.vivaran || "").trim().replace(/(?:\s*\/\s*)+$/, "").trim();
+        const existingClean = normalizeStandardHindiVivaran(r.vivaran || "").replace(/(?:\s*\/\s*)+$/, "").trim();
         vivEl.value = existingClean ? `${existingClean} / ` : "";
       }
 
@@ -4231,7 +4246,7 @@
       const existing = appState.records[code] || {};
       const updated = {
         ...existing,
-        vivaran: (document.getElementById("se_vivaran")?.value || "").trim().replace(/\s*\/\s*/g, " / ").replace(/(?:\s*\/\s*)+$/, "").trim(),
+        vivaran: normalizeStandardHindiVivaran(document.getElementById("se_vivaran")?.value || "").replace(/(?:\s*\/\s*)+$/, "").trim(),
         siteEntryUpdatedBy: `${roleLabel} • ${new Date().toLocaleString("hi-IN")}`,
         updatedAt: new Date().toLocaleString("hi-IN")
       };
