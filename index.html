@@ -95,7 +95,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v35)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v36)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -117,7 +117,7 @@
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
         <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v35)</p>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v36)</p>
       </div>
 
       <!-- 4 Role Tabs -->
@@ -2808,23 +2808,20 @@
     let lastConvertedPdfBlob = null;
     let lastConvertedPdfFilename = "कन्वर्टेड_दस्तावेज़.pdf";
 
+    // Convert any uploaded Image (including tall 32-row register sheets) into a crisp multi-page A4 PDF
     async function convertImageDataUrlToPdfDataUrl(imageDataUrl, originalFileName) {
       const { jsPdfCtor } = await ensurePdfLibsLoaded();
       if (!jsPdfCtor) {
         throw new Error("PDF बनाने की लाइब्रेरी लोड नहीं हुई। कृपया इंटरनेट कनेक्शन जाँचें।");
       }
 
-      const rendered = await new Promise((resolve, reject) => {
+      const fullCanvas = await new Promise((resolve, reject) => {
         const img = new Image();
         img.onload = () => {
-          const maxDim = 2400;
-          let w = img.width || 1200;
-          let h = img.height || 1600;
-          if (w > maxDim || h > maxDim) {
-            const ratio = Math.min(maxDim / w, maxDim / h);
-            w = Math.round(w * ratio);
-            h = Math.round(h * ratio);
-          }
+          const targetW = Math.min(2400, Math.max(1600, img.width || 1600));
+          const scale = targetW / (img.width || targetW);
+          const w = Math.round((img.width || 1200) * scale);
+          const h = Math.round((img.height || 1600) * scale);
           const canvas = document.createElement("canvas");
           canvas.width = w;
           canvas.height = h;
@@ -2832,17 +2829,19 @@
           ctx.fillStyle = "#ffffff";
           ctx.fillRect(0, 0, w, h);
           ctx.drawImage(img, 0, 0, w, h);
-          resolve({
-            jpegUrl: canvas.toDataURL("image/jpeg", 0.94),
-            width: w,
-            height: h
-          });
+          resolve(canvas);
         };
         img.onerror = () => reject(new Error("इमेज पढ़ने में त्रुटि हुई।"));
         img.src = imageDataUrl;
       });
 
-      const orientation = rendered.width > rendered.height ? "landscape" : "portrait";
+      const w = fullCanvas.width;
+      const h = fullCanvas.height;
+      // If tall vertical sheet (like 32-row register photo), tile across multiple A4 portrait pages with slight overlap
+      const maxSliceH = Math.round(w * 1.38);
+      const numPages = h > maxSliceH ? Math.ceil(h / (maxSliceH * 0.94)) : 1;
+      const orientation = (numPages === 1 && w > h) ? "landscape" : "portrait";
+
       const doc = new jsPdfCtor({ unit: "mm", format: "a4", orientation });
       const pageW = doc.internal.pageSize.getWidth();
       const pageH = doc.internal.pageSize.getHeight();
@@ -2850,15 +2849,33 @@
       const maxW = pageW - margin * 2;
       const maxH = pageH - margin * 2;
 
-      let drawW = maxW;
-      let drawH = (rendered.height * maxW) / rendered.width;
-      if (drawH > maxH) {
-        drawH = maxH;
-        drawW = (rendered.width * maxH) / rendered.height;
+      for (let p = 0; p < numPages; p++) {
+        const stepH = numPages === 1 ? h : Math.ceil(h / numPages);
+        const overlap = numPages === 1 ? 0 : Math.round(stepH * 0.06);
+        const sy = Math.max(0, p * stepH - (p > 0 ? overlap : 0));
+        const ey = Math.min(h, (p + 1) * stepH + (p < numPages - 1 ? overlap : 0));
+        const sh = Math.max(50, ey - sy);
+
+        const sliceCanvas = document.createElement("canvas");
+        sliceCanvas.width = w;
+        sliceCanvas.height = sh;
+        const sctx = sliceCanvas.getContext("2d");
+        sctx.fillStyle = "#ffffff";
+        sctx.fillRect(0, 0, w, sh);
+        sctx.drawImage(fullCanvas, 0, sy, w, sh, 0, 0, w, sh);
+
+        let drawW = maxW;
+        let drawH = (sh * maxW) / w;
+        if (drawH > maxH) {
+          drawH = maxH;
+          drawW = (w * maxH) / sh;
+        }
+        const offsetX = margin + (maxW - drawW) / 2;
+        const offsetY = margin + (maxH - drawH) / 2;
+
+        if (p > 0) doc.addPage();
+        doc.addImage(sliceCanvas.toDataURL("image/jpeg", 0.94), "JPEG", offsetX, offsetY, drawW, drawH);
       }
-      const offsetX = margin + (maxW - drawW) / 2;
-      const offsetY = margin + (maxH - drawH) / 2;
-      doc.addImage(rendered.jpegUrl, "JPEG", offsetX, offsetY, drawW, drawH);
 
       const baseName = String(originalFileName || "इमेज_दस्तावेज़").replace(/\.[^.]+$/, "").trim();
       const pdfFileName = `${baseName}.pdf`;
@@ -2925,7 +2942,6 @@
           let finalName = file.name;
           let convertedFromImg = false;
 
-          // Step 1: If an Image is uploaded, automatically convert it into a crisp PDF first!
           if (isImg) {
             showToast(`🔄 इमेज "${file.name}" को PDF में कन्वर्ट किया जा रहा है...`);
             const conv = await convertImageDataUrlToPdfDataUrl(finalDataUrl, file.name);
@@ -2976,7 +2992,6 @@
         }
         refreshDocsEverywhere(code, context);
 
-        // Step 2: Always read the PDF (direct PDF or image-converted PDF) and add pure Hindi विवरण into respective centers!
         if (uploadedItemsForOcr.length > 0) {
           await runAutoReadAndFeedPipeline(uploadedItemsForOcr, isSharedAll ? null : code);
         }
@@ -2994,7 +3009,7 @@
       await runAutoReadAndFeedPipeline([{ docObj: doc, dataUrl }], code === "SHARED_ALL" ? null : code);
     }
 
-    // ==================== SMART OCR, CLEAN EXCEL CONVERTER & ARITHMETIC-VERIFIED AUTO-FEED ====================
+    // ==================== SMART STRIP-BY-STRIP Y-ALIGNED OCR & 1-TO-1 CENTER MATCHER ====================
     let lastConvertedExcelWb = null;
     let lastConvertedExcelFilename = "कन्वर्टेड_उपार्जन_डेटा.xlsx";
     let pendingVerifiedAutoFeedRows = [];
@@ -3008,12 +3023,35 @@
     function normalizeHindiName(str) {
       return normalizeDevanagariDigits(str || "")
         .toLowerCase()
-        .replace(/[\u093C\u200C\u200D]/g, "")
-        .replace(/[ॉऑ]/g, "ा")
-        .replace(/[ड़ढ़]/g, "ड")
+        .replace(/[\u093C\u094D\u200C\u200D]/g, "")
+        .replace(/[ॉोाौ]/g, "ा")
+        .replace(/[िी]/g, "ि")
+        .replace(/[ुू]/g, "ु")
+        .replace(/[ेै]/g, "े")
+        .replace(/[ड़ढ़र]/g, "ड")
         .replace(/ढ़/g, "ढ")
         .replace(/[ँं]/g, "ं")
+        .replace(/[शष]/g, "स")
+        .replace(/व/g, "ब")
+        .replace(/ठ/g, "ट")
         .replace(/[\s\-\/\(\)\.\,_0-9]+/g, "");
+    }
+
+    function stringSimilarity(a, b) {
+      if (!a || !b) return 0;
+      if (a === b) return 1;
+      const m = a.length, n = b.length;
+      if (Math.abs(m - n) > 4) return 0;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return 1 - dp[m][n] / Math.max(m, n);
     }
 
     async function ensureOcrLibs() {
@@ -3032,7 +3070,6 @@
       }
     }
 
-    // ==================== PURE HINDI (DEVANAGARI) SANITIZER & HANDWRITTEN REGISTER NORMALIZER ====================
     const STANDARD_HINDI_VIVARAN_CHIPS = [
       "पर्याप्त।",
       "स्थान उपलब्ध है।",
@@ -3051,24 +3088,18 @@
       if (!rawText) return "";
       let s = normalizeDevanagariDigits(String(rawText));
 
-      // 1. Strip out Samiti/Kendra slash codes and 6-8 digit codes
+      s = s.replace(/__[A-Z]+__:[^\s]*/g, " ");
       s = s.replace(/\/\s*(?:400|630)\d{3,6}/g, " ");
       s = s.replace(/\b(?:400|630)\d{3,6}\b/g, " ");
-
-      // 2. Remove ALL Latin/English letters (a-z, A-Z) so OCR hallucinations like "ia Rreer", "BIART", "Ths SE" NEVER appear!
       s = s.replace(/[A-Za-z]+/g, " ");
-
-      // 3. Remove ugly ASCII/OCR symbol noise ([ ] { } _ = ~ ^ @ # $ % * \ < > ? ; : ' " |)
       s = s.replace(/[\[\]\{\}_=~^@#$%*\\<>?;:'"&|]+/g, " ");
 
-      // 4. Remove standalone numbers UNLESS attached to "क्षमता" (e.g. "क्षमता 40,000" or "25,000 क्षमता" is preserved!)
+      // Preserve numbers attached to "क्षमता" (e.g. "40,000 क्षमता" or "क्षमता 30,000"), strip other standalone table numbers
       s = s.replace(/(?<!क्षमता\s*)(?:^|\s)\d+(?:,\d+)*(?:\.\d+)?(?!\s*क्षमता)(?=\s|$)/g, " ");
 
-      // 5. Collapse whitespace and trim stray punctuation
       s = s.replace(/\s+/g, " ").trim();
       s = s.replace(/^[\s\-\.\,\/\(\)]+|[\s\-\,\/\(\)]+$/g, "").trim();
 
-      // 6. Normalize common handwritten Hindi OCR variations into crisp, pure Hindi phrases
       const replacements = [
         [/पर्या[प्फप][्ता]*/g, "पर्याप्त"],
         [/समतली\s*करण/g, "समतलीकरण"],
@@ -3087,91 +3118,110 @@
         s = s.replace(pat, rep);
       }
 
-      // 7. Clean up isolated single-character Devanagari noise (e.g. stray "उ" or "त" surrounded by spaces)
       s = s.replace(/(?:^|\s)[\u0905-\u0939](?=\s|$)/g, " ").replace(/\s+/g, " ").trim();
       s = s.replace(/^[\s\-\.\,\/\(\)]+|[\s\-\,\/\(\)]+$/g, "").trim();
 
-      // 8. Must contain at least 3 valid Devanagari letters to be accepted as genuine Hindi विवरण
       const devChars = (s.match(/[\u0900-\u097F]/g) || []).length;
       if (devChars < 3) return "";
 
       return s;
     }
 
-    async function preprocessCanvasForHindiOcr(dataUrl, cropLeftRatio = 0, cropRightRatio = 1, highContrast = false) {
-      return await new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => {
-          const srcW = img.width || 1200;
-          const srcH = img.height || 900;
-          const sx = Math.floor(srcW * cropLeftRatio);
-          const sw = Math.max(100, Math.floor(srcW * (cropRightRatio - cropLeftRatio)));
-          const minW = cropLeftRatio > 0 ? 1400 : 1800;
-          const scale = sw < minW ? Math.min(2.6, minW / sw) : 1.25;
+    function cropAndEnhanceImageBand(img, x0Ratio, x1Ratio, y0Ratio, y1Ratio, highContrast) {
+      const srcW = img.width || 1200;
+      const srcH = img.height || 1600;
+      const sx = Math.floor(srcW * x0Ratio);
+      const sw = Math.max(80, Math.floor(srcW * (x1Ratio - x0Ratio)));
+      const sy = Math.floor(srcH * y0Ratio);
+      const sh = Math.max(80, Math.floor(srcH * (y1Ratio - y0Ratio)));
 
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.round(sw * scale);
-          canvas.height = Math.round(srcH * scale);
-          const ctx = canvas.getContext("2d");
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.drawImage(img, sx, 0, sw, srcH, 0, 0, canvas.width, canvas.height);
+      const targetW = Math.max(1500, sw);
+      const scale = Math.min(2.6, targetW / sw);
 
-          if (highContrast) {
-            try {
-              const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-              const d = imgData.data;
-              for (let i = 0; i < d.length; i += 4) {
-                // Weighted luminance emphasizing blue/black pen ink on white paper
-                const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-                const v = lum < 178 ? Math.max(0, (lum - 50) * 1.4) : 255;
-                d[i] = d[i + 1] = d[i + 2] = v;
-              }
-              ctx.putImageData(imgData, 0, 0);
-            } catch (e) {}
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(sw * scale);
+      canvas.height = Math.round(sh * scale);
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+
+      if (highContrast) {
+        try {
+          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const d = imgData.data;
+          for (let i = 0; i < d.length; i += 4) {
+            const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            const v = lum < 182 ? Math.max(0, (lum - 48) * 1.45) : 255;
+            d[i] = d[i + 1] = d[i + 2] = v;
           }
-          resolve(canvas.toDataURL("image/png"));
-        };
-        img.onerror = () => resolve(dataUrl);
-        img.src = dataUrl;
-      });
+          ctx.putImageData(imgData, 0, 0);
+        } catch (e) {}
+      }
+      return { dataUrl: canvas.toDataURL("image/png"), height: canvas.height };
     }
 
-    async function extractTextFromImageDataUrl(dataUrl, onProgress) {
+    async function extractTextFromImageDataUrl(dataUrl, onProgress, pageOffset = 0) {
       await ensureOcrLibs();
       if (typeof window.Tesseract === "undefined") {
         throw new Error("OCR लाइब्रेरी लोड नहीं हुई। कृपया इंटरनेट कनेक्शन जाँचें।");
       }
 
-      // Pass 1: Full-table OCR (for center names, codes, and numeric columns)
-      const fullUpscaledUrl = await preprocessCanvasForHindiOcr(dataUrl, 0, 1, false);
-      const worker = await window.Tesseract.createWorker("hin+eng", 1, {
-        logger: (m) => {
-          if (m && typeof m.progress === "number" && typeof onProgress === "function") {
-            onProgress(Math.round(m.progress * 60), m.status || "");
+      const img = await new Promise((resolve, reject) => {
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.onerror = reject;
+        im.src = dataUrl;
+      });
+
+      // Split into 3 overlapping vertical bands so tall 32-row tables are read with maximum clarity and exact Y-alignment!
+      const bands = (img.height > img.width * 1.15)
+        ? [[0.0, 0.38], [0.33, 0.71], [0.66, 1.0]]
+        : [[0.0, 1.0]];
+
+      const workerFull = await window.Tesseract.createWorker("hin+eng", 1);
+      const workerHin = await window.Tesseract.createWorker("hin", 1);
+
+      const taggedMainLines = [];
+      const taggedVivLines = [];
+
+      try {
+        for (let b = 0; b < bands.length; b++) {
+          const [y0, y1] = bands[b];
+          if (typeof onProgress === "function") {
+            onProgress(Math.round((b / bands.length) * 100), `भाग ${b + 1}/${bands.length} रीडिंग...`);
+          }
+
+          // Left + Middle Table Columns (Centers, Codes & Numbers)
+          const leftBand = cropAndEnhanceImageBand(img, 0.0, 0.72, y0, y1, false);
+          const resLeft = await workerFull.recognize(leftBand.dataUrl);
+          const linesLeft = resLeft?.data?.lines || [];
+          for (const ln of linesLeft) {
+            const txt = String(ln.text || "").trim();
+            if (!txt) continue;
+            const cy = ln.bbox ? ((ln.bbox.y0 + ln.bbox.y1) / 2) / (leftBand.height || 1) : 0.5;
+            const globalY = pageOffset + y0 + cy * (y1 - y0);
+            taggedMainLines.push(`__Y__:${globalY.toFixed(4)} ${txt}`);
+          }
+
+          // Right Column ("विवरण") Hindi-Only High-Contrast Pass at the EXACT same Y-band!
+          const rightBand = cropAndEnhanceImageBand(img, 0.56, 1.0, y0, y1, true);
+          const resRight = await workerHin.recognize(rightBand.dataUrl);
+          const linesRight = resRight?.data?.lines || [];
+          for (const ln of linesRight) {
+            const cleaned = cleanPureHindiVivaran(ln.text || "");
+            if (!cleaned || cleaned === "विवरण") continue;
+            const cy = ln.bbox ? ((ln.bbox.y0 + ln.bbox.y1) / 2) / (rightBand.height || 1) : 0.5;
+            const globalY = pageOffset + y0 + cy * (y1 - y0);
+            taggedVivLines.push(`__VIVY__:${globalY.toFixed(4)}:${cleaned}`);
           }
         }
-      });
-      const retFull = await worker.recognize(fullUpscaledUrl);
-      await worker.terminate();
+      } finally {
+        await workerFull.terminate();
+        await workerHin.terminate();
+      }
 
-      // Pass 2: Dedicated Right-Column ("विवरण") Hindi-ONLY OCR with high-contrast pen enhancement
-      let rightColHindiText = "";
-      try {
-        const rightCropUrl = await preprocessCanvasForHindiOcr(dataUrl, 0.56, 1.0, true);
-        const hinWorker = await window.Tesseract.createWorker("hin", 1, {
-          logger: (m) => {
-            if (m && typeof m.progress === "number" && typeof onProgress === "function") {
-              onProgress(60 + Math.round(m.progress * 40), "हिंदी विवरण रीडिंग...");
-            }
-          }
-        });
-        const retHin = await hinWorker.recognize(rightCropUrl);
-        await hinWorker.terminate();
-        rightColHindiText = retHin?.data?.text || "";
-      } catch (e) {}
-
-      return (retFull?.data?.text || "") + (rightColHindiText ? `\n=== विवरण_कॉलम_हिंदी ===\n${rightColHindiText}` : "");
+      return taggedMainLines.join("\n") + "\n=== विवरण_कॉलम_Y ===\n" + taggedVivLines.join("\n");
     }
 
     async function extractTextFromPdfDataUrl(dataUrl, onProgress) {
@@ -3185,15 +3235,16 @@
       let combinedText = "";
 
       for (let p = 1; p <= pdf.numPages; p++) {
+        const pageOffset = p - 1;
         if (typeof onProgress === "function") {
           onProgress(Math.round(((p - 1) / pdf.numPages) * 100), `PDF पेज ${p}/${pdf.numPages} पढ़ा जा रहा है...`);
         }
         const page = await pdf.getPage(p);
         const viewport1x = page.getViewport({ scale: 1.0 });
         const pageWidth = viewport1x.width || 800;
+        const pageHeight = viewport1x.height || 1100;
         const content = await page.getTextContent();
 
-        // Detect exact X coordinate of the "विवरण" column header if present in digital Unicode PDF
         let vivaranColMinX = null;
         for (const item of content.items) {
           const txt = String(item.str || "").trim();
@@ -3211,23 +3262,24 @@
 
         const linesByY = {};
         for (const item of content.items) {
-          const y = Math.round((item.transform?.[5] || 0) / 6) * 6;
-          if (!linesByY[y]) linesByY[y] = [];
-          linesByY[y].push({ x: item.transform?.[4] || 0, str: item.str });
+          const rawY = item.transform?.[5] || 0;
+          const bucketY = Math.round(rawY / 6) * 6;
+          if (!linesByY[bucketY]) linesByY[bucketY] = [];
+          linesByY[bucketY].push({ x: item.transform?.[4] || 0, y: rawY, str: item.str });
         }
         const sortedYs = Object.keys(linesByY).map(Number).sort((a, b) => b - a);
-        let pageText = sortedYs.map(y => {
-          const rowItems = linesByY[y].sort((a, b) => a.x - b.x);
+        let pageText = sortedYs.map(by => {
+          const rowItems = linesByY[by].sort((a, b) => a.x - b.x);
+          const normY = pageOffset + (1 - Math.max(0, Math.min(pageHeight, by)) / pageHeight);
           const fullLine = rowItems.map(i => i.str).join(" | ");
           const vivItems = rowItems.filter(i => i.x >= vivaranColMinX).map(i => i.str).join(" ").trim();
           const cleanViv = cleanPureHindiVivaran(vivItems);
           return cleanViv && cleanViv !== "विवरण"
-            ? `${fullLine} __VIV__:${cleanViv}`
-            : fullLine;
+            ? `__Y__:${normY.toFixed(4)} ${fullLine} __VIV__:${cleanViv}`
+            : `__Y__:${normY.toFixed(4)} ${fullLine}`;
         }).join("\n");
 
-        // If scanned PDF or PDF converted from an uploaded image (little/no embedded Unicode text), run high-res Hindi OCR
-        const strippedLen = pageText.replace(/__VIV__:[^\n]*/g, "").replace(/[\s|]+/g, "").length;
+        const strippedLen = pageText.replace(/__Y__:[^\s]+/g, "").replace(/__VIV__:[^\n]*/g, "").replace(/[\s|]+/g, "").length;
         if (strippedLen < 30 && typeof window.Tesseract !== "undefined") {
           const viewport = page.getViewport({ scale: 2.3 });
           const canvas = document.createElement("canvas");
@@ -3239,7 +3291,7 @@
             if (typeof onProgress === "function") {
               onProgress(Math.round(((p - 1 + pct / 100) / pdf.numPages) * 100), `PDF पेज ${p}/${pdf.numPages} हिंदी रीडिंग (${pct}%)...`);
             }
-          });
+          }, pageOffset);
         }
         combinedText += `\n--- पेज ${p} ---\n` + pageText;
       }
@@ -3247,8 +3299,10 @@
     }
 
     function extractNumbersFromLine(line) {
-      const withoutVivTag = String(line || "").replace(/__VIV__:[^\n]*/g, " ");
-      const norm = normalizeDevanagariDigits(withoutVivTag).replace(/(\d),(\d)/g, "$1$2");
+      const cleaned = String(line || "")
+        .replace(/__Y__:[^\s]+/g, " ")
+        .replace(/__VIV__:[^\n]*/g, " ");
+      const norm = normalizeDevanagariDigits(cleaned).replace(/(\d),(\d)/g, "$1$2");
       const withoutSlashCodes = norm.replace(/\/\s*(?:400|630)\d{3,6}/g, " ");
       const matches = withoutSlashCodes.match(/-?\d+(?:\.\d+)?/g) || [];
       return matches
@@ -3256,47 +3310,81 @@
         .filter(n => !isNaN(n) && !isLikelyCodeNumber(n));
     }
 
-    function extractCleanHindiVivaranFromRow(rowText, matchedCenter) {
-      if (!rowText) return "";
+    // Strict 1-to-1 Kendra Matcher: NEVER confuses Samiti name with Upajran Kendra name!
+    function matchSingleRowToCenter(lineText, enrichedCenters, assignedCodes) {
+      const cleanLn = String(lineText || "")
+        .replace(/__Y__:[^\s]+/g, " ")
+        .replace(/__VIV__:[^\n]*/g, " ")
+        .trim();
+      const normLn = normalizeHindiName(cleanLn);
+      if (!normLn || normLn.includes("कुलयोग") || normLn.startsWith("योग") || normLn.includes("उपार्जनकेन्द्रकानाम")) {
+        return null;
+      }
 
-      // 1. If digital PDF X-coordinate tagging captured exact __VIV__: tags for this row, combine them verbatim!
-      const vivTags = [];
-      const tagRegex = /__VIV__:([^\n_]+(?:_[^\n_]+)*)/g;
-      let tm;
-      while ((tm = tagRegex.exec(rowText)) !== null) {
-        const piece = cleanPureHindiVivaran(tm[1]);
-        if (piece && piece !== "विवरण" && !vivTags.includes(piece)) {
-          vivTags.push(piece);
+      // 1. Highest Priority: Exact 8-digit Kendra code (e.g. 40004105) or 7-digit OCR typo (e.g. 4000405 -> 40004105)
+      const codeMatches = [...cleanLn.matchAll(/\b((?:400|630)\d{4,5})\b/g)].map(m => m[1]);
+      for (const rawCode of codeMatches) {
+        if (rawCode.length === 8) {
+          const hit = enrichedCenters.find(it => it.center.code === rawCode && !assignedCodes.has(it.center.code));
+          if (hit) return hit.center;
+        } else if (rawCode.length === 7) {
+          const prefix = rawCode.slice(0, 5);
+          const suffix = rawCode.slice(5);
+          const hit = enrichedCenters.find(it =>
+            it.center.code.startsWith(prefix) && it.center.code.endsWith(suffix) && !assignedCodes.has(it.center.code)
+          );
+          if (hit) return hit.center;
         }
       }
-      if (vivTags.length > 0) {
-        return vivTags.join(" ");
+
+      // 2. Second Priority: Isolate Kendra Column segment (ignore Samiti column so shared Samitis never hijack another Kendra!)
+      let kendraSegment = cleanLn;
+      // If line has "Samiti/630xxx Kendra/400xxx" or "Samiti | Kendra", take the portion AFTER the first Samiti name/code
+      const pipeParts = cleanLn.split("|").map(s => s.trim()).filter(Boolean);
+      if (pipeParts.length >= 3) {
+        // Typically: [Sr, Samiti, Kendra, ...] -> use index 2 (or 1..2 excluding Samiti)
+        kendraSegment = pipeParts.slice(1, 4).join(" ");
       }
 
-      let s = normalizeDevanagariDigits(rowText);
-
-      // 2. If explicit "विवरण :" label is present, capture its text directly
-      const explicitLabel = s.match(/विवरण\s*[:\-]\s*([^\n]{2,300})/i);
-      if (explicitLabel && explicitLabel[1].trim() && explicitLabel[1].trim() !== "-") {
-        return cleanPureHindiVivaran(explicitLabel[1]);
+      // Strip out Samiti names from kendraSegment when a different Kendra shares that Samiti!
+      for (const it of enrichedCenters) {
+        if (it.normSamiti && it.normSamiti !== it.normKendra) {
+          const escSam = it.center.samitiName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          kendraSegment = kendraSegment.replace(new RegExp(escSam + "(?:\\s*\\/\\s*\\d+)?", "gi"), " ");
+        }
       }
 
-      // 3. Remove center name, samiti name, anubhag, tehsil, shakha, and standalone हाँ / नहीं tokens
-      const tokensToStrip = [
-        matchedCenter.kendraName,
-        matchedCenter.samitiName,
-        matchedCenter.anubhag,
-        matchedCenter.tehsil,
-        matchedCenter.shakha
-      ].filter(Boolean);
+      const normSeg = normalizeHindiName(kendraSegment);
+      if (normSeg.length < 3) return null;
 
-      for (const tok of tokensToStrip) {
-        const escaped = tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        s = s.replace(new RegExp(escaped, "gi"), " ");
+      // Exact substring match on Kendra name
+      for (const it of enrichedCenters) {
+        if (assignedCodes.has(it.center.code)) continue;
+        if (it.normKendra.length >= 3 && normSeg.includes(it.normKendra)) {
+          return it.center;
+        }
       }
 
-      s = s.replace(/(?:^|\s)(?:हाँ|हा|नहीं|नही|पूर्ण|अपूर्ण|yes|no|क्र\.?|समिति|उपार्जन|केंद्र|केन्द्र|योग|कुल)(?=\s|$)/gi, " ");
-      return cleanPureHindiVivaran(s);
+      // Fuzzy Devanagari phonetic similarity match on Hindi words in kendraSegment (handles OCR spelling variations!)
+      const rawWords = kendraSegment
+        .replace(/\/\s*\d+/g, " ")
+        .split(/[\s\|\/\(\)\,\-]+/)
+        .map(w => normalizeHindiName(w))
+        .filter(w => w.length >= 3);
+
+      let bestMatch = null;
+      let bestScore = 0.78;
+      for (const it of enrichedCenters) {
+        if (assignedCodes.has(it.center.code)) continue;
+        for (const w of rawWords) {
+          const sim = stringSimilarity(w, it.normKendra);
+          if (sim >= bestScore) {
+            bestScore = sim;
+            bestMatch = it.center;
+          }
+        }
+      }
+      return bestMatch;
     }
 
     function parseLabeledFieldsFromText(text, centerObj) {
@@ -3391,66 +3479,62 @@
       return extracted;
     }
 
-    // Smart arithmetic-verified parser for multi-center block tables + Pure Hindi विवरण extraction
+    // Strict 1-to-1 Multi-Center Table Parser with Y-Coordinate Paired Pure-Hindi विवरण
     function parseMultiCenterTableFromText(text, candidateCenters) {
-      const parts = String(text || "").split("=== विवरण_कॉलम_हिंदी ===");
-      const mainText = parts[0] || "";
-      const rightColText = parts[1] || "";
+      const sections = String(text || "").split("=== विवरण_कॉलम_Y ===");
+      const mainText = sections[0] || "";
+      const vivYText = sections[1] || "";
 
-      // Extract clean pure-Hindi lines from the dedicated right-column OCR pass (used for scanned/image-converted PDFs)
-      const rightColHindiLines = rightColText
-        .split(/\r?\n/)
-        .map(l => cleanPureHindiVivaran(l))
-        .filter(l => l && l !== "विवरण");
+      // Parse Y-tagged pure Hindi विवरण items from the right column
+      const rightVivItems = [];
+      for (const rawLn of vivYText.split(/\r?\n/)) {
+        const m = rawLn.match(/^__VIVY__:([0-9.]+):(.*)$/);
+        if (m) {
+          const y = parseFloat(m[1]);
+          const txt = cleanPureHindiVivaran(m[2]);
+          if (!isNaN(y) && txt && txt !== "विवरण") {
+            // Deduplicate overlapping strip reads at nearly identical Y
+            const dup = rightVivItems.find(it => Math.abs(it.y - y) < 0.008 && it.txt === txt);
+            if (!dup) rightVivItems.push({ y, txt, used: false });
+          }
+        }
+      }
 
       const normText = normalizeDevanagariDigits(mainText);
-      const lines = normText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const resultsMap = {};
+      const rawLines = normText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
 
+      // Deduplicate overlapping strip lines for the same center row
       const enriched = candidateCenters.map(c => ({
         center: c,
         normKendra: normalizeHindiName(c.kendraName),
         normSamiti: normalizeHindiName(c.samitiName)
       }));
 
-      const findCenterInLine = (ln) => {
-        const cleanLn = ln.replace(/__VIV__:[^\n]*/g, " ");
-        const normLn = normalizeHindiName(cleanLn);
-        if (normLn.includes("कुलयोग") || normLn.startsWith("योग") || normLn.includes("उपार्जनकेन्द्रकानाम")) return null;
-        const codeMatch = cleanLn.match(/\b((?:400|630)\d{4,5})\b/);
-        if (codeMatch) {
-          const rawCode = codeMatch[1];
-          let found = candidateCenters.find(c => c.code === rawCode) || null;
-          if (!found && rawCode.length === 7) {
-            const prefix = rawCode.slice(0, 5);
-            const suffix = rawCode.slice(5);
-            found = candidateCenters.find(c => c.code.startsWith(prefix) && c.code.endsWith(suffix)) || null;
-          }
-          if (found) return found;
-        }
-        if (normLn.length >= 3) {
-          for (const item of enriched) {
-            if (item.normKendra.length >= 3 && normLn.includes(item.normKendra)) {
-              return item.center;
-            }
-          }
-        }
-        return null;
-      };
+      const assignedCodes = new Set();
+      const resultsList = [];
 
-      let matchedRowCounter = 0;
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        const matchedCenter = findCenterInLine(line);
+      for (let i = 0; i < rawLines.length; i++) {
+        const line = rawLines[i];
+        const yMatch = line.match(/__Y__:([0-9.]+)/);
+        const rowY = yMatch ? parseFloat(yMatch[1]) : null;
+
+        const matchedCenter = matchSingleRowToCenter(line, enriched, assignedCodes);
         if (!matchedCenter) continue;
 
+        // Lock this center immediately so NO subsequent row can ever overwrite or merge into it!
+        assignedCodes.add(matchedCenter.code);
+
+        // Only append an immediate continuation line if it has NO serial number, NO code, and NO center name
         const rowLines = [line];
-        for (let j = i + 1; j < Math.min(lines.length, i + 4); j++) {
-          const candLn = lines[j];
-          const normCand = normalizeHindiName(candLn.replace(/__VIV__:[^\n]*/g, " "));
-          if (normCand.includes("कुलयोग") || normCand.startsWith("योग") || normCand.startsWith("---पेज")) break;
-          if (findCenterInLine(candLn)) break;
-          rowLines.push(candLn);
+        if (i + 1 < rawLines.length) {
+          const nextLn = rawLines[i + 1];
+          const nextClean = nextLn.replace(/__Y__:[^\s]+/g, " ").replace(/__VIV__:[^\n]*/g, " ").trim();
+          const nextStartsWithSr = /^\d{1,3}[\.\)\s\|]/.test(nextClean);
+          const nextHasCode = /\b(?:400|630)\d{4,5}\b/.test(nextClean);
+          const nextHasCenter = !!matchSingleRowToCenter(nextLn, enriched, new Set());
+          if (!nextStartsWithSr && !nextHasCode && !nextHasCenter && nextClean.length < 60) {
+            rowLines.push(nextLn);
+          }
         }
 
         const rowSource = rowLines.join(" ");
@@ -3463,7 +3547,7 @@
         const patch = {};
         const effRef = getEffectiveRecord(matchedCenter);
 
-        // STEP A: Identify rakba100 & rakba85
+        // STEP A: Identify rakba100 & rakba85 by 85% ratio
         let r100Idx = -1;
         for (let k = 0; k < dataNums.length - 1; k++) {
           const a = dataNums[k];
@@ -3520,41 +3604,49 @@
           }
         }
 
-        const rowWithoutVivTag = rowSource.replace(/__VIV__:[^\n]*/g, " ");
+        const rowWithoutTags = rowSource.replace(/__Y__:[^\s]+/g, " ").replace(/__VIV__:[^\n]*/g, " ");
 
-        // STEP C: Detect Site Availability (हाँ / नहीं)
-        if (/(?:^|\s|\|)(हाँ|हा|yes)(?:\s|$|\|)/i.test(rowWithoutVivTag)) {
+        // STEP C: Site Availability
+        if (/(?:^|\s|\|)(हाँ|हा|yes)(?:\s|$|\|)/i.test(rowWithoutTags)) {
           patch.siteAvailable = "हाँ";
-        } else if (/(?:^|\s|\|)(नहीं|नही|no)(?:\s|$|\|)/i.test(rowWithoutVivTag)) {
+        } else if (/(?:^|\s|\|)(नहीं|नही|no)(?:\s|$|\|)/i.test(rowWithoutTags)) {
           patch.siteAvailable = "नहीं";
         }
-        if (/अपूर्ण/.test(rowWithoutVivTag)) patch.altStatus = "अपूर्ण";
-        else if (/पूर्ण/.test(rowWithoutVivTag)) patch.altStatus = "पूर्ण";
+        if (/अपूर्ण/.test(rowWithoutTags)) patch.altStatus = "अपूर्ण";
+        else if (/पूर्ण/.test(rowWithoutTags)) patch.altStatus = "पूर्ण";
 
-        // STEP D: Pure Devanagari Hindi "विवरण" (exact from digital PDF __VIV__ tag or scanned PDF Hindi-only pass)
-        const hindiFromRow = extractCleanHindiVivaranFromRow(rowSource, matchedCenter);
-        const hindiFromRightCol = rightColHindiLines[matchedRowCounter] || "";
-        const bestPureHindi = rowSource.includes("__VIV__:")
-          ? hindiFromRow
-          : (hindiFromRightCol.length >= hindiFromRow.length ? hindiFromRightCol : hindiFromRow);
-
-        if (bestPureHindi) {
-          patch.vivaran = bestPureHindi;
+        // STEP D: Pair Pure Hindi विवरण by Exact Y-Coordinate (or embedded digital PDF __VIV__ tag)
+        let rowVivaran = "";
+        const embeddedViv = rowSource.match(/__VIV__:([^\n]+)/);
+        if (embeddedViv) {
+          rowVivaran = cleanPureHindiVivaran(embeddedViv[1]);
+        } else if (rowY !== null && rightVivItems.length > 0) {
+          // Find all right-column Hindi phrases within vertical tolerance of this row's Y
+          const nearItems = rightVivItems
+            .filter(it => !it.used && Math.abs(it.y - rowY) <= 0.022)
+            .sort((a, b) => Math.abs(a.y - rowY) - Math.abs(b.y - rowY));
+          if (nearItems.length > 0) {
+            nearItems[0].used = true;
+            rowVivaran = nearItems[0].txt;
+            // If a second wrapped line belongs to the exact same row (within 0.011), join it cleanly
+            if (nearItems[1] && Math.abs(nearItems[1].y - nearItems[0].y) <= 0.011) {
+              nearItems[1].used = true;
+              rowVivaran = `${rowVivaran} ${nearItems[1].txt}`.trim();
+            }
+          }
         }
-        matchedRowCounter++;
 
-        const remTail = rowWithoutVivTag.match(/(?:रिमार्क|टिप्पणी)\s*[:\-]?\s*([^\n]{2,100})/i);
-        if (remTail) patch.remark = remTail[1].trim();
-
-        if (Object.keys(patch).length > 0) {
-          resultsMap[matchedCenter.code] = {
-            center: matchedCenter,
-            fields: { ...(resultsMap[matchedCenter.code]?.fields || {}), ...patch }
-          };
+        if (rowVivaran) {
+          patch.vivaran = rowVivaran;
         }
+
+        resultsList.push({
+          center: matchedCenter,
+          fields: patch
+        });
       }
 
-      return Object.values(resultsMap);
+      return resultsList;
     }
 
     function applyVivaranPresetChip(idx, phrase, replaceAll = false) {
@@ -3575,7 +3667,6 @@
     // Build a clean Excel workbook directly from the extracted PDF/Image centers
     function buildConvertedExcelWorkbook(rowsList, sourceLabel) {
       const centersForExcel = rowsList.map(r => r.center);
-      // Temporarily overlay extracted fields so buildExcelRows formats a clean, styled workbook
       const backupRecords = {};
       rowsList.forEach(item => {
         backupRecords[item.center.code] = appState.records[item.center.code];
@@ -3585,7 +3676,6 @@
         };
       });
       const excelRows = buildExcelRows(centersForExcel, `PDF/इमेज से कन्वर्टेड स्वच्छ डेटा — ${sourceLabel}`);
-      // Restore backup until committed
       rowsList.forEach(item => {
         if (backupRecords[item.center.code] === undefined) delete appState.records[item.center.code];
         else appState.records[item.center.code] = backupRecords[item.center.code];
@@ -3609,7 +3699,7 @@
       const item = pendingVerifiedAutoFeedRows[idx];
       if (!item) return;
       if (field === "siteAvailable" || field === "remark" || field === "vivaran") {
-        item.merged[field] = val;
+        item.merged[field] = field === "vivaran" ? cleanPureHindiVivaran(val) || val.trim() : val;
       } else {
         const num = parseFloat(val);
         if (!isNaN(num) && isValidQuantity(num, 250000)) {
@@ -3641,6 +3731,10 @@
       for (const item of pendingVerifiedAutoFeedRows) {
         const c = item.center;
         if (currentSession?.role === "center" && appState.locks[c.code]) continue;
+        // Only write centers that actually had extracted data or user-entered vivaran/fields
+        const hasExtracted = item.wasMatched || (item.merged.vivaran && item.merged.vivaran.trim() !== "");
+        if (!hasExtracted) continue;
+
         const { rec: cleanRec } = sanitizeSavedRecordForCenter(c, item.merged);
         const r100 = parseFloat(cleanRec.rakba100 ?? c.rakba100) || 0;
         const r85 = parseFloat(cleanRec.rakba85 ?? c.rakba85) || 0;
@@ -3669,13 +3763,13 @@
       const bar = document.getElementById("afProgressBar");
       const progTxt = document.getElementById("afProgressText");
 
-      document.getElementById("afTitle").textContent = "📊 PDF / इमेज → साफ Excel कन्वर्टर एवं उपार्जन केंद्र डेटा फीड";
-      document.getElementById("afSub").textContent = `${items.length} फ़ाइल से जानकारी पढ़कर Excel में बदला जा रहा है...`;
+      document.getElementById("afTitle").textContent = "📄 इमेज → PDF कन्वर्टर एवं सभी उपार्जन केंद्र शुद्ध हिंदी विवरण फीड";
+      document.getElementById("afSub").textContent = `${items.length} फ़ाइल से सभी केंद्रों की जानकारी पढ़ी जा रही है...`;
       progBox.classList.remove("hidden");
       resBox.classList.add("hidden");
       foot.classList.add("hidden");
       bar.style.width = "10%";
-      progTxt.textContent = "Step 1: PDF / इमेज रीड किया जा रहा है...";
+      progTxt.textContent = "Step 1: PDF के सभी पेजों से एक-एक उपार्जन केंद्र पढ़ा जा रहा है...";
       modal.classList.remove("hidden");
 
       const candidateCenters = targetSingleCode
@@ -3683,21 +3777,21 @@
         : getScopedCenters();
 
       let allExtractedText = "";
-      pendingVerifiedAutoFeedRows = [];
+      const matchedByCode = {};
 
       try {
         for (let idx = 0; idx < items.length; idx++) {
           const { docObj, dataUrl } = items[idx];
-          progTxt.textContent = `Step 1: फ़ाइल ${idx + 1}/${items.length} ("${docObj.name}") को Excel में कन्वर्ट किया जा रहा है...`;
+          progTxt.textContent = `Step 1: फ़ाइल ${idx + 1}/${items.length} ("${docObj.name}") के सभी पेज पढ़े जा रहे हैं...`;
 
           const text = docObj.type === "pdf"
-            ? await extractTextFromPdfDataUrl(dataUrl, (pct) => {
+            ? await extractTextFromPdfDataUrl(dataUrl, (pct, msg) => {
                 bar.style.width = `${Math.max(12, pct)}%`;
-                progTxt.textContent = `📄 "${docObj.name}" से टेबल रीडिंग (${pct}%)...`;
+                progTxt.textContent = `📄 "${docObj.name}" — ${msg || (pct + "%")}`;
               })
-            : await extractTextFromImageDataUrl(dataUrl, (pct) => {
+            : await extractTextFromImageDataUrl(dataUrl, (pct, msg) => {
                 bar.style.width = `${Math.max(12, pct)}%`;
-                progTxt.textContent = `🖼️ "${docObj.name}" OCR रीडिंग (${pct}%)...`;
+                progTxt.textContent = `🖼️ "${docObj.name}" — ${msg || (pct + "%")}`;
               });
 
           allExtractedText += `\n=== ${docObj.name} ===\n` + text;
@@ -3712,40 +3806,54 @@
           }
 
           for (const m of matches) {
-            const c = m.center;
-            const existing = appState.records[c.code] || {};
-            const eff = getEffectiveRecord(c);
-            const merged = { ...eff, ...existing, ...m.fields };
-            const { rec: cleanMerged } = sanitizeSavedRecordForCenter(c, merged);
-
-            const prevViv = cleanPureHindiVivaran(existing.vivaran || "");
-            const newViv = cleanPureHindiVivaran(m.fields.vivaran || "");
-            if (prevViv && newViv && !prevViv.includes(newViv)) {
-              cleanMerged.vivaran = `${prevViv} | ${newViv}`;
-            } else {
-              cleanMerged.vivaran = newViv || prevViv || "";
+            // Strict 1-to-1: store once per center code (never merge 4-5 centers into one!)
+            if (!matchedByCode[m.center.code]) {
+              matchedByCode[m.center.code] = { fields: m.fields, docName: docObj.name };
             }
-            const r100 = parseFloat(cleanMerged.rakba100 ?? c.rakba100) || 0;
-            const r85 = parseFloat(cleanMerged.rakba85 ?? c.rakba85) || 0;
-            const cap = parseFloat(cleanMerged.availableCapacity ?? c.availableCapacity) || 0;
-            cleanMerged.rakba100 = r100;
-            cleanMerged.rakba85 = r85;
-            cleanMerged.availableCapacity = cap;
-            cleanMerged.extraNeed100 = Number((r100 - cap).toFixed(2));
-            cleanMerged.extraNeed85 = Number((r85 - cap).toFixed(2));
-            cleanMerged.autoFedFrom = `${docObj.name} (${new Date().toLocaleString("hi-IN")})`;
-
-            pendingVerifiedAutoFeedRows.push({ center: c, fields: m.fields, merged: cleanMerged });
           }
         }
 
-        // Step 1 Deliverable: Build Clean Excel Workbook from extracted rows
+        // Build ordered list across ALL scoped centers (e.g., all 32 centers of Pathariya in exact order 1..32!)
+        pendingVerifiedAutoFeedRows = candidateCenters.map(c => {
+          const hit = matchedByCode[c.code] || null;
+          const existing = appState.records[c.code] || {};
+          const eff = getEffectiveRecord(c);
+          const merged = hit ? { ...eff, ...existing, ...hit.fields } : { ...eff, ...existing };
+          const { rec: cleanMerged } = sanitizeSavedRecordForCenter(c, merged);
+
+          // Set clean pure-Hindi विवरण strictly from this center's own row (never mixing other centers!)
+          const rowViv = hit ? cleanPureHindiVivaran(hit.fields.vivaran || "") : "";
+          const prevViv = cleanPureHindiVivaran(existing.vivaran || "");
+          cleanMerged.vivaran = rowViv || prevViv || "";
+
+          const r100 = parseFloat(cleanMerged.rakba100 ?? c.rakba100) || 0;
+          const r85 = parseFloat(cleanMerged.rakba85 ?? c.rakba85) || 0;
+          const cap = parseFloat(cleanMerged.availableCapacity ?? c.availableCapacity) || 0;
+          cleanMerged.rakba100 = r100;
+          cleanMerged.rakba85 = r85;
+          cleanMerged.availableCapacity = cap;
+          cleanMerged.extraNeed100 = Number((r100 - cap).toFixed(2));
+          cleanMerged.extraNeed85 = Number((r85 - cap).toFixed(2));
+          if (hit) {
+            cleanMerged.autoFedFrom = `${hit.docName} (${new Date().toLocaleString("hi-IN")})`;
+          }
+          return {
+            center: c,
+            wasMatched: !!hit,
+            fields: hit ? hit.fields : {},
+            merged: cleanMerged
+          };
+        });
+
+        const matchedCount = Object.keys(matchedByCode).length;
         const baseLabel = (items[0]?.docObj?.name || "उपार्जन_रिपोर्ट").replace(/\.[^.]+$/, "");
         lastConvertedExcelFilename = `${baseLabel}_कन्वर्टेड.xlsx`.replace(/[\\/:*?"<>|]+/g, "").trim();
+
         if (pendingVerifiedAutoFeedRows.length > 0) {
           lastConvertedExcelWb = buildConvertedExcelWorkbook(pendingVerifiedAutoFeedRows, baseLabel);
-          // Step 2: Automatically save verified clean records into respective centers
-          await applyVerifiedAutoFeedRows();
+          if (matchedCount > 0) {
+            await applyVerifiedAutoFeedRows();
+          }
         } else {
           lastConvertedExcelWb = null;
         }
@@ -3772,8 +3880,8 @@
           applyBtn?.classList.remove("hidden");
           const pdfNote = lastConvertedPdfBlob
             ? `✅ Step 1: अपलोड की गई इमेज को PDF (<b>${lastConvertedPdfFilename}</b>) में कन्वर्ट कर लिया गया है!<br/>`
-            : `✅ Step 1: PDF दस्तावेज़ सफलतापूर्वक पढ़ा गया!<br/>`;
-          banner.innerHTML = `${pdfNote}✅ Step 2: ${pendingVerifiedAutoFeedRows.length} उपार्जन केंद्रों के <b>विवरण</b> कॉलम में शुद्ध हिंदी जानकारी उसी रूप में ऐड कर दी गई है:`;
+            : `✅ Step 1: PDF दस्तावेज़ के सभी पेज पढ़े गए!<br/>`;
+          banner.innerHTML = `${pdfNote}✅ Step 2: कुल <b>${pendingVerifiedAutoFeedRows.length}</b> उपार्जन केंद्रों की सूची में से <b>${matchedCount}</b> केंद्रों का डेटा अलग-अलग (1-से-1) फीड किया गया है (बिना किसी केंद्र का डेटा आपस में मिलाए):`;
 
           let tableHtml = `
             <div class="overflow-x-auto border border-slate-300 rounded-xl">
@@ -3791,7 +3899,7 @@
                     <th class="p-2 border-r border-emerald-800 text-right">अतिरिक्त जगह (100%)</th>
                     <th class="p-2 border-r border-emerald-800 text-right">अतिरिक्त जगह (85%)</th>
                     <th class="p-2 border-r border-emerald-800 text-center">स्थल उपलब्धता</th>
-                    <th class="p-2 min-w-[200px]">विवरण (हिंदी में जैसा लिखा है)</th>
+                    <th class="p-2 min-w-[260px]">विवरण (शुद्ध हिंदी में)</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200 bg-white">
@@ -3799,10 +3907,14 @@
 
           pendingVerifiedAutoFeedRows.forEach((item, idx) => {
             const m = item.merged;
+            const rowBg = item.wasMatched ? "bg-emerald-50/35 hover:bg-emerald-50/70" : "bg-amber-50/30 hover:bg-amber-50/60";
             tableHtml += `
-              <tr class="hover:bg-emerald-50/40">
+              <tr class="${rowBg}">
                 <td class="p-1.5 border font-bold text-center">${idx + 1}</td>
-                <td class="p-1.5 border font-extrabold text-slate-900 whitespace-nowrap">${item.center.kendra}</td>
+                <td class="p-1.5 border font-extrabold text-slate-900 whitespace-nowrap">
+                  <div>${item.center.kendra}</div>
+                  <div class="text-[9.5px] font-semibold text-slate-500">समिति: ${item.center.samitiName} ${item.wasMatched ? '<span class="text-emerald-700 font-extrabold">• ✅ रीड</span>' : '<span class="text-amber-700">• शेष</span>'}</div>
+                </td>
                 <td class="p-1 border text-right"><input type="number" value="${m.farmers || 0}" onchange="onAfTableCellEdit(${idx}, 'farmers', this.value)" class="w-16 px-1.5 py-1 border rounded text-right font-mono font-bold" /></td>
                 <td class="p-1 border text-right"><input type="number" step="0.001" value="${m.rakba || 0}" onchange="onAfTableCellEdit(${idx}, 'rakba', this.value)" class="w-20 px-1.5 py-1 border rounded text-right font-mono" /></td>
                 <td class="p-1 border text-right"><input type="number" step="0.01" value="${m.rakba100 || 0}" onchange="onAfTableCellEdit(${idx}, 'rakba100', this.value)" class="w-24 px-1.5 py-1 border rounded text-right font-mono font-bold" /></td>
@@ -3851,7 +3963,7 @@
       }
     }
 
-    function closeAutoFeedModal() {
+        function closeAutoFeedModal() {
       document.getElementById("autoFeedModal")?.classList.add("hidden");
     }
 
