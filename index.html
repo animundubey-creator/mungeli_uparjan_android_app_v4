@@ -95,7 +95,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v38)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v39)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -117,7 +117,7 @@
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
         <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v38)</p>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v39)</p>
       </div>
 
       <!-- 4 Role Tabs -->
@@ -2102,7 +2102,7 @@
         newSiteOtherCost: parseFloat(document.getElementById("f_newsite_other_cost").value) || 0,
         newSiteTotalCost: (parseFloat(document.getElementById("f_newsite_leveling").value) || 0) + (parseFloat(document.getElementById("f_newsite_fencing").value) || 0) + (parseFloat(document.getElementById("f_newsite_other_cost").value) || 0),
         newSiteOtherDesc: document.getElementById("f_newsite_other_desc").value.trim(),
-        vivaran: document.getElementById("f_vivaran").value.trim(),
+        vivaran: document.getElementById("f_vivaran").value.trim().replace(/\s*\/\s*/g, " / ").replace(/(?:\s*\/\s*)+$/, "").trim(),
         siteSelection: document.getElementById("f_site_selection").value,
         remark: document.getElementById("f_remark").value.trim(),
         tripalPrev: prevT,
@@ -2924,19 +2924,37 @@
       "क्षमता 40,000"
     ];
 
+    function formatVivaranWithOblique(existingText, addedPhrase) {
+      const cleanAdded = String(addedPhrase || "").trim().replace(/^[\/\s]+|[\/\s]+$/g, "");
+      if (!cleanAdded) return String(existingText || "").trim();
+
+      const parts = String(existingText || "")
+        .split(/\s*\/\s*/)
+        .map(p => p.trim())
+        .filter(Boolean);
+
+      const addedCore = cleanAdded.replace(/।$/, "").trim();
+      const alreadyExists = parts.some(p => p.replace(/।$/, "").trim() === addedCore);
+      if (!alreadyExists) {
+        parts.push(cleanAdded);
+      }
+      // Every entry ends with oblique (/) so every added item is separated by " / " and ends with " / "
+      return parts.join(" / ") + " / ";
+    }
+
     function appendVivaranChipToField(fieldId, phrase, clearAll = false) {
       const el = document.getElementById(fieldId);
       if (!el) return;
+      // Blur first so Android Gboard/Samsung Hindi IME commits/cancels any pending composition buffer (prevents "सससस्थान")
+      try { el.blur(); } catch (e) {}
       if (clearAll || phrase === "") {
-        el.value = phrase;
+        el.value = "";
       } else {
-        const cur = (el.value || "").trim();
-        if (!cur) el.value = phrase;
-        else if (!cur.includes(phrase.replace(/।$/, ""))) {
-          el.value = `${cur} / ${phrase}`;
-        }
+        el.value = formatVivaranWithOblique(el.value, phrase);
       }
-      el.focus();
+      // Keep cursor cleanly at the end without triggering IME duplication
+      const len = el.value.length;
+      try { el.setSelectionRange(len, len); } catch (e) {}
     }
 
     // ==================== KRUTI DEV 010 / DEVLYS 010 -> UNICODE DEVANAGARI CONVERTER ====================
@@ -3658,13 +3676,9 @@
       const inp = document.getElementById(`af_viv_${idx}`);
       if (!inp) return;
       if (replaceAll || phrase === "") {
-        inp.value = phrase;
+        inp.value = "";
       } else {
-        const cur = inp.value.trim();
-        if (!cur) inp.value = phrase;
-        else if (!cur.includes(phrase.replace(/।$/, ""))) {
-          inp.value = `${cur} / ${phrase}`;
-        }
+        inp.value = formatVivaranWithOblique(inp.value, phrase);
       }
       onAfTableCellEdit(idx, "vivaran", inp.value);
     }
@@ -4193,7 +4207,10 @@
       document.getElementById("seModalSub").textContent = `समिति: ${c.samitiName} | अनुभाग: ${c.anubhag} | तहसील: ${c.tehsil} | शाखा: ${c.shakha}`;
 
       const vivEl = document.getElementById("se_vivaran");
-      if (vivEl) vivEl.value = r.vivaran || "";
+      if (vivEl) {
+        const existingClean = (r.vivaran || "").trim().replace(/(?:\s*\/\s*)+$/, "").trim();
+        vivEl.value = existingClean ? `${existingClean} / ` : "";
+      }
 
       document.getElementById("siteEntryModal").classList.remove("hidden");
       setTimeout(() => document.getElementById("se_vivaran")?.focus(), 80);
@@ -4214,7 +4231,7 @@
       const existing = appState.records[code] || {};
       const updated = {
         ...existing,
-        vivaran: (document.getElementById("se_vivaran")?.value || "").trim(),
+        vivaran: (document.getElementById("se_vivaran")?.value || "").trim().replace(/\s*\/\s*/g, " / ").replace(/(?:\s*\/\s*)+$/, "").trim(),
         siteEntryUpdatedBy: `${roleLabel} • ${new Date().toLocaleString("hi-IN")}`,
         updatedAt: new Date().toLocaleString("hi-IN")
       };
