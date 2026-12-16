@@ -95,7 +95,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v37)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v38)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -117,7 +117,7 @@
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
         <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v37)</p>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v38)</p>
       </div>
 
       <!-- 4 Role Tabs -->
@@ -456,10 +456,10 @@
         <!-- Point 9: Site Selection, Vivaran (Details) & Remark -->
         <div class="sm:col-span-2 bg-teal-50/70 border border-teal-200 rounded-xl p-3 space-y-1.5">
           <div class="flex items-center justify-between">
-            <label class="block text-xs font-extrabold text-teal-950">9(a). विवरण (PDF / इमेज से स्वतः भरा हिंदी विवरण)</label>
+            <label class="block text-xs font-extrabold text-teal-950">9(a). विवरण (शुद्ध देवनागरी हिंदी विवरण)</label>
             <span class="text-[10px] font-bold text-teal-800 bg-teal-100 px-2 py-0.5 rounded-full">हिंदी विवरण कॉलम</span>
           </div>
-          <textarea id="f_vivaran" rows="2" placeholder="अपलोड किए गए PDF या इमेज का विवरण यहाँ साफ-सुथरा हिंदी में स्वतः भरेगा (आप संपादन भी कर सकते हैं)..."
+          <textarea id="f_vivaran" rows="2" placeholder="केंद्र का विवरण शुद्ध हिंदी में दर्ज करें या नीचे बटन चुनें..."
             class="editable-field w-full px-3 py-2 rounded-xl border border-teal-300 bg-white text-sm font-bold text-teal-950"></textarea>
           <div class="flex flex-wrap gap-1 pt-1">
             <button type="button" onclick="appendVivaranChipToField('f_vivaran', 'पर्याप्त।')" class="editable-field bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10.5px] font-bold px-2 py-0.5 rounded">पर्याप्त।</button>
@@ -469,7 +469,11 @@
             <button type="button" onclick="appendVivaranChipToField('f_vivaran', 'मिट्टी पटवाना पड़ेगा।')" class="editable-field bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10.5px] font-bold px-2 py-0.5 rounded">मिट्टी पटवाना पड़ेगा।</button>
             <button type="button" onclick="appendVivaranChipToField('f_vivaran', 'बेजा कब्जा हटवाना पड़ेगा।')" class="editable-field bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10.5px] font-bold px-2 py-0.5 rounded">बेजा कब्जा हटवाना पड़ेगा।</button>
             <button type="button" onclick="appendVivaranChipToField('f_vivaran', 'अन्य स्थान उपलब्ध है।')" class="editable-field bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10.5px] font-bold px-2 py-0.5 rounded">अन्य स्थान उपलब्ध है।</button>
-            <button type="button" onclick="appendVivaranChipToField('f_vivaran', '', true)" class="editable-field bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-[10.5px] font-bold px-2 py-0.5 rounded">✕ साफ़ करें</button>
+            <button type="button" onclick="appendVivaranChipToField('f_vivaran', 'स्थान उपलब्ध का चयन हो गया है।')" class="editable-field bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10.5px] font-bold px-2 py-0.5 rounded">स्थान उपलब्ध का चयन हो गया है।</button>
+            <button type="button" onclick="appendVivaranChipToField('f_vivaran', 'इस सप्ताह तक भर जायेगा।')" class="editable-field bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10.5px] font-bold px-2 py-0.5 rounded">इस सप्ताह तक भर जायेगा।</button>
+            <button type="button" onclick="appendVivaranChipToField('f_vivaran', 'क्षमता 30,000')" class="editable-field bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10.5px] font-bold px-2 py-0.5 rounded">क्षमता 30,000</button>
+            <button type="button" onclick="appendVivaranChipToField('f_vivaran', 'क्षमता 40,000')" class="editable-field bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10.5px] font-bold px-2 py-0.5 rounded">क्षमता 40,000</button>
+            <button type="button" onclick="appendVivaranChipToField('f_vivaran', '', true)" class="editable-field bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-[10.5px] font-bold px-2 py-0.5 rounded">✕</button>
           </div>
         </div>
 
@@ -536,49 +540,6 @@
         <div id="photoGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
         <!-- Hidden Android WebView fallback camera-only input -->
         <input type="file" id="fallbackCameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleFallbackCameraFile(event)" />
-      </div>
-
-      <!-- FULL PDF OR FULL IMAGE DOCUMENT UPLOAD & RESET (MOBILE & DESKTOP) -->
-      <div class="pt-3 border-t border-slate-200 space-y-3">
-        <!-- Shared All-Centers Master Docs (if uploaded by Admin / CEO / Shakha) -->
-        <div id="centerSharedDocsCard" class="hidden bg-amber-50/80 border border-amber-300 rounded-xl p-3 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <h4 class="font-extrabold text-xs text-amber-950">🌐 सभी केंद्रों हेतु अपलोड की गई मुख्य PDF / इमेज फ़ाइलें</h4>
-            <span id="centerSharedDocCountBadge" class="bg-amber-200 text-amber-950 text-[10.5px] font-extrabold px-2 py-0.5 rounded-full">0 फ़ाइल</span>
-          </div>
-          <div id="centerSharedDocsList" class="space-y-1.5"></div>
-        </div>
-
-        <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3.5 space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h4 class="font-extrabold text-xs sm:text-sm text-indigo-950">📎 पूरा PDF एवं पूरा इमेज अपलोड (मोबाइल / कंप्यूटर)</h4>
-              <p class="text-[11px] text-slate-600">बिना क्वालिटी कम किए पूरा PDF (25 MB तक) या पूरा मूल इमेज अपलोड करें (अधिकतम 25 फ़ाइलें)</p>
-            </div>
-            <span id="centerDocCountBadge" class="bg-indigo-200 text-indigo-950 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">0 / 25 फ़ाइल</span>
-          </div>
-
-          <div class="flex flex-wrap gap-2">
-            <button type="button" id="centerFullPdfBtn" onclick="triggerDocUpload('center', 'pdf')"
-              class="bg-rose-700 hover:bg-rose-800 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow">
-              📄 पूरा PDF अपलोड
-            </button>
-            <button type="button" id="centerFullImgBtn" onclick="triggerDocUpload('center', 'image')"
-              class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow">
-              🖼️ पूरा इमेज अपलोड
-            </button>
-            <button type="button" id="centerDocUploadBtn" onclick="triggerDocUpload('center', 'both')"
-              class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow">
-              📄 इमेज→PDF कन्वर्ट व हिंदी विवरण फीड
-            </button>
-            <button type="button" id="centerDocResetBtn" onclick="resetCenterDocs(currentSession.id, 'center')"
-              class="bg-red-100 hover:bg-red-200 text-red-800 text-xs font-extrabold px-3 py-2 rounded-xl border border-red-200">
-              🔄 दस्तावेज़ Reset
-            </button>
-          </div>
-
-          <div id="centerDocsList" class="space-y-2"></div>
-        </div>
       </div>
 
       <button type="submit" id="saveCenterBtn" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold py-3.5 rounded-xl shadow-lg text-sm">
@@ -664,49 +625,6 @@
       </div>
     </div>
 
-    <!-- ALL CENTERS FULL PDF & FULL IMAGE UPLOAD + CONSOLIDATED VIEW (CEO, SHAKHA & ADMIN) -->
-    <div class="glass-card rounded-2xl p-3.5 shadow border-l-4 border-indigo-600 space-y-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 class="text-xs sm:text-sm font-extrabold text-indigo-950" id="monQuickDocTitle">📎 इमेज → PDF कन्वर्टर एवं शुद्ध हिंदी विवरण ऑटो-डेटा फीड</h3>
-          <p class="text-[11px] text-slate-600" id="monQuickDocSub">इमेज अपलोड करते ही वह पहले PDF में कन्वर्ट होगी, फिर PDF से शुद्ध हिंदी विवरण पढ़कर संबंधित उपार्जन केंद्र के विवरण में उसी रूप में ऐड हो जाएगा</p>
-        </div>
-        <span id="monQuickDocBadge" class="bg-indigo-100 text-indigo-900 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">मेरे केंद्र</span>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <input type="text" id="monQuickDocSearch" oninput="renderMonitorQuickDocs()" placeholder="केंद्र नाम या ID खोजें..."
-          class="w-40 sm:w-48 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold" />
-        <select id="monQuickDocCenterSelect" onchange="renderMonitorQuickDocs()"
-          class="flex-1 min-w-[210px] px-3 py-2 rounded-xl border border-indigo-300 bg-white text-xs font-bold focus:ring-2 focus:ring-indigo-600">
-          <option value="ALL">📋 सभी केंद्रों के अपलोड दस्तावेज़ देखें (एकजाई)</option>
-        </select>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button type="button" onclick="triggerQuickMonitorDocUpload('pdf')"
-          class="bg-rose-700 hover:bg-rose-800 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow">
-          📄 पूरा PDF अपलोड
-        </button>
-        <button type="button" onclick="triggerQuickMonitorDocUpload('image')"
-          class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow">
-          🖼️ पूरा इमेज अपलोड
-        </button>
-        <button type="button" onclick="triggerQuickMonitorDocUpload('both')"
-          class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow">
-          📄 इमेज→PDF कन्वर्ट व हिंदी विवरण ऐड करें
-        </button>
-        <button type="button" onclick="repairAllCorruptedCenterRecords(true)"
-          class="bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold px-3 py-2 rounded-xl border border-amber-300"
-          title="उपलब्ध भंडारण क्षमता व अतिरिक्त जगह 100%/85% की गलत एंट्री सुधारें">
-          🛠️ गलत डेटा सुधारें
-        </button>
-        <button type="button" onclick="resetQuickMonitorDocs()"
-          class="bg-red-100 hover:bg-red-200 text-red-800 text-xs font-extrabold px-3 py-2 rounded-xl border border-red-200">
-          🔄 दस्तावेज़ Reset
-        </button>
-      </div>
-      <div id="monQuickDocsList" class="max-h-72 overflow-y-auto space-y-1.5 pr-0.5"></div>
-    </div>
-
     <!-- TAB A: MASTER / FILTERED TABLE -->
     <div id="monSectionList" class="glass-card rounded-2xl p-4 shadow space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
@@ -760,7 +678,7 @@
               <th class="p-2 border-r border-emerald-800 min-w-[160px]">विवरण (हिंदी)</th>
               <th class="p-2 border-r border-emerald-800 text-right">नई जगह व्यवस्था / लागत (₹)</th>
               <th class="p-2 border-r border-emerald-800 text-center">त्रिपाल (पूर्व+खरीदी+आव.=योग)</th>
-              <th class="p-2 border-r border-emerald-800 text-center">फ़ोटो / दस्तावेज़</th>
+              <th class="p-2 border-r border-emerald-800 text-center">लाइव फ़ोटो</th>
               <th class="p-2 text-center">प्रविष्टि / विवरण</th>
               <th id="thAdminPdf" class="hidden p-2 border-l border-emerald-800 text-center">पीडीएफ रिपोर्ट</th>
             </tr>
@@ -990,145 +908,43 @@
     </div>
   </div>
 
-  <!-- CEO / SHAKHA / ADMIN SITE AVAILABILITY & NEW SITE ARRANGEMENT ENTRY MODAL -->
+  <!-- CLEAN PURE-HINDI VIVARAN EDITOR MODAL (ALL SAMITI & UPARJAN KENDRA) -->
   <div id="siteEntryModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-3">
     <form onsubmit="saveSiteEntryModal(event)" class="bg-white rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-4 sm:p-5 shadow-2xl space-y-3.5">
       <div class="flex items-start justify-between border-b pb-2.5">
         <div>
-          <h3 class="font-extrabold text-base text-emerald-950" id="seModalTitle">✏️ स्थल उपलब्धता एवं नई जगह व्यवस्था प्रविष्टि</h3>
+          <h3 class="font-extrabold text-base text-emerald-950" id="seModalTitle">✏️ विवरण जोड़ें</h3>
           <p class="text-[11px] text-slate-600 font-semibold mt-0.5" id="seModalSub"></p>
         </div>
-        <button type="button" onclick="closeSiteEntryModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold text-xs">✕</button>
+        <button type="button" onclick="closeSiteEntryModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-xs">✕</button>
       </div>
 
       <input type="hidden" id="se_code" />
 
-      <!-- Site Availability Yes/No -->
-      <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2.5">
-        <label class="block text-xs font-extrabold text-emerald-950">1. उपार्जन केंद्र में जगह की उपलब्धता (हाँ / नहीं) *</label>
-        <div class="grid grid-cols-2 gap-2.5">
-          <label class="flex items-center gap-2 bg-white border border-slate-300 rounded-xl px-3 py-2 cursor-pointer font-bold text-xs">
-            <input type="radio" name="seSiteAvail" value="हाँ" onchange="toggleSeAltFields()" class="w-4 h-4 accent-emerald-700" required />
-            ✅ हाँ (उपलब्ध है)
-          </label>
-          <label class="flex items-center gap-2 bg-white border border-slate-300 rounded-xl px-3 py-2 cursor-pointer font-bold text-xs">
-            <input type="radio" name="seSiteAvail" value="नहीं" onchange="toggleSeAltFields()" class="w-4 h-4 accent-red-600" required />
-            ❌ नहीं (नई जगह चाहिए)
-          </label>
+      <!-- Pure Devanagari Hindi Vivaran Editor (Exact requested layout) -->
+      <div class="bg-teal-50/70 border border-teal-200 rounded-xl p-3 space-y-2">
+        <label class="block text-xs font-extrabold text-teal-950">विवरण (शुद्ध देवनागरी हिंदी विवरण)</label>
+        <textarea id="se_vivaran" rows="3" placeholder="केंद्र का विवरण शुद्ध हिंदी में दर्ज करें या नीचे बटन चुनें..."
+          class="w-full px-3 py-2 rounded-xl border border-teal-300 bg-white text-sm font-bold text-teal-950 focus:ring-2 focus:ring-teal-600"></textarea>
+        <div class="flex flex-wrap gap-1.5 pt-0.5">
+          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'पर्याप्त।')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[11px] font-bold px-2 py-1 rounded-lg">पर्याप्त।</button>
+          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'स्थान उपलब्ध है।')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[11px] font-bold px-2 py-1 rounded-lg">स्थान उपलब्ध है।</button>
+          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'स्थान कम है।')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[11px] font-bold px-2 py-1 rounded-lg">स्थान कम है।</button>
+          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'समतलीकरण कराना पड़ेगा।')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[11px] font-bold px-2 py-1 rounded-lg">समतलीकरण कराना पड़ेगा।</button>
+          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'मिट्टी पटवाना पड़ेगा।')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[11px] font-bold px-2 py-1 rounded-lg">मिट्टी पटवाना पड़ेगा।</button>
+          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'बेजा कब्जा हटवाना पड़ेगा।')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[11px] font-bold px-2 py-1 rounded-lg">बेजा कब्जा हटवाना पड़ेगा।</button>
+          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'अन्य स्थान उपलब्ध है।')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[11px] font-bold px-2 py-1 rounded-lg">अन्य स्थान उपलब्ध है।</button>
+          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'स्थान उपलब्ध का चयन हो गया है।')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[11px] font-bold px-2 py-1 rounded-lg">स्थान उपलब्ध का चयन हो गया है।</button>
+          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'इस सप्ताह तक भर जायेगा।')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[11px] font-bold px-2 py-1 rounded-lg">इस सप्ताह तक भर जायेगा।</button>
+          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'क्षमता 30,000')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[11px] font-bold px-2 py-1 rounded-lg">क्षमता 30,000</button>
+          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'क्षमता 40,000')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[11px] font-bold px-2 py-1 rounded-lg">क्षमता 40,000</button>
+          <button type="button" onclick="appendVivaranChipToField('se_vivaran', '', true)" class="bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-[11px] font-bold px-2 py-1 rounded-lg" title="साफ़ करें">✕</button>
         </div>
-
-        <div id="seAltStatusWrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-emerald-200">
-          <div>
-            <label class="block text-[11px] font-bold text-red-800 mb-1">अन्य स्थल चयन की स्थिति</label>
-            <select id="se_alt_status" class="w-full px-2.5 py-2 rounded-xl border border-red-300 bg-white text-xs font-bold">
-              <option value="">-- चुनें --</option>
-              <option value="पूर्ण">पूर्ण</option>
-              <option value="अपूर्ण">अपूर्ण</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-red-800 mb-1">वैकल्पिक / नई जगह का विवरण</label>
-            <input type="text" id="se_alt_arrangement" placeholder="नई जगह का स्थान / विवरण"
-              class="w-full px-2.5 py-2 rounded-xl border border-red-300 bg-white text-xs" />
-          </div>
-        </div>
-      </div>
-
-      <!-- New Site Arrangement: Leveling, Fencing, Other & Cost (₹) -->
-      <div class="bg-purple-50/70 border border-purple-200 rounded-xl p-3 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h4 class="text-xs font-extrabold text-purple-950">2. नई जगह के लिए व्यवस्था एवं अनुमानित लागत राशि (₹)</h4>
-          <span class="bg-purple-200 text-purple-950 text-[11px] font-extrabold px-2 py-0.5 rounded-full">
-            कुल: ₹<span id="seTotalCostBadge">0</span>
-          </span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">समतलीकरण लागत (₹)</label>
-            <input type="number" min="0" step="1" id="se_leveling_cost" oninput="calcSeTotalCost()" placeholder="0"
-              class="w-full px-2.5 py-2 rounded-xl border border-purple-300 bg-white text-xs font-bold" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">फेंसिंग (Fencing) लागत (₹)</label>
-            <input type="number" min="0" step="1" id="se_fencing_cost" oninput="calcSeTotalCost()" placeholder="0"
-              class="w-full px-2.5 py-2 rounded-xl border border-purple-300 bg-white text-xs font-bold" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">अन्य व्यवस्था लागत (₹)</label>
-            <input type="number" min="0" step="1" id="se_other_cost" oninput="calcSeTotalCost()" placeholder="0"
-              class="w-full px-2.5 py-2 rounded-xl border border-purple-300 bg-white text-xs font-bold" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-bold text-slate-700 mb-1">अन्य व्यवस्था का विवरण (समतलीकरण / फेंसिंग / बिजली / पानी आदि)</label>
-          <input type="text" id="se_other_desc" placeholder="उदा. मुरुम समतलीकरण, तार फेंसिंग, शेड, पेयजल आदि"
-            class="w-full px-3 py-2 rounded-xl border border-purple-300 bg-white text-xs" />
-        </div>
-      </div>
-
-      <!-- Vivaran (Details in Hindi) -->
-      <div class="bg-teal-50/70 border border-teal-200 rounded-xl p-3 space-y-1.5">
-        <label class="block text-xs font-extrabold text-teal-950">3. विवरण (शुद्ध देवनागरी हिंदी विवरण)</label>
-        <textarea id="se_vivaran" rows="2" placeholder="केंद्र का विवरण शुद्ध हिंदी में दर्ज करें या नीचे बटन चुनें..."
-          class="w-full px-3 py-2 rounded-xl border border-teal-300 bg-white text-xs font-bold text-teal-950"></textarea>
-        <div class="flex flex-wrap gap-1 pt-0.5">
-          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'पर्याप्त।')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10px] font-bold px-1.5 py-0.5 rounded">पर्याप्त।</button>
-          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'स्थान उपलब्ध है।')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10px] font-bold px-1.5 py-0.5 rounded">स्थान उपलब्ध है।</button>
-          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'स्थान कम है।')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10px] font-bold px-1.5 py-0.5 rounded">स्थान कम है।</button>
-          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'समतलीकरण कराना पड़ेगा।')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10px] font-bold px-1.5 py-0.5 rounded">समतलीकरण कराना पड़ेगा।</button>
-          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'मिट्टी पटवाना पड़ेगा।')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10px] font-bold px-1.5 py-0.5 rounded">मिट्टी पटवाना पड़ेगा।</button>
-          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'बेजा कब्जा हटवाना पड़ेगा।')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10px] font-bold px-1.5 py-0.5 rounded">बेजा कब्जा हटवाना पड़ेगा।</button>
-          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'अन्य स्थान उपलब्ध है।')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10px] font-bold px-1.5 py-0.5 rounded">अन्य स्थान उपलब्ध है।</button>
-          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'स्थान उपलब्ध का चयन हो गया है।')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10px] font-bold px-1.5 py-0.5 rounded">स्थान उपलब्ध का चयन हो गया है।</button>
-          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'इस सप्ताह तक भर जायेगा।')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10px] font-bold px-1.5 py-0.5 rounded">इस सप्ताह तक भर जायेगा।</button>
-          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'क्षमता 30,000')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10px] font-bold px-1.5 py-0.5 rounded">क्षमता 30,000</button>
-          <button type="button" onclick="appendVivaranChipToField('se_vivaran', 'क्षमता 40,000')" class="bg-white hover:bg-teal-100 border border-teal-300 text-teal-950 text-[10px] font-bold px-1.5 py-0.5 rounded">क्षमता 40,000</button>
-          <button type="button" onclick="appendVivaranChipToField('se_vivaran', '', true)" class="bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-[10px] font-bold px-1.5 py-0.5 rounded">✕</button>
-        </div>
-      </div>
-
-      <!-- Remark -->
-      <div>
-        <label class="block text-xs font-extrabold text-slate-800 mb-1">4. रिमार्क (Remark)</label>
-        <textarea id="se_remark" rows="2" placeholder="विशेष टिप्पणी / निर्देश दर्ज करें..."
-          class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
-      </div>
-
-      <!-- Full PDF / Full Image Upload & Reset inside CEO / Shakha / Admin Modal -->
-      <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 space-y-2">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h4 class="text-xs font-extrabold text-indigo-950">4. संबंधित केंद्र का पूरा PDF व पूरा इमेज अपलोड</h4>
-          <span id="seDocCountBadge" class="bg-indigo-200 text-indigo-950 text-[10.5px] font-extrabold px-2 py-0.5 rounded-full">0 / 25 फ़ाइल</span>
-        </div>
-        <div class="flex flex-wrap gap-1.5">
-          <button type="button" onclick="triggerDocUpload('modal', 'pdf')"
-            class="bg-rose-700 hover:bg-rose-800 text-white text-xs font-extrabold px-2.5 py-1.5 rounded-xl shadow">
-            📄 पूरा PDF
-          </button>
-          <button type="button" onclick="triggerDocUpload('modal', 'image')"
-            class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold px-2.5 py-1.5 rounded-xl shadow">
-            🖼️ पूरा इमेज
-          </button>
-          <button type="button" onclick="triggerDocUpload('modal', 'both')"
-            class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold px-2.5 py-1.5 rounded-xl shadow">
-            📁 दोनों
-          </button>
-          <button type="button" onclick="resetCenterDocs(document.getElementById('se_code').value, 'modal')"
-            class="bg-red-100 hover:bg-red-200 text-red-800 text-xs font-extrabold px-2.5 py-1.5 rounded-xl border border-red-200">
-            🔄 Reset
-          </button>
-        </div>
-        <div id="seDocsList" class="space-y-1.5"></div>
       </div>
 
       <div class="flex flex-wrap gap-2 pt-1">
-        <button type="submit" class="flex-1 min-w-[170px] bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold py-2.5 rounded-xl shadow">
-          💾 सुरक्षित एवं Admin ID में सिंक करें
-        </button>
-        <button type="button" onclick="resetCenterDataFromSiteModal()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold px-3.5 py-2.5 rounded-xl shadow">
-          🔄 डेटा रीसेट
+        <button type="submit" class="flex-1 min-w-[160px] bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold py-2.5 rounded-xl shadow">
+          💾 विवरण सुरक्षित करें
         </button>
         <button type="button" onclick="closeSiteEntryModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl">
           बंद करें
@@ -4368,7 +4184,7 @@
       return (parseFloat(r.newSiteLevelingCost) || 0) + (parseFloat(r.newSiteFencingCost) || 0) + (parseFloat(r.newSiteOtherCost) || 0);
     }
 
-    function openSiteEntryModal(code, displaySr, focusVivaran = false) {
+    function openSiteEntryModal(code, displaySr, focusVivaran = true) {
       const c = MASTER_CENTERS.find(x => x.code === code);
       if (!c) return;
       const r = getEffectiveRecord(c);
@@ -4376,51 +4192,21 @@
       document.getElementById("seModalTitle").textContent = `✏️ ${c.kendraName} (${c.code})`;
       document.getElementById("seModalSub").textContent = `समिति: ${c.samitiName} | अनुभाग: ${c.anubhag} | तहसील: ${c.tehsil} | शाखा: ${c.shakha}`;
 
-      document.querySelectorAll('input[name="seSiteAvail"]').forEach(rb => {
-        rb.checked = (rb.value === r.siteAvailable);
-      });
-      document.getElementById("se_alt_status").value = r.altStatus || "";
-      document.getElementById("se_alt_arrangement").value = r.altArrangement || "";
-      document.getElementById("se_leveling_cost").value = r.newSiteLevelingCost ?? "";
-      document.getElementById("se_fencing_cost").value = r.newSiteFencingCost ?? "";
-      document.getElementById("se_other_cost").value = r.newSiteOtherCost ?? "";
-      document.getElementById("se_other_desc").value = r.newSiteOtherDesc || "";
-      document.getElementById("se_vivaran").value = r.vivaran || "";
-      document.getElementById("se_remark").value = r.remark || "";
+      const vivEl = document.getElementById("se_vivaran");
+      if (vivEl) vivEl.value = r.vivaran || "";
 
-      toggleSeAltFields();
-      calcSeTotalCost();
-      renderUploadedDocsList(code, "seDocsList", "seDocCountBadge", false);
       document.getElementById("siteEntryModal").classList.remove("hidden");
-      if (focusVivaran) {
-        setTimeout(() => document.getElementById("se_vivaran")?.focus(), 80);
-      }
+      setTimeout(() => document.getElementById("se_vivaran")?.focus(), 80);
     }
 
     function closeSiteEntryModal() {
       document.getElementById("siteEntryModal")?.classList.add("hidden");
     }
 
-    function toggleSeAltFields() {
-      const chosen = document.querySelector('input[name="seSiteAvail"]:checked')?.value;
-      document.getElementById("seAltStatusWrap").classList.toggle("hidden", chosen !== "नहीं");
-    }
-
-    function calcSeTotalCost() {
-      const l = parseFloat(document.getElementById("se_leveling_cost").value) || 0;
-      const f = parseFloat(document.getElementById("se_fencing_cost").value) || 0;
-      const o = parseFloat(document.getElementById("se_other_cost").value) || 0;
-      document.getElementById("seTotalCostBadge").textContent = (l + f + o).toLocaleString("hi-IN");
-    }
-
     function saveSiteEntryModal(e) {
       e.preventDefault();
       const code = document.getElementById("se_code").value;
       if (!code) return;
-      const siteAvail = document.querySelector('input[name="seSiteAvail"]:checked')?.value || "";
-      const lCost = parseFloat(document.getElementById("se_leveling_cost").value) || 0;
-      const fCost = parseFloat(document.getElementById("se_fencing_cost").value) || 0;
-      const oCost = parseFloat(document.getElementById("se_other_cost").value) || 0;
       const roleLabel = currentSession
         ? (currentSession.role === "ceo" ? `CEO (${currentSession.id})` : currentSession.role === "shakha" ? `शाखा (${currentSession.id})` : "Admin")
         : "Portal";
@@ -4428,16 +4214,7 @@
       const existing = appState.records[code] || {};
       const updated = {
         ...existing,
-        siteAvailable: siteAvail,
-        altStatus: siteAvail === "नहीं" ? document.getElementById("se_alt_status").value : "",
-        altArrangement: siteAvail === "नहीं" ? document.getElementById("se_alt_arrangement").value.trim() : "",
-        newSiteLevelingCost: lCost,
-        newSiteFencingCost: fCost,
-        newSiteOtherCost: oCost,
-        newSiteTotalCost: lCost + fCost + oCost,
-        newSiteOtherDesc: document.getElementById("se_other_desc").value.trim(),
-        vivaran: document.getElementById("se_vivaran").value.trim(),
-        remark: document.getElementById("se_remark").value.trim(),
+        vivaran: (document.getElementById("se_vivaran")?.value || "").trim(),
         siteEntryUpdatedBy: `${roleLabel} • ${new Date().toLocaleString("hi-IN")}`,
         updatedAt: new Date().toLocaleString("hi-IN")
       };
@@ -4446,7 +4223,7 @@
       writeNode(`records/${code}`, updated);
       closeSiteEntryModal();
       renderMonitorAll();
-      showToast("✅ स्थल उपलब्धता, नई जगह व्यवस्था व लागत सुरक्षित एवं Admin ID में सिंक हो गई!");
+      showToast("✅ शुद्ध हिंदी विवरण सुरक्षित एवं सभी डैशबोर्ड में सिंक हो गया!");
     }
 
     function getTripalTotal(r) {
@@ -4591,12 +4368,11 @@
             <span class="font-extrabold text-amber-800">${tTot}</span>
             <div class="text-[9px] text-slate-500">${tPrev}+${tBgt}+${tNeed}</div>
           </td>
-          <td class="p-2 text-center whitespace-nowrap space-y-1">
-            <div><span class="px-2 py-0.5 rounded-full font-bold ${pCnt >= 5 ? 'bg-green-100 text-green-800' : pCnt > 0 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-400'}">📸 ${pCnt}/6</span></div>
-            <div><button type="button" onclick="openDetailModal('${c.code}', ${srNo})" class="px-2 py-0.5 rounded-full font-bold ${dCnt > 0 ? 'bg-indigo-100 text-indigo-900 hover:bg-indigo-200' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}">📎 ${dCnt} PDF/Img</button></div>
+          <td class="p-2 text-center whitespace-nowrap">
+            <span class="px-2 py-0.5 rounded-full font-bold ${pCnt >= 5 ? 'bg-green-100 text-green-800' : pCnt > 0 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-400'}">📸 ${pCnt}/6</span>
           </td>
           <td class="p-2 text-center whitespace-nowrap space-x-1">
-            <button onclick="openSiteEntryModal('${c.code}', ${srNo})" class="bg-emerald-700 hover:bg-emerald-800 text-white px-2 py-1 rounded font-bold shadow-sm">✏️ प्रविष्टि</button>
+            <button onclick="openSiteEntryModal('${c.code}', ${srNo}, true)" class="bg-emerald-700 hover:bg-emerald-800 text-white px-2.5 py-1 rounded font-bold shadow-sm">✏️ विवरण जोड़ें</button>
             <button onclick="openDetailModal('${c.code}', ${srNo})" class="bg-blue-600 text-white px-2 py-1 rounded font-bold">देखें</button>
             <button onclick="resetSingleCenterFromMonitor('${c.code}')" class="bg-red-100 hover:bg-red-200 text-red-800 px-1.5 py-1 rounded font-bold" title="इस केंद्र का डेटा रीसेट करें">🔄</button>
             ${isAdmin ? `<button onclick="toggleSingleLock('${c.code}')" class="px-1.5 py-1 rounded font-bold ${locked ? 'bg-red-600 text-white' : 'bg-slate-200'}">${locked ? '🔒' : '🔓'}</button>` : ''}
@@ -4710,10 +4486,10 @@
             <div>${r.siteAvailable === "हाँ" ? "✅ हाँ" : r.siteAvailable === "नहीं" ? `❌ नहीं (${r.altStatus || "-"})` : '<span class="text-slate-400">शेष</span>'}</div>
             <div class="text-[9px] text-slate-500 max-w-[140px] truncate">${r.altArrangement || ""}</div>
           </td>
-          <td class="p-2 border-r border-slate-200 align-top max-w-[220px]">
+          <td class="p-2 border-r border-slate-200 align-top max-w-[220px] cursor-pointer" onclick="openSiteEntryModal('${c.code}', ${srNo}, true)" title="विवरण जोड़ने के लिए क्लिक करें">
             ${r.vivaran
-              ? `<div class="text-[10.5px] font-semibold text-teal-950 whitespace-pre-wrap break-words">${r.vivaran}</div>`
-              : '<span class="text-slate-400">-</span>'
+              ? `<div class="text-[10.5px] font-bold text-teal-950 bg-teal-50/70 hover:bg-teal-100 border border-teal-200 rounded px-1.5 py-0.5 whitespace-pre-wrap break-words">${r.vivaran}</div>`
+              : '<span class="inline-block text-[9.5px] text-teal-700 bg-teal-50/60 hover:bg-teal-100 border border-dashed border-teal-300 rounded px-1.5 py-0.5 font-semibold">+ विवरण जोड़ें</span>'
             }
           </td>
           <td class="p-2 text-right font-mono border-r border-slate-200 whitespace-nowrap">
@@ -4731,9 +4507,8 @@
             <span class="font-extrabold text-amber-800">${tTot}</span>
             <div class="text-[9px] text-slate-500">${tPrev}+${tBgt}+${tNeed}</div>
           </td>
-          <td class="p-2 text-center border-r border-slate-200 whitespace-nowrap space-y-0.5">
-            <div><span class="px-1.5 py-0.5 rounded-full font-bold ${pCnt >= 5 ? 'bg-green-100 text-green-800' : pCnt > 0 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-400'}">📸 ${pCnt}/6</span></div>
-            <div><span class="px-1.5 py-0.5 rounded-full font-bold ${dCnt > 0 ? 'bg-indigo-100 text-indigo-900' : 'bg-slate-100 text-slate-400'}">📎 ${dCnt}</span></div>
+          <td class="p-2 text-center border-r border-slate-200 whitespace-nowrap">
+            <span class="px-1.5 py-0.5 rounded-full font-bold ${pCnt >= 5 ? 'bg-green-100 text-green-800' : pCnt > 0 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-400'}">📸 ${pCnt}/6</span>
           </td>
           <td class="p-2 text-[9.5px] text-slate-600 border-r border-slate-200 whitespace-nowrap">
             ${s.updatedAt || '<span class="text-red-500 font-bold">एंट्री शेष</span>'}
@@ -4880,42 +4655,20 @@
           <h4 class="font-extrabold text-xs mb-1.5">अपलोड लाइव कैमरा फ़ोटो:</h4>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${pHtml}</div>
         </div>
-        <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h4 class="font-extrabold text-xs text-indigo-950">📎 अपलोड दस्तावेज़ (PDF या इमेज फ़ाइलें):</h4>
-            <div class="flex gap-1.5">
-              <button type="button" onclick="triggerDocUploadForCode('${code}', 'detail', 'pdf')" class="bg-rose-700 hover:bg-rose-800 text-white text-[11px] font-bold px-2 py-1 rounded-lg">📄 पूरा PDF</button>
-              <button type="button" onclick="triggerDocUploadForCode('${code}', 'detail', 'image')" class="bg-blue-700 hover:bg-blue-800 text-white text-[11px] font-bold px-2 py-1 rounded-lg">🖼️ पूरा इमेज</button>
-              <button type="button" onclick="resetCenterDocs('${code}', 'detail')" class="bg-red-100 hover:bg-red-200 text-red-800 text-[11px] font-bold px-2 py-1 rounded-lg">🔄 Reset</button>
-            </div>
-          </div>
-          <div id="dmDocsList" class="space-y-1.5"></div>
-        </div>
+
       `;
 
       const foot = document.getElementById("dmFooter");
-      if (currentSession.role === "admin") {
-        foot.innerHTML = `
-          <div class="flex flex-wrap gap-1.5">
-            <button onclick="downloadCenterPDFByCode('${code}', ${srNo})" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-2 rounded-lg">📄 पूरी रिपोर्ट PDF</button>
-            <button onclick="openWhatsAppShareModal('single', '${code}', ${srNo})" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-3 py-2 rounded-lg">💬 WhatsApp शेयर</button>
-            <button onclick="downloadCenterExcelByCode('${code}', ${srNo})" class="bg-green-700 hover:bg-green-800 text-white text-xs font-bold px-3 py-2 rounded-lg">📊 Excel</button>
-            <button onclick="adminDeleteCenterData('${code}')" class="bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold px-3 py-2 rounded-lg">🗑️ साफ़ करें</button>
-          </div>
-          <button onclick="closeDetailModal()" class="bg-slate-200 text-slate-800 text-xs font-bold px-4 py-2 rounded-lg">बंद करें</button>
-        `;
-      } else {
-        foot.innerHTML = `
-          <div class="flex flex-wrap gap-1.5">
-            <button onclick="downloadCenterPDFByCode('${code}', ${srNo})" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-2 rounded-lg">📄 पूरी रिपोर्ट PDF</button>
-            <button onclick="openWhatsAppShareModal('single', '${code}', ${srNo})" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-3 py-2 rounded-lg">💬 WhatsApp शेयर</button>
-            <button onclick="downloadCenterExcelByCode('${code}', ${srNo})" class="bg-green-700 hover:bg-green-800 text-white text-xs font-bold px-3 py-2 rounded-lg">📊 Excel</button>
-            <button onclick="adminDeleteCenterData('${code}')" class="bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold px-3 py-2 rounded-lg">🔄 डेटा रीसेट</button>
-          </div>
-          <button onclick="closeDetailModal()" class="ml-auto bg-slate-200 text-slate-800 text-xs font-bold px-4 py-2 rounded-lg">बंद करें</button>
-        `;
-      }
-      renderUploadedDocsList(code, "dmDocsList", null, false);
+      foot.innerHTML = `
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="closeDetailModal(); openSiteEntryModal('${code}', ${srNo}, true);" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-2 rounded-lg">✏️ विवरण जोड़ें</button>
+          <button onclick="downloadCenterPDFByCode('${code}', ${srNo})" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-2 rounded-lg">📄 पूरी रिपोर्ट PDF</button>
+          <button onclick="openWhatsAppShareModal('single', '${code}', ${srNo})" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-3 py-2 rounded-lg">💬 WhatsApp शेयर</button>
+          <button onclick="downloadCenterExcelByCode('${code}', ${srNo})" class="bg-green-700 hover:bg-green-800 text-white text-xs font-bold px-3 py-2 rounded-lg">📊 Excel</button>
+          <button onclick="adminDeleteCenterData('${code}')" class="bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold px-3 py-2 rounded-lg">🔄 डेटा रीसेट</button>
+        </div>
+        <button onclick="closeDetailModal()" class="ml-auto bg-slate-200 text-slate-800 text-xs font-bold px-4 py-2 rounded-lg">बंद करें</button>
+      `;
       document.getElementById("detailModal").classList.remove("hidden");
     }
 
@@ -5959,15 +5712,7 @@
                 पूर्व वर्ष: <b>${tPrev}</b> &nbsp;|&nbsp; वर्तमान खरीदी: <b>${tBought}</b> &nbsp;|&nbsp; आवश्यकता: <b>${tNeed}</b> &nbsp;|&nbsp; <b style="color:#92400e;">कुल योग: ${tTotal}</b>
               </td>
             </tr>
-            <tr>
-              <th style="border:1px solid #475569;padding:4px 7px;text-align:left;background:#eef2ff;color:#1e1b4b;">18. संलग्न दस्तावेज़ (PDF / इमेज)</th>
-              <td style="border:1px solid #475569;padding:4px 7px;background:#f5f3ff;">
-                ${Array.isArray(r.uploadedDocs) && r.uploadedDocs.length > 0
-                  ? r.uploadedDocs.map((d, i) => `${i + 1}. <b>${d.name}</b> (${d.type === "pdf" ? "PDF" : "इमेज"} • ${d.uploadedBy || ""})`).join("<br/>")
-                  : "कोई अलग PDF/इमेज दस्तावेज़ संलग्न नहीं"
-                }
-              </td>
-            </tr>
+
             <tr>
               <th style="border:1px solid #475569;padding:4px 7px;text-align:left;background:#f8fafc;">अंतिम डेटा अपडेट समय</th>
               <td style="border:1px solid #475569;padding:4px 7px;font-size:9.5px;">${r.updatedAt || "अभी प्रविष्टि नहीं की गई"} &nbsp;|&nbsp; रिपोर्ट डाउनलोड: ${genTime}</td>
