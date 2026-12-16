@@ -95,7 +95,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v51)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v52)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -117,7 +117,7 @@
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
         <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v51)</p>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v52)</p>
       </div>
 
       <!-- 4 Role Tabs -->
@@ -1148,6 +1148,9 @@
         <div class="text-[10.5px] text-emerald-200" id="pdfPvMeta">तैयार</div>
       </div>
       <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" onclick="openPdfPrintPreviewFromModal()" class="bg-sky-500 hover:bg-sky-400 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow inline-flex items-center gap-1">
+          🖨️ प्रिंट प्रीव्यू (A4)
+        </button>
         <a id="pdfPvDownloadBtn" href="#" download="" class="bg-amber-400 hover:bg-amber-300 text-green-950 text-xs font-extrabold px-3 py-2 rounded-xl shadow inline-flex items-center gap-1">
           📥 पीडीएफ डाउनलोड करें
         </a>
@@ -1165,6 +1168,9 @@
 
     <!-- Bottom Quick Action Bar -->
     <div class="bg-white border-t border-slate-200 px-3 py-2.5 flex flex-wrap items-center justify-center gap-2 shrink-0">
+      <button type="button" onclick="openPdfPrintPreviewFromModal()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow">
+        🖨️ प्रिंट प्रीव्यू (A4)
+      </button>
       <a id="pdfPvDownloadBtnBottom" href="#" download="" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow">
         📥 पीडीएफ डाउनलोड करें
       </a>
@@ -5533,6 +5539,23 @@
       return { html2canvasFn: window.html2canvas, jsPdfCtor };
     }
 
+
+    function openPdfPrintPreviewFromModal() {
+      const imgs = Array.from(document.querySelectorAll("#pdfPreviewPages img"));
+      if (!imgs.length) {
+        return showToast("पहले पीडीएफ प्रीव्यू तैयार होने दें");
+      }
+      const pagesMarkup = imgs.map((im, i) => `
+        <div style="page-break-after:${i < imgs.length - 1 ? 'always' : 'auto'};text-align:center;margin-bottom:8px;">
+          <img src="${im.src}" alt="Page ${i + 1}" style="width:100%;height:auto;display:block;margin:0 auto;" />
+        </div>
+      `).join("");
+      lastPrintHtml = pagesMarkup;
+      lastPrintOrientation = "portrait";
+      closePdfPreviewModal();
+      printLastReport();
+    }
+
     function openPdfPreviewModal(blob, filename, pageImages, orientation) {
       closeExportModal();
       if (lastExportObjectUrl) {
@@ -5949,16 +5972,16 @@
         sExp += exp; sCur += cur; sCap += cap; sE85 += e85; sTp += tp; sTb += tb; sTn += tn; sTt += tt;
         const bg = idx % 2 === 0 ? "#ffffff" : "#f8fafc";
         return `<tr style="background:${bg};">
-          <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;font-weight:700;vertical-align:middle;">${idx + 1}</td>
-          <td style="border:1px solid #64748b;padding:3px 5px;text-align:left;vertical-align:middle;line-height:1.25;"><b>${c.kendra}</b><br/><span style="font-size:7.5px;color:#475569;">${c.samiti}</span></td>
+          <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;vertical-align:middle;font-weight:700;">${idx + 1}</td>
+          <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;vertical-align:middle;line-height:1.25;"><b>${c.kendra}</b><br/><span style="font-size:7.5px;color:#475569;">${c.samiti}</span></td>
           <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;vertical-align:middle;">${c.anubhag} / ${c.tehsil}</td>
           <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;vertical-align:middle;">${c.shakha}</td>
-          <td style="border:1px solid #64748b;padding:3px 5px;text-align:right;vertical-align:middle;white-space:nowrap;">${r.farmers} / ${Number(r.rakba).toFixed(1)}</td>
-          <td style="border:1px solid #64748b;padding:3px 5px;text-align:right;vertical-align:middle;white-space:nowrap;">${exp.toFixed(0)}</td>
-          <td style="border:1px solid #64748b;padding:3px 5px;text-align:right;vertical-align:middle;font-weight:700;color:#065f46;white-space:nowrap;">${cap.toFixed(0)}</td>
-          <td style="border:1px solid #64748b;padding:3px 5px;text-align:right;vertical-align:middle;font-weight:700;color:${e85 > 0 ? '#b91c1c' : '#065f46'};white-space:nowrap;">${e85.toFixed(0)}</td>
+          <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;vertical-align:middle;white-space:nowrap;">${r.farmers} / ${Number(r.rakba).toFixed(1)}</td>
+          <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;vertical-align:middle;white-space:nowrap;">${exp.toFixed(0)}</td>
+          <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;vertical-align:middle;font-weight:700;color:#065f46;white-space:nowrap;">${cap.toFixed(0)}</td>
+          <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;vertical-align:middle;font-weight:700;color:${e85 > 0 ? '#b91c1c' : '#065f46'};white-space:nowrap;">${e85.toFixed(0)}</td>
           <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;vertical-align:middle;">${r.siteAvailable||"-"} ${r.altStatus ? '('+r.altStatus+')' : ''}</td>
-          <td style="border:1px solid #64748b;padding:3px 4px;text-align:left;vertical-align:middle;line-height:1.25;">${r.vivaran || "-"}</td>
+          <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;vertical-align:middle;line-height:1.25;">${r.vivaran || "-"}</td>
           <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;vertical-align:middle;white-space:nowrap;">${tp}+${tb}+${tn}=<b>${tt}</b></td>
           <td style="border:1px solid #64748b;padding:3px 4px;text-align:center;vertical-align:middle;white-space:nowrap;">${pCnt}/6</td>
         </tr>`;
@@ -5980,29 +6003,29 @@
       </colgroup>`;
 
       const theadHtml = `${colgroupHtml}<thead><tr style="background:#14532d;color:#ffffff;">
-        <th style="border:1px solid #334155;padding:5px 3px;text-align:center;">क्र.</th>
-        <th style="border:1px solid #334155;padding:5px 4px;text-align:left;">उपार्जन केंद्र / समिति</th>
-        <th style="border:1px solid #334155;padding:5px 3px;text-align:center;">अनुभाग / तहसील</th>
-        <th style="border:1px solid #334155;padding:5px 3px;text-align:center;">शाखा</th>
-        <th style="border:1px solid #334155;padding:5px 4px;text-align:right;">किसान / रकबा</th>
-        <th style="border:1px solid #334155;padding:5px 4px;text-align:right;">अनुमानित खरीदी</th>
-        <th style="border:1px solid #334155;padding:5px 4px;text-align:right;">उपलब्ध क्षमता</th>
-        <th style="border:1px solid #334155;padding:5px 4px;text-align:right;">अतिरिक्त (85%)</th>
-        <th style="border:1px solid #334155;padding:5px 3px;text-align:center;">स्थल उपलब्धता</th>
-        <th style="border:1px solid #334155;padding:5px 4px;text-align:left;">विवरण</th>
-        <th style="border:1px solid #334155;padding:5px 3px;text-align:center;">त्रिपाल योग</th>
-        <th style="border:1px solid #334155;padding:5px 3px;text-align:center;">फ़ोटो</th>
+        <th style="border:1px solid #334155;padding:5px 3px;text-align:center;vertical-align:middle;">क्र.</th>
+        <th style="border:1px solid #334155;padding:5px 4px;text-align:center;vertical-align:middle;">उपार्जन केंद्र / समिति</th>
+        <th style="border:1px solid #334155;padding:5px 3px;text-align:center;vertical-align:middle;">अनुभाग / तहसील</th>
+        <th style="border:1px solid #334155;padding:5px 3px;text-align:center;vertical-align:middle;">शाखा</th>
+        <th style="border:1px solid #334155;padding:5px 4px;text-align:center;vertical-align:middle;">किसान / रकबा</th>
+        <th style="border:1px solid #334155;padding:5px 4px;text-align:center;vertical-align:middle;">अनुमानित खरीदी</th>
+        <th style="border:1px solid #334155;padding:5px 4px;text-align:center;vertical-align:middle;">उपलब्ध क्षमता</th>
+        <th style="border:1px solid #334155;padding:5px 4px;text-align:center;vertical-align:middle;">अतिरिक्त (85%)</th>
+        <th style="border:1px solid #334155;padding:5px 3px;text-align:center;vertical-align:middle;">स्थल उपलब्धता</th>
+        <th style="border:1px solid #334155;padding:5px 4px;text-align:center;vertical-align:middle;">विवरण</th>
+        <th style="border:1px solid #334155;padding:5px 3px;text-align:center;vertical-align:middle;">त्रिपाल योग</th>
+        <th style="border:1px solid #334155;padding:5px 3px;text-align:center;vertical-align:middle;">फ़ोटो</th>
       </tr></thead>`;
 
       const totalRowHtml = `<tr style="background:#fef3c7;font-weight:800;color:#14532d;">
-        <td colspan="5" style="border:1px solid #475569;padding:4px;text-align:center;">कुल योग (${list.length} केंद्र)</td>
-        <td style="border:1px solid #475569;padding:4px;text-align:right;">${sExp.toFixed(0)}</td>
-        <td style="border:1px solid #475569;padding:4px;text-align:right;">${sCap.toFixed(0)}</td>
-        <td style="border:1px solid #475569;padding:4px;text-align:right;">${sE85.toFixed(0)}</td>
-        <td style="border:1px solid #475569;padding:4px;"></td>
-        <td style="border:1px solid #475569;padding:4px;"></td>
-        <td style="border:1px solid #475569;padding:4px;text-align:center;">${sTp}+${sTb}+${sTn}=${sTt}</td>
-        <td style="border:1px solid #475569;padding:4px;"></td>
+        <td colspan="5" style="border:1px solid #475569;padding:4px;text-align:center;vertical-align:middle;">कुल योग (${list.length} केंद्र)</td>
+        <td style="border:1px solid #475569;padding:4px;text-align:center;vertical-align:middle;">${sExp.toFixed(0)}</td>
+        <td style="border:1px solid #475569;padding:4px;text-align:center;vertical-align:middle;">${sCap.toFixed(0)}</td>
+        <td style="border:1px solid #475569;padding:4px;text-align:center;vertical-align:middle;">${sE85.toFixed(0)}</td>
+        <td style="border:1px solid #475569;padding:4px;text-align:center;vertical-align:middle;">-</td>
+        <td style="border:1px solid #475569;padding:4px;text-align:center;vertical-align:middle;">-</td>
+        <td style="border:1px solid #475569;padding:4px;text-align:center;vertical-align:middle;">${sTp}+${sTb}+${sTn}=${sTt}</td>
+        <td style="border:1px solid #475569;padding:4px;text-align:center;vertical-align:middle;">-</td>
       </tr>`;
 
       const fullPrintHtml = `
@@ -6034,7 +6057,7 @@
           ? `बैंक शाखा ${currentSession.id}`
           : "जिला मुंगेली";
       const cleanListName = buildPureHindiPdfFilename(`${title} - ${scopeHindi} - खरीफ 2026-27`);
-      generatePdfFromPages(pages, fullPrintHtml, cleanListName, "landscape", onBlobReady);
+      generatePdfFromPages(pages, fullPrintHtml, cleanListName, "portrait", onBlobReady);
     }
 
     // ==================== DIRECT WHATSAPP SHARE (ALL 4 IDs) ====================
