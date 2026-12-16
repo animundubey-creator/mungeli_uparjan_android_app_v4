@@ -95,7 +95,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v41)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v42)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -117,7 +117,7 @@
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
         <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v41)</p>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v42)</p>
       </div>
 
       <!-- 4 Role Tabs -->
@@ -4478,8 +4478,7 @@
             <span class="px-2 py-0.5 rounded-full font-bold ${pCnt >= 5 ? 'bg-green-100 text-green-800' : pCnt > 0 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-400'}">📸 ${pCnt}/6</span>
           </td>
           <td class="p-2 text-center whitespace-nowrap space-x-1">
-            <button onclick="openSiteEntryModal('${c.code}', ${srNo}, true)" class="bg-emerald-700 hover:bg-emerald-800 text-white px-2.5 py-1 rounded font-bold shadow-sm">✏️ विवरण जोड़ें</button>
-            <button onclick="openDetailModal('${c.code}', ${srNo})" class="bg-blue-600 text-white px-2 py-1 rounded font-bold">देखें</button>
+            <button onclick="openDetailModal('${c.code}', ${srNo})" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded font-bold shadow-sm">देखें</button>
             <button onclick="resetSingleCenterFromMonitor('${c.code}')" class="bg-red-100 hover:bg-red-200 text-red-800 px-1.5 py-1 rounded font-bold" title="इस केंद्र का डेटा रीसेट करें">🔄</button>
             ${isAdmin ? `<button onclick="toggleSingleLock('${c.code}')" class="px-1.5 py-1 rounded font-bold ${locked ? 'bg-red-600 text-white' : 'bg-slate-200'}">${locked ? '🔒' : '🔓'}</button>` : ''}
           </td>
