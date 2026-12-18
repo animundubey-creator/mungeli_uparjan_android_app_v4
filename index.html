@@ -95,7 +95,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v53)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v54)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -117,7 +117,7 @@
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
         <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v53)</p>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v54)</p>
       </div>
 
       <!-- 4 Role Tabs -->
@@ -168,6 +168,17 @@
           </div>
         </div>
 
+        <div class="bg-slate-50 border border-slate-300 rounded-xl p-2.5 space-y-1.5">
+          <label class="block text-[11px] font-extrabold text-slate-800">🛡️ सुरक्षा कैप्चा (CAPTCHA) दर्ज करें</label>
+          <div class="flex items-center gap-2">
+            <canvas id="centerCaptchaCanvas" width="132" height="38" class="rounded-lg border border-slate-300 bg-white shrink-0"></canvas>
+            <button type="button" onclick="refreshCaptcha('center')" class="px-2.5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold shrink-0" title="नया कैप्चा लाएँ">🔄</button>
+            <input type="text" id="centerCaptchaInput" maxlength="6" required autocomplete="off"
+              placeholder="कोड लिखें"
+              class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-sm font-extrabold uppercase tracking-wider focus:ring-2 focus:ring-emerald-600" />
+          </div>
+        </div>
+
         <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold py-3 rounded-xl shadow">
           उपार्जन केंद्र डैशबोर्ड खोलें
         </button>
@@ -194,6 +205,16 @@
             <button type="button" onclick="togglePassVis('ceoPasswordInput')" class="absolute right-3 top-2.5 text-slate-500 text-base">👁️</button>
           </div>
         </div>
+        <div class="bg-slate-50 border border-slate-300 rounded-xl p-2.5 space-y-1.5">
+          <label class="block text-[11px] font-extrabold text-slate-800">🛡️ सुरक्षा कैप्चा (CAPTCHA) दर्ज करें</label>
+          <div class="flex items-center gap-2">
+            <canvas id="ceoCaptchaCanvas" width="132" height="38" class="rounded-lg border border-slate-300 bg-white shrink-0"></canvas>
+            <button type="button" onclick="refreshCaptcha('ceo')" class="px-2.5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold shrink-0" title="नया कैप्चा लाएँ">🔄</button>
+            <input type="text" id="ceoCaptchaInput" maxlength="6" required autocomplete="off"
+              placeholder="कोड लिखें"
+              class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-sm font-extrabold uppercase tracking-wider focus:ring-2 focus:ring-emerald-600" />
+          </div>
+        </div>
         <button type="submit" class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-extrabold py-3 rounded-xl shadow">
           अनुभाग CEO डैशबोर्ड खोलें
         </button>
@@ -218,6 +239,16 @@
             <button type="button" onclick="togglePassVis('shakhaPasswordInput')" class="absolute right-3 top-2.5 text-slate-500 text-base">👁️</button>
           </div>
         </div>
+        <div class="bg-slate-50 border border-slate-300 rounded-xl p-2.5 space-y-1.5">
+          <label class="block text-[11px] font-extrabold text-slate-800">🛡️ सुरक्षा कैप्चा (CAPTCHA) दर्ज करें</label>
+          <div class="flex items-center gap-2">
+            <canvas id="shakhaCaptchaCanvas" width="132" height="38" class="rounded-lg border border-slate-300 bg-white shrink-0"></canvas>
+            <button type="button" onclick="refreshCaptcha('shakha')" class="px-2.5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold shrink-0" title="नया कैप्चा लाएँ">🔄</button>
+            <input type="text" id="shakhaCaptchaInput" maxlength="6" required autocomplete="off"
+              placeholder="कोड लिखें"
+              class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-sm font-extrabold uppercase tracking-wider focus:ring-2 focus:ring-emerald-600" />
+          </div>
+        </div>
         <button type="submit" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-extrabold py-3 rounded-xl shadow">
           बैंक शाखा डैशबोर्ड खोलें
         </button>
@@ -237,6 +268,16 @@
             <input type="password" id="adminPasswordInput" required placeholder="Admin पासवर्ड दर्ज करें"
               class="w-full px-3.5 py-2.5 pr-11 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-600 text-base" />
             <button type="button" onclick="togglePassVis('adminPasswordInput')" class="absolute right-3 top-2.5 text-slate-500 text-base">👁️</button>
+          </div>
+        </div>
+        <div class="bg-slate-50 border border-slate-300 rounded-xl p-2.5 space-y-1.5">
+          <label class="block text-[11px] font-extrabold text-slate-800">🛡️ सुरक्षा कैप्चा (CAPTCHA) दर्ज करें</label>
+          <div class="flex items-center gap-2">
+            <canvas id="adminCaptchaCanvas" width="132" height="38" class="rounded-lg border border-slate-300 bg-white shrink-0"></canvas>
+            <button type="button" onclick="refreshCaptcha('admin')" class="px-2.5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold shrink-0" title="नया कैप्चा लाएँ">🔄</button>
+            <input type="text" id="adminCaptchaInput" maxlength="6" required autocomplete="off"
+              placeholder="कोड लिखें"
+              class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-sm font-extrabold uppercase tracking-wider focus:ring-2 focus:ring-emerald-600" />
           </div>
         </div>
         <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-extrabold py-3 rounded-xl shadow">
@@ -1431,6 +1472,7 @@
 
 
 
+      initAllCaptchas();
       fetchAllFromFirebase(false);
     }
 
@@ -1619,11 +1661,72 @@
       }
     }
 
+
+    // ==================== SECURITY CAPTCHA (ALL 4 LOGIN ROLES) ====================
+    const captchaStore = { center: "", ceo: "", shakha: "", admin: "" };
+
+    function refreshCaptcha(role) {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 5; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      captchaStore[role] = code;
+      const inp = document.getElementById(role + "CaptchaInput");
+      if (inp) inp.value = "";
+      const canvas = document.getElementById(role + "CaptchaCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Subtle noise lines
+      for (let i = 0; i < 4; i++) {
+        ctx.strokeStyle = i % 2 === 0 ? "#cbd5e1" : "#94a3b8";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(Math.random() * canvas.width, Math.random() * canvas.height);
+        ctx.lineTo(Math.random() * canvas.width, Math.random() * canvas.height);
+        ctx.stroke();
+      }
+
+      // Crisp dark characters
+      ctx.font = "bold 20px monospace";
+      ctx.textBaseline = "middle";
+      for (let i = 0; i < code.length; i++) {
+        ctx.save();
+        ctx.translate(16 + i * 22, 19 + (Math.random() * 4 - 2));
+        ctx.rotate((Math.random() - 0.5) * 0.25);
+        ctx.fillStyle = i % 2 === 0 ? "#064e3b" : "#1e293b";
+        ctx.fillText(code[i], 0, 0);
+        ctx.restore();
+      }
+    }
+
+    function verifyCaptcha(role) {
+      const inp = document.getElementById(role + "CaptchaInput");
+      const entered = (inp?.value || "").trim().toUpperCase();
+      const expected = captchaStore[role] || "";
+      if (!entered || entered !== expected) {
+        alert("❌ सुरक्षा कैप्चा (CAPTCHA) गलत है! कृपया नया कोड देखकर सही दर्ज करें।");
+        refreshCaptcha(role);
+        if (inp) inp.focus();
+        return false;
+      }
+      return true;
+    }
+
+    function initAllCaptchas() {
+      ["center", "ceo", "shakha", "admin"].forEach(r => refreshCaptcha(r));
+    }
+
     // LOGIN TABS
     function switchLoginTab(tab) {
       ["center", "ceo", "shakha", "admin"].forEach(t => {
         document.getElementById(t + "LoginForm").classList.toggle("hidden", t !== tab);
         const btn = document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1));
+        if (t === tab) refreshCaptcha(t);
         if (btn) {
           btn.className = t === tab
             ? "py-2.5 px-1 font-extrabold text-emerald-900 border-b-2 border-emerald-700 bg-white"
@@ -1634,6 +1737,7 @@
 
     function handleCenterLogin(e) {
       e.preventDefault();
+      if (!verifyCaptcha("center")) return;
       const code = document.getElementById("centerCodeInput").value.trim();
       const pass = document.getElementById("centerPasswordInput").value.trim();
       const center = MASTER_CENTERS.find(c => c.code === code);
@@ -1649,6 +1753,7 @@
 
     async function handleCeoLogin(e) {
       e.preventDefault();
+      if (!verifyCaptcha("ceo")) return;
       const anubhag = document.getElementById("ceoSelectInput").value;
       const pass = document.getElementById("ceoPasswordInput").value.trim();
       if (!anubhag) return alert("कृपया अनुभाग चुनें।");
@@ -1668,6 +1773,7 @@
 
     async function handleShakhaLogin(e) {
       e.preventDefault();
+      if (!verifyCaptcha("shakha")) return;
       const shakha = document.getElementById("shakhaSelectInput").value;
       const pass = document.getElementById("shakhaPasswordInput").value.trim();
       if (!shakha) return alert("कृपया बैंक शाखा चुनें।");
@@ -1687,6 +1793,7 @@
 
     function handleAdminLogin(e) {
       e.preventDefault();
+      if (!verifyCaptcha("admin")) return;
       const id = document.getElementById("adminIdInput").value.trim().toUpperCase();
       const pass = document.getElementById("adminPasswordInput").value.trim();
       if (id !== "ADMIN" || pass !== (appState.adminPassword || "admin123")) {
@@ -1716,6 +1823,7 @@
       document.getElementById("detailModal")?.classList.add("hidden");
       if (typeof closePdfPreviewModal === "function") closePdfPreviewModal();
       document.getElementById("loginScreen").classList.remove("hidden");
+      initAllCaptchas();
       ["centerPasswordInput", "ceoPasswordInput", "shakhaPasswordInput", "adminPasswordInput"].forEach(id => {
         document.getElementById(id).value = "";
       });
