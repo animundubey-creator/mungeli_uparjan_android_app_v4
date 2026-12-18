@@ -95,7 +95,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v54)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v55)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -117,7 +117,7 @@
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
         <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v54)</p>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v55)</p>
       </div>
 
       <!-- 4 Role Tabs -->
@@ -332,6 +332,9 @@
         </button>
         <button type="button" onclick="openWhatsAppShareModal('single', currentSession.id)" class="bg-green-600 hover:bg-green-700 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow">
           💬 WhatsApp शेयर
+        </button>
+        <button type="button" onclick="openFirebaseSyncModal()" class="bg-amber-500 hover:bg-amber-600 text-green-950 text-xs font-extrabold px-3 py-2 rounded-xl shadow">
+          🔥 Firebase सिंक
         </button>
         <button type="button" onclick="openCenterPasswordModal()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-xl">
           🔑 पासवर्ड बदलें/रिसेट
@@ -588,6 +591,7 @@
       <div class="flex flex-wrap items-center gap-2">
         <span id="lastAutoSyncTxt" class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg font-bold">सिंक हो रहा है...</span>
         <button type="button" id="monOwnPwdBtn" onclick="openMonitorPasswordModal()" class="hidden bg-slate-700 hover:bg-slate-800 text-white text-xs font-extrabold px-3 py-1.5 rounded-lg shadow">🔑 पासवर्ड बदलें/रिसेट</button>
+        <button type="button" onclick="openFirebaseSyncModal()" class="bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold px-3 py-1.5 rounded-lg border border-amber-300">🔥 Firebase सिंक</button>
         <button onclick="manualRefresh()" class="bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-extrabold px-3 py-1.5 rounded-lg">🔄 रिफ्रेश</button>
       </div>
     </div>
@@ -1160,6 +1164,37 @@
     </div>
   </div>
 
+  <!-- IN-APP FIREBASE LINK & SYNC MODAL -->
+  <div id="firebaseSyncModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3.5">
+      <div class="flex items-start justify-between border-b pb-2.5">
+        <div>
+          <h3 class="font-extrabold text-base text-amber-950">🔥 Firebase लिंक एवं लाइव सिंक सेटिंग</h3>
+          <p class="text-[11px] text-slate-600 font-semibold mt-0.5">बिना Notepad खोले सीधे ऐप के भीतर Realtime Database लिंक जोड़ें</p>
+        </div>
+        <button type="button" onclick="closeFirebaseSyncModal()" class="w-7 h-7 rounded-full bg-slate-100 font-bold text-xs">✕</button>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="block text-xs font-extrabold text-slate-800">Realtime Database URL</label>
+        <input type="url" id="fbCustomUrlInput" placeholder="https://...-default-rtdb.asia-southeast1.firebasedatabase.app"
+          class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold focus:ring-2 focus:ring-amber-500" />
+        <p class="text-[10.5px] text-slate-500">आप चाहें तो केवल रूट URL डालें—ऐप स्वतः <code>/mungeli_portal_v4</code> और <code>/mungeli_portal_v4_blobs</code> जोड़ लेगा।</p>
+      </div>
+
+      <div id="fbActiveEndpointPreview" class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-[10.5px] font-mono text-slate-700 break-all"></div>
+
+      <div class="flex flex-wrap gap-2 pt-1">
+        <button type="button" onclick="saveAndSyncFirebaseUrl()" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold py-2.5 px-3 rounded-xl shadow">
+          💾 लिंक सेव एवं तुरंत सिंक करें
+        </button>
+        <button type="button" onclick="resetFirebaseUrlToDefault()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold py-2.5 px-3 rounded-xl">
+          डिफ़ॉल्ट
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- EXPORT / DOWNLOAD MODAL (EXCEL & LOADING) -->
   <div id="exportModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-3 text-center">
@@ -1319,11 +1354,79 @@
       "6. वैकल्पिक स्थल / परिसर"
     ];
 
-    const FIREBASE_BASE = "https://mungeli-dhan-113-d7695-default-rtdb.asia-southeast1.firebasedatabase.app/mungeli_portal_v4";
+    const DEFAULT_FIREBASE_ROOT = "https://mungeli-uparjan-android-app-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const FB_CUSTOM_URL_KEY = "mungeli_firebase_custom_url_v1";
+
+    function normalizeFirebaseRootUrl(raw) {
+      let s = String(raw || "").trim();
+      if (!s) return DEFAULT_FIREBASE_ROOT;
+      // Extract firebasedatabase.app / firebaseio.com root if a console link was pasted
+      const m = s.match(/https?:\/\/[a-zA-Z0-9\-]+(?:\.[a-zA-Z0-9\-]+)*\.(?:firebasedatabase\.app|firebaseio\.com)/i);
+      if (m) s = m[0];
+      s = s.replace(/\/+$/, "");
+      s = s.replace(/\/mungeli_portal_v4(?:_blobs)?$/i, "");
+      return s || DEFAULT_FIREBASE_ROOT;
+    }
+
+    function getActiveFirebaseRoot() {
+      try {
+        const saved = localStorage.getItem(FB_CUSTOM_URL_KEY);
+        if (saved) return normalizeFirebaseRootUrl(saved);
+      } catch (e) {}
+      return DEFAULT_FIREBASE_ROOT;
+    }
+
+    let FIREBASE_BASE = `${getActiveFirebaseRoot()}/mungeli_portal_v4`;
     const LOCAL_KEY = "mungeli_portal_v4_cache";
 
-    const FIREBASE_BLOBS_BASE = "https://mungeli-dhan-113-d7695-default-rtdb.asia-southeast1.firebasedatabase.app/mungeli_portal_v4_blobs";
+    let FIREBASE_BLOBS_BASE = `${getActiveFirebaseRoot()}/mungeli_portal_v4_blobs`;
     const docBlobMemoryCache = {};
+
+    function openFirebaseSyncModal() {
+      const root = getActiveFirebaseRoot();
+      const inp = document.getElementById("fbCustomUrlInput");
+      if (inp) inp.value = root;
+      updateFirebasePreviewBox(root);
+      document.getElementById("firebaseSyncModal")?.classList.remove("hidden");
+    }
+
+    function closeFirebaseSyncModal() {
+      document.getElementById("firebaseSyncModal")?.classList.add("hidden");
+    }
+
+    function updateFirebasePreviewBox(root) {
+      const norm = normalizeFirebaseRootUrl(root);
+      const pv = document.getElementById("fbActiveEndpointPreview");
+      if (pv) {
+        pv.innerHTML = `<div><b>DB:</b> ${norm}/mungeli_portal_v4</div><div><b>Blobs:</b> ${norm}/mungeli_portal_v4_blobs</div>`;
+      }
+    }
+
+    async function saveAndSyncFirebaseUrl() {
+      const inp = document.getElementById("fbCustomUrlInput");
+      const norm = normalizeFirebaseRootUrl(inp?.value || "");
+      try { localStorage.setItem(FB_CUSTOM_URL_KEY, norm); } catch (e) {}
+      FIREBASE_BASE = `${norm}/mungeli_portal_v4`;
+      FIREBASE_BLOBS_BASE = `${norm}/mungeli_portal_v4_blobs`;
+      updateFirebasePreviewBox(norm);
+      closeFirebaseSyncModal();
+      showToast("🔥 Firebase लिंक अपडेट हो गया — सिंक हो रहा है...");
+      await fetchAllFromFirebase(true);
+      if (currentSession && currentSession.role !== "center") {
+        startRealtimeListeners();
+      }
+    }
+
+    async function resetFirebaseUrlToDefault() {
+      try { localStorage.removeItem(FB_CUSTOM_URL_KEY); } catch (e) {}
+      FIREBASE_BASE = `${DEFAULT_FIREBASE_ROOT}/mungeli_portal_v4`;
+      FIREBASE_BLOBS_BASE = `${DEFAULT_FIREBASE_ROOT}/mungeli_portal_v4_blobs`;
+      const inp = document.getElementById("fbCustomUrlInput");
+      if (inp) inp.value = DEFAULT_FIREBASE_ROOT;
+      updateFirebasePreviewBox(DEFAULT_FIREBASE_ROOT);
+      showToast("✅ डिफ़ॉल्ट Firebase लिंक बहाल किया गया");
+      await fetchAllFromFirebase(true);
+    }
 
     let appState = {
       adminPassword: "admin123",
