@@ -95,7 +95,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-lg font-extrabold leading-tight">उपार्जन केंद्र भंडारण, त्रिपाल एवं स्थल मॉनिटरिंग</h1>
-          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v55)</p>
+          <p class="text-[11px] text-emerald-200">जिला :- मुंगेली | खरीफ 2026-27 (113 केंद्र • 3 अनुभाग • 10 शाखा • v56)</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -117,7 +117,7 @@
     <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white p-4 text-center">
         <h2 class="text-lg font-extrabold">4-स्तरीय पोर्टल लॉगिन</h2>
-        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v55)</p>
+        <p class="text-[11px] text-emerald-100 mt-0.5">उपार्जन केंद्र • अनुभाग CEO • बैंक शाखा • Admin (v56)</p>
       </div>
 
       <!-- 4 Role Tabs -->
@@ -1381,6 +1381,23 @@
 
     let FIREBASE_BLOBS_BASE = `${getActiveFirebaseRoot()}/mungeli_portal_v4_blobs`;
     const docBlobMemoryCache = {};
+    let FIREBASE_BACKUPS_BASE = `${getActiveFirebaseRoot()}/mungeli_portal_v4_backups`;
+
+    async function writeRecordWithBackup(code, rec) {
+      await writeNode(`records/${code}`, rec);
+      try {
+        const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+        const leanRec = {
+          ...rec,
+          photos: Array.isArray(rec.photos) ? rec.photos.filter(Boolean).length : 0
+        };
+        await fetch(`${FIREBASE_BACKUPS_BASE}/records/${code}/${stamp}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(leanRec)
+        });
+      } catch (e) {}
+    }
 
     function openFirebaseSyncModal() {
       const root = getActiveFirebaseRoot();
@@ -1398,7 +1415,7 @@
       const norm = normalizeFirebaseRootUrl(root);
       const pv = document.getElementById("fbActiveEndpointPreview");
       if (pv) {
-        pv.innerHTML = `<div><b>DB:</b> ${norm}/mungeli_portal_v4</div><div><b>Blobs:</b> ${norm}/mungeli_portal_v4_blobs</div>`;
+        pv.innerHTML = `<div><b>DB:</b> ${norm}/mungeli_portal_v4</div><div><b>Blobs:</b> ${norm}/mungeli_portal_v4_blobs</div><div><b>Backup:</b> ${norm}/mungeli_portal_v4_backups</div>`;
       }
     }
 
@@ -1408,6 +1425,7 @@
       try { localStorage.setItem(FB_CUSTOM_URL_KEY, norm); } catch (e) {}
       FIREBASE_BASE = `${norm}/mungeli_portal_v4`;
       FIREBASE_BLOBS_BASE = `${norm}/mungeli_portal_v4_blobs`;
+      FIREBASE_BACKUPS_BASE = `${norm}/mungeli_portal_v4_backups`;
       updateFirebasePreviewBox(norm);
       closeFirebaseSyncModal();
       showToast("🔥 Firebase लिंक अपडेट हो गया — सिंक हो रहा है...");
@@ -1421,6 +1439,7 @@
       try { localStorage.removeItem(FB_CUSTOM_URL_KEY); } catch (e) {}
       FIREBASE_BASE = `${DEFAULT_FIREBASE_ROOT}/mungeli_portal_v4`;
       FIREBASE_BLOBS_BASE = `${DEFAULT_FIREBASE_ROOT}/mungeli_portal_v4_blobs`;
+      FIREBASE_BACKUPS_BASE = `${DEFAULT_FIREBASE_ROOT}/mungeli_portal_v4_backups`;
       const inp = document.getElementById("fbCustomUrlInput");
       if (inp) inp.value = DEFAULT_FIREBASE_ROOT;
       updateFirebasePreviewBox(DEFAULT_FIREBASE_ROOT);
@@ -2370,7 +2389,7 @@
       };
 
       appState.records[code] = rec;
-      writeNode(`records/${code}`, rec);
+      writeRecordWithBackup(code, rec);
       document.getElementById("lastSavedTime").textContent = `अपडेट: ${rec.updatedAt}`;
       showToast("✅ डेटा सुरक्षित एवं CEO, शाखा व Admin ID में रियल-टाइम सिंक हो गया!");
     }
@@ -4543,7 +4562,7 @@
       };
 
       appState.records[code] = updated;
-      writeNode(`records/${code}`, updated);
+      writeRecordWithBackup(code, updated);
       closeSiteEntryModal();
       renderMonitorAll();
       showToast("✅ शुद्ध हिंदी विवरण सुरक्षित एवं सभी डैशबोर्ड में सिंक हो गया!");
